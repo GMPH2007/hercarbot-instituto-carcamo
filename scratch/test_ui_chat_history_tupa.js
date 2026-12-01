@@ -15,10 +15,10 @@ assert(!chatbotCode.includes('🌸'), 'No distracting 🌸 emoji should remain i
 assert(!indexHtml.includes('🌸'), 'No distracting 🌸 emoji should remain in index.html');
 
 // 2. Verify Service Worker cache bump & no-store fetch + portada assets & top campus hero
-assert(swCode.includes("hercarbot-pwa-v2026-v24"), 'sw.js cache version should be bumped to v24');
+assert(swCode.includes("hercarbot-pwa-v2026-v25"), 'sw.js cache version should be bumped to v25');
 assert(swCode.includes("cache: 'no-store'"), 'sw.js fetch should bypass HTTP disk cache via cache: no-store');
-assert(indexHtml.includes("hercarbot-pwa-v2026-v24"), 'index.html inline cache cleaner should match v24');
-assert(indexHtml.includes("?v=20261118c"), 'index.html assets should be cache-busted with ?v=20261118c');
+assert(indexHtml.includes("hercarbot-pwa-v2026-v25"), 'index.html inline cache cleaner should match v25');
+assert(indexHtml.includes("?v=20261201a"), 'index.html assets should be cache-busted with ?v=20261201a');
 assert(indexHtml.includes('id="voice-companion-bar"'), 'Voice companion bar element preserved in DOM');
 assert(indexHtml.includes('style="display: none !important;"'), 'Voice companion bar must be hidden in index.html per user request');
 assert(chatbotCode.includes('startCampusCarousel()') && chatbotCode.includes('stepCampusBannerPhoto('), 'Auto-rotating campus carousel methods must exist');
@@ -276,4 +276,19 @@ const warnReply = bot.buildInstitutionalImageReply(
 );
 assert(warnReply.html.includes('00-631-') && warnReply.html.includes('Págalo.pe'), 'Image reader must warn on old account series and Pagalo.pe');
 
-console.log('ALL UI, CHAT HISTORY, STREAMING, HEADER, VOCATIONAL TEST, GALLERY & OCR IMAGE ASSERTIONS PASSED!');
+// 8. Verify updated official fixed telephone (073) 640152 in KB, UI & Voice
+assert(!kbCode.includes('251013'), 'knowledge-base.js must not retain stale 251013 landline');
+assert(kbCode.includes('(073) 640152'), 'knowledge-base.js must reflect official landline (073) 640152');
+assert(chatbotCode.includes('(073) 640152') && chatbotCode.includes('tel:+5173640152'), 'chatbot.js must display and link clickable tel:+5173640152');
+const fnStart = chatbotCode.indexOf('function spanishNumberToWords(');
+const fnEnd = chatbotCode.indexOf('\nclass HercarBotApp', fnStart);
+assert(fnStart !== -1 && fnEnd !== -1, 'convertAllNumbersToSpokenSpanish helper must exist in chatbot.js');
+const voiceSandbox = { console };
+vm.createContext(voiceSandbox);
+vm.runInContext(chatbotCode.slice(fnStart, fnEnd), voiceSandbox);
+const spoken1 = voiceSandbox.convertAllNumbersToSpokenSpanish('Teléfono (073) 640152');
+const spoken2 = voiceSandbox.convertAllNumbersToSpokenSpanish('Línea 640152');
+assert(spoken1.includes('cero siete tres, sesenta y cuatro, cero uno, cincuenta y dos'), 'Voice converter must pronounce (073) 640152 cleanly');
+assert(spoken2.includes('cero siete tres, sesenta y cuatro, cero uno, cincuenta y dos'), 'Voice converter must pronounce standalone 640152 cleanly');
+
+console.log('ALL UI, CHAT HISTORY, STREAMING, HEADER, VOCATIONAL TEST, GALLERY, PHONE & OCR IMAGE ASSERTIONS PASSED!');

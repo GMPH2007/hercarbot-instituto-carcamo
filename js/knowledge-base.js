@@ -181,7 +181,7 @@ const INSTITUTO_DETALLE = {
     horario: 'Lunes a Viernes de 8:00 a.m. a 3:00 p.m. (Horario continuo)'
   },
   contacto: {
-    telefonoFijo: '(073) 251013',
+    telefonoFijo: '(073) 640152',
     celularWhatsApp: '+51 969 100 257',
     correoGeneral: 'ieshercar@ieshercar.edu.pe',
     correoTramites: 'tramitesiestphermanoscarcamo@gmail.com',
@@ -837,13 +837,13 @@ Cuenta con 3 modalidades de ingreso oficial:
   {
     id: 'faq-contacto',
     titulo: 'Ubicación de la Sede en Paita, Horarios y Teléfonos',
-    keywords: ['ubicacion', 'direccion', 'donde queda', 'horario', 'telefono', 'celular', 'paita', 'secretaria', 'atencion', 'como llegar', 'donde estan'],
+    keywords: ['ubicacion', 'direccion', 'donde queda', 'horario', 'telefono', 'celular', 'paita', 'secretaria', 'atencion', 'como llegar', 'donde estan', '640152'],
     categorias: ['general'],
-    locucion: "¡Hola! Nuestro campus principal queda en la avenida Miguel Grau, en la parte alta de Paita. Atendemos de lunes a viernes desde las ocho de la mañana hasta las tres de la tarde. En tu pantalla tienes nuestros teléfonos y mapa.",
+    locucion: "¡Hola! Nuestro campus principal queda en la avenida Miguel Grau, en la parte alta de Paita. Atendemos de lunes a viernes desde las ocho de la mañana hasta las tres de la tarde, y nuestro teléfono fijo actual es cero siete tres, sesenta y cuatro, cero uno, cincuenta y dos. En tu pantalla tienes nuestros teléfonos y mapa.",
     respuesta: `📍 **Sede Institucional Paita:**
 Av. Miguel Grau – Urb. El Parque Mz. A Lt. 01, Parte Alta, Paita, Piura.
 ⏰ **Horario de Atención:** Lunes a Viernes de 8:00 a.m. a 3:00 p.m. (Horario continuo).
-📞 **Teléfono Fijo:** (073) 251013
+📞 **Teléfono Fijo:** (073) 640152
 📱 **Móvil / WhatsApp:** [969 100 257](https://wa.me/51969100257)
 ✉️ **Correo:** \`ieshercar@ieshercar.edu.pe\`
 🗺️ [Ver Ubicación en Google Maps](https://maps.google.com/?q=IESTP+Hermanos+Carcamo+Paita)`
@@ -1742,7 +1742,7 @@ El régimen de evaluación en el IESTP Hermanos Cárcamo es vigesimal (0 a 20) y
   - **Ubicación:** Pabellón Administrativo, Ventanilla 1, Campus Paita Alta.
   - **Horario:** Lunes a Viernes de 8:00 a.m. a 3:00 p.m. continuo.
 * ✉️ **Correo de Consultas:** \`mesadepartes@ieshercar.edu.pe\` / \`ieshercar@ieshercar.edu.pe\`
-* 📞 **Teléfono de Mesa de Partes:** (073) 251013`
+* 📞 **Teléfono de Mesa de Partes:** (073) 640152`
   },
   {
     id: 'faq-cepre-becas-directas',
@@ -2361,7 +2361,7 @@ const DATOS_OFICIALES_PORTAL = {
   lema: 'Formando Profesionales y Construyendo Oportunidades',
   objetivo: 'Promover el desarrollo integral del estudiante mediante una formación académica, cultural y deportiva de alta calidad, contribuyendo al progreso de la comunidad y al prestigio de nuestro Instituto Tecnológico.',
   direccion: 'Av. Grau Mz. A Lt. 001 - Urb. El Parque, Paita, Piura, Perú',
-  telefono: '(073) 251013',
+  telefono: '(073) 640152',
   celularOrientacion: '969100257',
   correo: 'ieshercar@ieshercar.edu.pe',
   horarioAtencion: 'Lunes a viernes de 8:00 a. m. a 3:00 p. m.',

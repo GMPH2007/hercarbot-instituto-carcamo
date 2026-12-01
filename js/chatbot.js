@@ -153,6 +153,7 @@ function convertAllNumbersToSpokenSpanish(text) {
     .replace(/00-638-002361/g, 'cero cero, seis tres ocho, cero cero, dos tres seis uno')
     .replace(/00-638-025736/g, 'cero cero, seis tres ocho, cero veinticinco, siete tres seis')
     .replace(/20215039231/g, 'dos cero dos uno, cinco cero tres nueve, dos tres uno')
+    .replace(/(?:\(073\)|073)[-\s]*640152|\b640152\b/g, 'cero siete tres, sesenta y cuatro, cero uno, cincuenta y dos')
     .replace(/\(073\)\s*251013|073-251013/g, 'cero siete tres, veinticinco, diez, trece')
     .replace(/\(073\)\s*211048|073-211048/g, 'cero siete tres, veintiuno, diez, cuarenta y ocho')
     .replace(/969\s*100\s*257|969100257/g, 'nueve seis nueve, cien, dos cinco siete')
@@ -3689,6 +3690,16 @@ class HercarBotApp {
         action: () => this.triggerAction('ver_bolsa_trabajo')
       },
       {
+        id: 'cmd-contacto-oficial',
+        title: 'Teléfono Fijo (073) 640152, WhatsApp y Horarios',
+        desc: 'Canales de atención directa, Secretaría y ubicación en Paita Alta',
+        category: 'Vida Institucional',
+        icon: 'bi-telephone-fill',
+        color: '#0284c7',
+        tags: 'telefono fijo 640152 numero hercar celular whatsapp contacto secretaria horario atencion',
+        action: () => this.triggerAction('ver_contacto_ubicacion')
+      },
+      {
         id: 'cmd-neural-monitor',
         title: 'Monitor de Red Neuronal y Telemetría NLP',
         desc: 'Visualizador de sinapsis en tiempo real, latencia y calibración',
@@ -4511,7 +4522,7 @@ class HercarBotApp {
                 </div>
               </div>
               <div class="campus-banner-tags">
-                <span class="campus-badge"><i class="bi bi-telephone-fill me-1"></i> (073) 251013</span>
+                <span class="campus-badge"><i class="bi bi-telephone-fill me-1"></i> (073) 640152</span>
                 <span class="campus-badge"><i class="bi bi-clock-fill me-1"></i> Lun-Vie 8am-3pm</span>
                 <span class="campus-badge bg-gold"><i class="bi bi-mortarboard-fill me-1"></i> 100% Gratuito</span>
                 <button class="btn btn-xs btn-light rounded-pill px-2 py-1 fw-bold text-dark shadow-xs campus-map-btn" data-chat-action="ver_mapa_campus">
@@ -5598,7 +5609,7 @@ ${text}
     }
 
     // 18. Ubicación, Horarios de Atención, Teléfonos, Contacto
-    if (norm.includes('donde') || norm.includes('ubicacion') || norm.includes('direccion') || norm.includes('llegar') || norm.includes('telefono') || norm.includes('celular') || norm.includes('whatsapp') || norm.includes('correo') || norm.includes('horario') || norm.includes('secretaria') || norm.includes('atencion') || norm.includes('paita')) {
+    if (norm.includes('donde') || norm.includes('ubicacion') || norm.includes('direccion') || norm.includes('llegar') || norm.includes('telefono') || norm.includes('celular') || norm.includes('whatsapp') || norm.includes('correo') || norm.includes('horario') || norm.includes('secretaria') || norm.includes('atencion') || norm.includes('paita') || norm.includes('640152') || norm.includes('numero del instituto') || norm.includes('numero de hercar') || norm.includes('numero hercar') || norm.includes('numero de contacto') || norm.includes('numero fijo') || norm.includes('llamar')) {
       this.renderContactoUbicacion();
       this.logQuery('contacto');
       return;
@@ -6525,7 +6536,7 @@ ${text}
         <div class="p-3 bg-white rounded-3 border small mb-3">
           <h6 class="fw-bold text-dark mb-1"><i class="bi bi-geo-alt-fill text-danger me-1"></i> Atención y Contacto del CODE:</h6>
           <p class="mb-1 text-muted">Oficina de Bienestar y Empleabilidad · Campus Av. Grau Mz. A Lt. 001 - Urb. El Parque, Paita.</p>
-          <p class="mb-0 text-muted"><strong>Correo institucional:</strong> <a href="mailto:ieshercar@ieshercar.edu.pe">ieshercar@ieshercar.edu.pe</a> · Teléfono: (073) 251013</p>
+          <p class="mb-0 text-muted"><strong>Correo institucional:</strong> <a href="mailto:ieshercar@ieshercar.edu.pe">ieshercar@ieshercar.edu.pe</a> · Teléfono: <a href="tel:+5173640152" class="text-decoration-none fw-semibold">(073) 640152</a></p>
         </div>
 
         <div class="interactive-button-grid">
@@ -8499,8 +8510,8 @@ ${text}
           <div class="col-sm-6">
             <div class="p-2 bg-white rounded border small">
               <strong><i class="bi bi-telephone-fill text-success me-1"></i> Teléfonos Directos:</strong><br>
-              Fijo: (073) 251013<br>
-              Celular/WhatsApp: 969 100 257
+              Fijo: <a href="tel:+5173640152" class="text-decoration-none fw-bold text-primary">(073) 640152</a><br>
+              Celular/WhatsApp: <a href="https://wa.me/51969100257" target="_blank" class="text-decoration-none fw-bold text-success">969 100 257</a>
             </div>
           </div>
         </div>
@@ -8511,6 +8522,9 @@ ${text}
         </div>
 
         <div class="d-flex flex-wrap gap-2 mb-3">
+          <a href="tel:+5173640152" class="btn btn-primary btn-sm rounded-pill">
+            <i class="bi bi-telephone-fill me-1"></i> Llamar (073) 640152
+          </a>
           <a href="https://maps.google.com/?q=IESTP+Hermanos+Carcamo+Paita" target="_blank" class="btn btn-outline-primary btn-sm rounded-pill">
             <i class="bi bi-map-fill me-1"></i> Ver en Google Maps
           </a>
@@ -8521,7 +8535,7 @@ ${text}
       </div>
     `;
 
-    this.appendBotMessage(html, "Estamos ubicados en la Avenida Miguel Grau, Urbanización El Parque, en Paita Alta. Nuestro horario de atención en ventanilla es de lunes a viernes desde las ocho de la mañana.");
+    this.appendBotMessage(html, "Estamos ubicados en la Avenida Miguel Grau, Urbanización El Parque, en Paita Alta. Nuestro horario de atención en ventanilla es de lunes a viernes desde las ocho de la mañana, y nuestro teléfono fijo actual es cero siete tres, sesenta y cuatro, cero uno, cincuenta y dos.");
   }
 
   renderPlataformasServicios() {

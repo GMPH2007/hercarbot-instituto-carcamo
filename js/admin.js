@@ -2848,6 +2848,7 @@ function convertAllNumbersToSpokenSpanishAdmin(text) {
     .replace(/00-638-002361/g, 'cero cero, seis tres ocho, cero cero, dos tres seis uno')
     .replace(/00-638-025736/g, 'cero cero, seis tres ocho, cero veinticinco, siete tres seis')
     .replace(/20215039231/g, 'dos cero dos uno, cinco cero tres nueve, dos tres uno')
+    .replace(/(?:\(073\)|073)[-\s]*640152|\b640152\b/g, 'cero siete tres, sesenta y cuatro, cero uno, cincuenta y dos')
     .replace(/\(073\)\s*251013|073-251013/g, 'cero siete tres, veinticinco, diez, trece')
     .replace(/\(073\)\s*211048|073-211048/g, 'cero siete tres, veintiuno, diez, cuarenta y ocho')
     .replace(/969\s*100\s*257|969100257/g, 'nueve seis nueve, cien, dos cinco siete')

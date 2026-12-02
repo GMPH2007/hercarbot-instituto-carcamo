@@ -9,9 +9,11 @@ const adminCss = fs.readFileSync('css/admin.css', 'utf8');
 const adminJs = fs.readFileSync('js/admin.js', 'utf8');
 const dbSqlJs = fs.readFileSync('js/db-sql.js', 'utf8');
 
-// 1. Login split-screen UI without demo credential boxes/hints
+// 1. Login split-screen UI without demo credential boxes/hints or exposed Admin Panel labels
 assert(loginHtml.includes('class="auth-shell"') && loginHtml.includes('class="auth-showcase"'), 'login.html must use split-screen .auth-shell layout');
 assert(!/contraseña:\s*admin|demo\s*credentials|fillDemoCredentials/i.test(loginHtml), 'login.html must contain zero demo credential hints');
+assert(!loginHtml.includes('Entrar al Panel de Control') && !loginHtml.includes('Administración General'), 'login.html must not advertise Admin Panel labels publicly before authentication');
+assert(!loginHtml.includes('ej: docente@ieshercar.edu.pe, admin o DNI'), 'login.html recovery placeholder must not hint admin username');
 
 // 2. Register split-screen UI, SQL counter tiles, dark mode support, and null-safe counter updates
 assert(registerHtml.includes('class="auth-shell"') && registerHtml.includes('class="auth-showcase"'), 'register.html must use split-screen .auth-shell layout');
@@ -45,8 +47,19 @@ assert(loginHtml.includes('class="auth-mobile-banner"') && registerHtml.includes
 assert(registerHtml.includes('id="emailStatusBadge"') && registerHtml.includes('syncRegisterEmailGovernance'), 'register.html must validate institutional emails strictly');
 assert(adminHtml.includes('id="admin-dashboard-hero"') && adminHtml.includes('id="dash-pending-list"') && adminHtml.includes('id="dash-audit-feed"'), 'admin.html dashboard must include executive hero, pending list, and SQL audit feed');
 assert(adminHtml.includes('id="dash-hero-email-badge"') && adminHtml.includes('id="cfg-email-governance-box"') && adminHtml.includes('id="sql-resets-governance-bar"'), 'admin.html must integrate email governance across Dashboard hero, Config, and SQL Resets');
+assert(adminHtml.includes('id="dash-docente-card"') && adminHtml.includes('id="adminPrivateLoginLink"') && adminCss.includes('role-docente'), 'admin.html and admin.css must enforce strict Admin vs Docente isolation and provide Admin-only private login link');
 assert(adminCss.includes('.admin-hdr-btn') && adminCss.includes('.admin-dashboard-hero') && adminCss.includes('.cfg-gov-card'), 'css/admin.css must style frosted header buttons, executive dashboard hero, and governance cards');
-assert(adminJs.includes('formatShortAdminName(') && adminJs.includes('window.activateAdminSection = activateAdminSection;') && adminJs.includes('renderDashboardExecutiveOverview(') && adminJs.includes('renderEmailGovernanceCard'), 'js/admin.js must fix short admin display name, expose activateAdminSection, and wire dashboard + email governance');
+assert(adminJs.includes('formatShortAdminName(') && adminJs.includes('window.activateAdminSection = activateAdminSection;') && adminJs.includes('renderDashboardExecutiveOverview(') && adminJs.includes('renderEmailGovernanceCard') && adminJs.includes('applyRolePrivacyLayout(') && adminJs.includes('isHercarSuperAdmin('), 'js/admin.js must fix short admin display name, expose activateAdminSection, and wire dashboard + email governance + role isolation');
+
+// Verify role isolation helpers in admin.js
+const roleFnMatch = adminJs.match(/const ADMIN_ONLY_SECTIONS = \[[\s\S]*?\];\s*function isHercarSuperAdmin\([\s\S]*?^}/m);
+assert(roleFnMatch, 'ADMIN_ONLY_SECTIONS and isHercarSuperAdmin must exist in admin.js');
+const roleBox = {};
+vm.runInNewContext(roleFnMatch[0] + '\n;this.__RES = { ADMIN_ONLY_SECTIONS, isHercarSuperAdmin };', roleBox);
+assert.strictEqual(roleBox.__RES.isHercarSuperAdmin({ role: 'Administrador Institucional' }), true);
+assert.strictEqual(roleBox.__RES.isHercarSuperAdmin({ role: 'Director General IESTP Cárcamo' }), true);
+assert.strictEqual(roleBox.__RES.isHercarSuperAdmin({ role: 'Docente Evaluador' }), false);
+assert(roleBox.__RES.ADMIN_ONLY_SECTIONS.includes('database-sql') && roleBox.__RES.ADMIN_ONLY_SECTIONS.includes('seguridad') && roleBox.__RES.ADMIN_ONLY_SECTIONS.includes('configuracion'), 'ADMIN_ONLY_SECTIONS must lock down SQL, Seguridad, and Configuracion');
 
 // Verify formatShortAdminName strips honorifics cleanly instead of returning "Ing."
 const fnMatch = adminJs.match(/function formatShortAdminName\([\s\S]*?^}/m);

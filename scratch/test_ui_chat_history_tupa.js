@@ -15,10 +15,12 @@ assert(!chatbotCode.includes('🌸'), 'No distracting 🌸 emoji should remain i
 assert(!indexHtml.includes('🌸'), 'No distracting 🌸 emoji should remain in index.html');
 
 // 2. Verify Service Worker cache bump & no-store fetch + portada assets & top campus hero
-assert(swCode.includes("hercarbot-pwa-v2026-v26"), 'sw.js cache version should be bumped to v26');
+assert(swCode.includes("hercarbot-pwa-v2026-v27"), 'sw.js cache version should be bumped to v27');
 assert(swCode.includes("cache: 'no-store'"), 'sw.js fetch should bypass HTTP disk cache via cache: no-store');
-assert(indexHtml.includes("hercarbot-pwa-v2026-v26"), 'index.html inline cache cleaner should match v26');
-assert(indexHtml.includes("?v=20261201b"), 'index.html assets should be cache-busted with ?v=20261201b');
+assert(indexHtml.includes("hercarbot-pwa-v2026-v27"), 'index.html inline cache cleaner should match v27');
+assert(indexHtml.includes("?v=20261201c"), 'index.html assets should be cache-busted with ?v=20261201c');
+assert(!indexHtml.includes('href="login.html"') && !indexHtml.includes('sidebar-login-btn'), 'index.html must not expose public login/admin entry buttons');
+assert(!chatbotCode.includes("window.location.href = 'login.html'"), 'chatbot.js must not redirect public chat commands or shortcuts to login.html');
 assert(indexHtml.includes('id="voice-companion-bar"'), 'Voice companion bar element preserved in DOM');
 assert(indexHtml.includes('style="display: none !important;"'), 'Voice companion bar must be hidden in index.html per user request');
 assert(chatbotCode.includes('startCampusCarousel()') && chatbotCode.includes('stepCampusBannerPhoto('), 'Auto-rotating campus carousel methods must exist');

@@ -932,14 +932,6 @@ class HercarBotApp {
       });
     }
 
-    // Atajo de acceso administrativo rápido para docentes: Ctrl + Shift + A
-    window.addEventListener('keydown', (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
-        e.preventDefault();
-        window.location.href = 'login.html';
-      }
-    });
-
     this.initFutEvents();
   }
 
@@ -4748,15 +4740,6 @@ class HercarBotApp {
     if (this.suggestionsBox) this.suggestionsBox.style.display = 'none';
     this.clearAttachedImage();
     this.stopSpeaking();
-
-    // Interceptar comando de administración para docentes y directivos
-    if (/^(\/admin|\/login|\/acceso|\/panel|admin|login|panel admin)$/i.test(queryText.trim())) {
-      this.showToast('Redirigiendo a Portal de Acceso Docente...', 'info', 'bi-shield-lock-fill');
-      setTimeout(() => {
-        window.location.href = 'login.html';
-      }, 600);
-      return;
-    }
 
     // Interceptar solicitud de tour o instrucciones interactivas
     if (/^(tour|guia|guía|instrucciones|tutorial|como funciona|cómo funciona|como sirve|cómo sirve|ayuda tour)/i.test(queryText)) {

@@ -1806,3 +1806,28 @@ body.dark-theme #cfg-email-governance-box .input-group-text {
   border-color: rgba(148, 163, 184, 0.28);
   color: #93c5fd;
 }
+
+/* ==========================================================================
+   AISLAMIENTO ESTRICTO POR ROL (Docente vs Administrador Encargado)
+   ========================================================================== */
+html.role-docente .admin-only-nav,
+html.role-docente .admin-only-widget,
+body.role-docente .admin-only-nav,
+body.role-docente .admin-only-widget,
+html.role-docente #red-neuronal,
+html.role-docente #laboratorio-voz,
+html.role-docente #auditoria-consultas,
+html.role-docente #database-sql,
+html.role-docente #seguridad,
+html.role-docente #configuracion {
+  display: none !important;
+}
+
+.docente-only-widget {
+  display: none !important;
+}
+
+html.role-docente .docente-only-widget,
+body.role-docente .docente-only-widget {
+  display: block !important;
+}

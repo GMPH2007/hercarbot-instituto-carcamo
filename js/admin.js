@@ -3,7 +3,73 @@
  * IESTP "Hermanos Cárcamo" - Paita
  */
 
+const ADMIN_ONLY_SECTIONS = [
+  'database-sql',
+  'seguridad',
+  'configuracion',
+  'auditoria-consultas',
+  'red-neuronal',
+  'laboratorio-voz'
+];
+
+function isHercarSuperAdmin(userObj) {
+  const roleLow = String((userObj && userObj.role) || '').toLowerCase();
+  return roleLow.includes('admin') || roleLow.includes('direc');
+}
+
+function applyRolePrivacyLayout(userObj) {
+  const isSuper = isHercarSuperAdmin(userObj);
+  document.documentElement.classList.toggle('role-docente', !isSuper);
+  if (document.body) {
+    document.body.classList.toggle('role-docente', !isSuper);
+  }
+  if (!isSuper) {
+    document.title = 'Portal Docente Privado — HercarBot IA | IESTP "Hermanos Cárcamo" - Paita';
+  } else {
+    document.title = 'Panel Administrativo Oficial — HercarBot IA | IESTP "Hermanos Cárcamo" - Paita';
+  }
+
+  const sidebarSub = document.getElementById('sidebar-role-subtitle');
+  if (sidebarSub) sidebarSub.textContent = isSuper ? 'Administración Oficial' : 'Portal Docente Privado';
+
+  const sidebarDashLbl = document.getElementById('sidebar-dashboard-label');
+  if (sidebarDashLbl) sidebarDashLbl.textContent = isSuper ? 'Dashboard & Métricas' : 'Mi Resumen Docente';
+
+  const mainTitle = document.getElementById('admin-main-title');
+  if (mainTitle) mainTitle.textContent = isSuper ? 'Panel de Gestión Institucional' : 'Mi Espacio Docente Privado';
+
+  const mainSub = document.getElementById('admin-main-subtitle');
+  if (mainSub) {
+    mainSub.textContent = isSuper
+      ? 'Monitoreo en vivo · Consultas · Comunicados · Trámites FUT · HercarSQL Zero-Trust'
+      : 'Portal privado personal · Comunicados · Trámites FUT · Orientación Vocacional · Mi Perfil';
+  }
+
+  const kpiConsultas = document.getElementById('kpi-card-consultas');
+  if (kpiConsultas) {
+    if (!isSuper) {
+      kpiConsultas.classList.remove('kpi-jump-card');
+      kpiConsultas.removeAttribute('data-dash-jump');
+      kpiConsultas.removeAttribute('role');
+      kpiConsultas.removeAttribute('tabindex');
+      kpiConsultas.title = 'Resumen general de consultas atendidas por HercarBot';
+    } else {
+      kpiConsultas.classList.add('kpi-jump-card');
+      kpiConsultas.setAttribute('data-dash-jump', 'auditoria-consultas');
+      kpiConsultas.setAttribute('role', 'button');
+      kpiConsultas.setAttribute('tabindex', '0');
+      kpiConsultas.title = 'Abrir Auditoría en Tiempo Real';
+    }
+  }
+
+  ADMIN_ONLY_SECTIONS.forEach(secId => {
+    const secEl = document.getElementById(secId);
+    if (secEl) secEl.hidden = !isSuper;
+  });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+  applyRolePrivacyLayout(typeof getHercarAdminSession === 'function' ? getHercarAdminSession() : null);
   initAdminTheme();
   initAdminMobileSidebar();
   initDashboard();
@@ -21,9 +87,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnLogout = document.getElementById('btn-admin-logout');
   if (btnLogout) {
     btnLogout.addEventListener('click', () => {
+      const currSess = typeof getHercarAdminSession === 'function' ? getHercarAdminSession() : null;
+      const isAdm = isHercarSuperAdmin(currSess);
       showAdminConfirm({
         title: 'Cerrar Sesión',
-        message: '¿Deseas salir del panel de administración docente?',
+        message: isAdm ? '¿Deseas salir del panel administrativo institucional?' : '¿Deseas cerrar tu sesión docente privada?',
         icon: 'bi-box-arrow-right',
         isDanger: false,
         btnText: 'Sí, Salir',
@@ -213,8 +281,20 @@ function initAdminMobileSidebar() {
   }
 
   function activateAdminSection(targetId, doScroll = true) {
-    const cleanId = (targetId || 'metricas').replace('#', '');
-    activeSectionId = document.getElementById(cleanId) ? cleanId : 'metricas';
+    const sessionUser = typeof getHercarAdminSession === 'function' ? getHercarAdminSession() : null;
+    const isAdmin = isHercarSuperAdmin(sessionUser);
+    const requestedId = (targetId || 'metricas').replace('#', '');
+    let cleanId = document.getElementById(requestedId) ? requestedId : 'metricas';
+    if (!isAdmin && ADMIN_ONLY_SECTIONS.includes(cleanId)) {
+      cleanId = 'metricas';
+      if (window.location.hash && window.location.hash !== '#metricas' && history.replaceState) {
+        history.replaceState(null, '', '#metricas');
+      }
+      if (ADMIN_ONLY_SECTIONS.includes(requestedId)) {
+        showAdminToast('Sección administrativa privada reservada solo para el Administrador encargado.', 'warning', 'bi-shield-lock-fill');
+      }
+    }
+    activeSectionId = cleanId;
 
     allMainSections.forEach(sec => sec.classList.remove('admin-section-active'));
     const targetSec = document.getElementById(activeSectionId);
@@ -245,13 +325,13 @@ function initAdminMobileSidebar() {
       }
     }
 
-    if (activeSectionId === 'database-sql' && typeof window.refreshSQLData === 'function') {
+    if (isAdmin && activeSectionId === 'database-sql' && typeof window.refreshSQLData === 'function') {
       window.refreshSQLData();
     }
     if (activeSectionId === 'mi-perfil' && typeof window.renderMiPerfilSection === 'function') {
       window.renderMiPerfilSection();
     }
-    if (activeSectionId === 'seguridad' && typeof window.refreshSecurityCenter === 'function') {
+    if (isAdmin && activeSectionId === 'seguridad' && typeof window.refreshSecurityCenter === 'function') {
       window.refreshSecurityCenter();
     }
 
@@ -306,7 +386,8 @@ function initAdminMobileSidebar() {
         if (viewMode === 'single') e.preventDefault();
         activateAdminSection(href.slice(1), viewMode === 'single');
         if (history.replaceState) {
-          history.replaceState(null, '', href);
+          const appliedHash = `#${activeSectionId}`;
+          history.replaceState(null, '', appliedHash);
         }
       }
       if (window.innerWidth <= 992) {
@@ -316,7 +397,10 @@ function initAdminMobileSidebar() {
   });
 
   // ScrollSpy automático solo cuando está activa la Vista Completa
-  const sectionIds = allMainSections.map(s => s.id).filter(id => id !== 'metricas-charts');
+  const canViewAdminSections = isHercarSuperAdmin(typeof getHercarAdminSession === 'function' ? getHercarAdminSession() : null);
+  const sectionIds = allMainSections
+    .map(s => s.id)
+    .filter(id => id !== 'metricas-charts' && (canViewAdminSections || !ADMIN_ONLY_SECTIONS.includes(id)));
   window.addEventListener('scroll', () => {
     if (viewMode === 'single') return;
     let current = '';
@@ -528,14 +612,26 @@ function formatShortAdminName(fullName) {
 
 function renderDashboardExecutiveOverview(stats, futs) {
   const savedUser = typeof getHercarAdminSession === 'function' ? getHercarAdminSession() : null;
-  const fullName = savedUser?.full_name || savedUser?.name || savedUser?.username || 'Administrador General';
-  const roleLabel = savedUser?.role || 'Administrador Institucional';
+  const isSuperAdmin = isHercarSuperAdmin(savedUser);
+  applyRolePrivacyLayout(savedUser);
+
+  const fullName = savedUser?.full_name || savedUser?.name || savedUser?.username || 'Usuario Institucional';
+  const roleLabel = savedUser?.role || 'Docente Evaluador';
 
   const greetEl = document.getElementById('dash-hero-greeting');
   if (greetEl) {
     const hour = new Date().getHours();
     const salute = hour < 12 ? 'Buenos días' : (hour < 19 ? 'Buenas tardes' : 'Buenas noches');
-    greetEl.textContent = `${salute}, ${fullName}`;
+    greetEl.textContent = isSuperAdmin
+      ? `${salute}, ${fullName}`
+      : `${salute}, ${fullName} · Espacio Docente`;
+  }
+
+  const summaryEl = document.getElementById('dash-hero-summary');
+  if (summaryEl) {
+    summaryEl.textContent = isSuperAdmin
+      ? 'Supervisa estadísticas, trámites FUT, dudas no resueltas, recuperaciones y cuentas SQL desde un centro de control unificado.'
+      : 'Gestiona tu perfil institucional privado, comunicados oficiales, expedientes FUT y seguimiento vocacional según tu rol docente.';
   }
 
   const roleBadge = document.getElementById('dash-hero-role-badge');
@@ -562,7 +658,7 @@ function renderDashboardExecutiveOverview(stats, futs) {
   let sqlLogs = [];
   let sqlResets = [];
   let govConfig = null;
-  if (typeof HercarSQL !== 'undefined') {
+  if (isSuperAdmin && typeof HercarSQL !== 'undefined') {
     sqlUsers = HercarSQL.getUsers(roleLabel, savedUser?.id) || [];
     sqlLogs = HercarSQL.getAuditLogs(5) || [];
     sqlResets = HercarSQL._readTable('password_resets') || [];
@@ -580,17 +676,17 @@ function renderDashboardExecutiveOverview(stats, futs) {
   }
 
   const nowTs = Date.now();
-  const activeResets = sqlResets.filter(r => {
+  const activeResets = isSuperAdmin ? sqlResets.filter(r => {
     const expired = r.expires_at && new Date(r.expires_at).getTime() < nowTs;
     return !expired && (r.status === 'ESPERANDO_ADMIN' || r.status === 'PENDIENTE' || r.status === 'AUTORIZADO');
-  });
-  const awaitingAdminResets = activeResets.filter(r => r.status === 'ESPERANDO_ADMIN' || r.status === 'PENDIENTE');
+  }) : [];
+  const awaitingAdminResets = isSuperAdmin ? activeResets.filter(r => r.status === 'ESPERANDO_ADMIN' || r.status === 'PENDIENTE') : [];
 
   const resetsQuickCountEl = document.getElementById('dash-quick-resets-count');
   if (resetsQuickCountEl) resetsQuickCountEl.textContent = activeResets.length;
 
   const emailBadgeEl = document.getElementById('dash-hero-email-badge');
-  if (emailBadgeEl && govConfig) {
+  if (emailBadgeEl && govConfig && isSuperAdmin) {
     const domStr = (govConfig.allowedEmailDomains || ['ieshercar.edu.pe']).map(d => '@' + d).join(', ');
     emailBadgeEl.innerHTML = govConfig.enforceInstitutionalEmail
       ? `<i class="bi bi-envelope-check-fill me-1"></i>Solo ${escapeHtml(domStr)}${govConfig.requireAdminRecoveryApproval ? ' · Aprob. Admin' : ''}`
@@ -598,7 +694,7 @@ function renderDashboardExecutiveOverview(stats, futs) {
   }
 
   const btnDashJumpResets = document.getElementById('btn-dash-jump-resets');
-  if (btnDashJumpResets && !btnDashJumpResets.dataset.wired) {
+  if (isSuperAdmin && btnDashJumpResets && !btnDashJumpResets.dataset.wired) {
     btnDashJumpResets.dataset.wired = 'true';
     btnDashJumpResets.addEventListener('click', () => {
       if (typeof window.activateAdminSection === 'function') {
@@ -614,35 +710,37 @@ function renderDashboardExecutiveOverview(stats, futs) {
   const pendingBox = document.getElementById('dash-pending-list');
   if (pendingBox) {
     const items = [];
-    awaitingAdminResets.slice(0, 3).forEach(r => {
-      const needsApproval = r.status === 'ESPERANDO_ADMIN';
-      const gmailHref = (typeof HercarSQL !== 'undefined' && HercarSQL.buildResetGmailUrl) ? HercarSQL.buildResetGmailUrl(r, 'user') : '#';
-      items.push(`
-        <div class="dash-feed-row d-flex justify-content-between align-items-center gap-2">
-          <div class="min-w-0">
-            <div class="d-flex align-items-center gap-1 mb-1 flex-wrap">
-              <span class="badge ${needsApproval ? 'bg-warning-subtle text-warning' : 'bg-info-subtle text-info'} rounded-pill" style="font-size:0.68rem;">${needsApproval ? 'Aprobación Clave #' + r.id : 'Recuperación #' + r.id}</span>
-              <small class="text-muted font-monospace" style="font-size:0.70rem;">OTP: ${escapeHtml(r.token || '------')}</small>
+    if (isSuperAdmin) {
+      awaitingAdminResets.slice(0, 3).forEach(r => {
+        const needsApproval = r.status === 'ESPERANDO_ADMIN';
+        const gmailHref = (typeof HercarSQL !== 'undefined' && HercarSQL.buildResetGmailUrl) ? HercarSQL.buildResetGmailUrl(r, 'user') : '#';
+        items.push(`
+          <div class="dash-feed-row d-flex justify-content-between align-items-center gap-2">
+            <div class="min-w-0">
+              <div class="d-flex align-items-center gap-1 mb-1 flex-wrap">
+                <span class="badge ${needsApproval ? 'bg-warning-subtle text-warning' : 'bg-info-subtle text-info'} rounded-pill" style="font-size:0.68rem;">${needsApproval ? 'Aprobación Clave #' + r.id : 'Recuperación #' + r.id}</span>
+                <small class="text-muted font-monospace" style="font-size:0.70rem;">OTP: ${escapeHtml(r.token || '------')}</small>
+              </div>
+              <div class="small fw-semibold text-truncate">${escapeHtml(r.email || '-')}</div>
             </div>
-            <div class="small fw-semibold text-truncate">${escapeHtml(r.email || '-')}</div>
-          </div>
-          <div class="d-flex align-items-center gap-1 flex-shrink-0">
-            ${needsApproval ? `
-              <button type="button" class="btn btn-xs btn-success rounded-pill px-2 py-1" onclick="window.handleQuickAuthorizeReset?.(${Number(r.id)})" title="Autorizar solicitud en SQL">
-                <i class="bi bi-check2-circle me-1"></i>Autorizar
+            <div class="d-flex align-items-center gap-1 flex-shrink-0">
+              ${needsApproval ? `
+                <button type="button" class="btn btn-xs btn-success rounded-pill px-2 py-1" onclick="window.handleQuickAuthorizeReset?.(${Number(r.id)})" title="Autorizar solicitud en SQL">
+                  <i class="bi bi-check2-circle me-1"></i>Autorizar
+                </button>
+              ` : `
+                <a href="${escapeHtml(gmailHref)}" target="_blank" rel="noopener noreferrer" class="btn btn-xs btn-outline-danger rounded-pill px-2 py-1" title="Enviar código oficial por Gmail">
+                  <i class="bi bi-envelope-paper"></i> Gmail
+                </a>
+              `}
+              <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill px-2 py-1" onclick="document.getElementById('btn-dash-jump-resets')?.click()" title="Ver tabla de recuperaciones">
+                SQL
               </button>
-            ` : `
-              <a href="${escapeHtml(gmailHref)}" target="_blank" rel="noopener noreferrer" class="btn btn-xs btn-outline-danger rounded-pill px-2 py-1" title="Enviar código oficial por Gmail">
-                <i class="bi bi-envelope-paper"></i> Gmail
-              </a>
-            `}
-            <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill px-2 py-1" onclick="document.getElementById('btn-dash-jump-resets')?.click()" title="Ver tabla de recuperaciones">
-              SQL
-            </button>
+            </div>
           </div>
-        </div>
-      `);
-    });
+        `);
+      });
+    }
     unresolved.slice(0, 3).forEach(q => {
       items.push(`
         <div class="dash-feed-row d-flex justify-content-between align-items-center gap-2">
@@ -677,11 +775,11 @@ function renderDashboardExecutiveOverview(stats, futs) {
     });
     pendingBox.innerHTML = items.length > 0
       ? items.join('')
-      : '<div class="small text-muted p-2"><i class="bi bi-check-circle-fill text-success me-1"></i>¡Excelente! Todas las consultas, recuperaciones y expedientes están al día.</div>';
+      : `<div class="small text-muted p-2"><i class="bi bi-check-circle-fill text-success me-1"></i>${isSuperAdmin ? '¡Excelente! Todas las consultas, recuperaciones y expedientes están al día.' : '¡Excelente! No tienes trámites FUT ni consultas académicas pendientes.'}</div>`;
   }
 
   const auditBox = document.getElementById('dash-audit-feed');
-  if (auditBox) {
+  if (auditBox && isSuperAdmin) {
     if (sqlLogs.length === 0) {
       auditBox.innerHTML = '<div class="small text-muted p-2">Aún no se registran eventos de auditoría en esta sesión.</div>';
     } else {
@@ -698,6 +796,31 @@ function renderDashboardExecutiveOverview(stats, futs) {
         `;
       }).join('');
     }
+  } else if (auditBox) {
+    auditBox.innerHTML = '';
+  }
+
+  const docBox = document.getElementById('dash-docente-card-body');
+  if (docBox && !isSuperAdmin && savedUser) {
+    const dbProfile = (typeof HercarSQL !== 'undefined' && savedUser.id) ? (HercarSQL.getUserById(savedUser.id) || savedUser) : savedUser;
+    const careerClean = /(apsti|arquitectura\s+de\s+plataformas)/i.test(dbProfile.career || '')
+      ? 'Computación e Informática'
+      : (dbProfile.career || 'Programa Académico');
+    docBox.innerHTML = `
+      <div class="dash-feed-row">
+        <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+          <span class="badge bg-primary-subtle text-primary rounded-pill" style="font-size:0.68rem;"><i class="bi bi-person-lock me-1"></i>Cuenta Personal Protegida</span>
+          <small class="text-muted font-monospace" style="font-size:0.70rem;">DNI: ${escapeHtml(dbProfile.dni || '-')}</small>
+        </div>
+        <div class="small fw-semibold text-truncate">${escapeHtml(dbProfile.full_name || fullName)}</div>
+        <div class="small text-muted text-truncate" style="font-size:0.74rem;">${escapeHtml(dbProfile.email || '-')} &bull; ${escapeHtml(careerClean)}</div>
+      </div>
+      <div class="dash-feed-row">
+        <div class="small text-muted" style="font-size:0.76rem; line-height:1.45;">
+          <i class="bi bi-shield-check text-success me-1"></i>Tu acceso está aislado por privacidad docente: aquí solo visualizas tu perfil, comunicados, expedientes FUT y vocacional.
+        </div>
+      </div>
+    `;
   }
 }
 
@@ -3725,10 +3848,10 @@ function initDatabaseSQLAdmin() {
   if (typeof HercarSQL === 'undefined') return;
 
   function refreshSQLData() {
-    // Sincronizar sesión activa en cada refresco (Super-Admin o Docente)
+    // Sincronizar sesión activa en cada refresco (solo Administrador Institucional)
     const savedUser = getHercarAdminSession();
-    const userRole = (savedUser.role || '').toLowerCase();
-    const isSuperAdmin = userRole.includes('admin') || userRole === 'administrador institucional';
+    if (!savedUser || !isHercarSuperAdmin(savedUser)) return;
+    const isSuperAdmin = true;
 
     // Seguridad por Rol: Super-Admin ve todo; Docentes no acceden a contraseñas ajenas
     const users = HercarSQL.getUsers(savedUser.role || 'docente', savedUser.id);
@@ -4289,6 +4412,18 @@ function initDatabaseSQLAdmin() {
     const { fullLink, waHref } = buildInvitePayload(career, role);
     if (linkInput) linkInput.value = fullLink;
     if (btnWA) btnWA.href = waHref;
+
+    const privLoginInput = document.getElementById('adminPrivateLoginLink');
+    const btnWaPrivLogin = document.getElementById('btnWhatsAppPrivateLoginLink');
+    let loginUrl = 'login.html';
+    try {
+      loginUrl = new URL('login.html', window.location.href).href;
+    } catch (e) {}
+    if (privLoginInput) privLoginInput.value = loginUrl;
+    if (btnWaPrivLogin) {
+      const msgLogin = `Acceso privado institucional HercarBot IA (IESTP Hermanos Cárcamo — solo personal autorizado):\n\n🔐 ${loginUrl}`;
+      btnWaPrivLogin.href = `https://api.whatsapp.com/send?text=${encodeURIComponent(msgLogin)}`;
+    }
   }
 
   function updateGeneratedInviteLink() {
@@ -4324,6 +4459,17 @@ function initDatabaseSQLAdmin() {
       if (linkVal && navigator.clipboard?.writeText) {
         navigator.clipboard.writeText(linkVal).then(() => {
           showAdminToast('¡Enlace oficial de registro copiado al portapapeles!', 'success', 'bi-clipboard-check');
+        });
+      }
+    });
+  }
+  const btnCopyPrivLogin = document.getElementById('btnCopyPrivateLoginLink');
+  if (btnCopyPrivLogin) {
+    btnCopyPrivLogin.addEventListener('click', () => {
+      const loginLinkVal = document.getElementById('adminPrivateLoginLink')?.value;
+      if (loginLinkVal && navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(loginLinkVal).then(() => {
+          showAdminToast('¡Enlace privado de acceso (login.html) copiado para el encargado!', 'success', 'bi-shield-lock-fill');
         });
       }
     });
@@ -5673,17 +5819,21 @@ renderMiPerfilSection();
       ev.key === 'hercarsql_table_users' ||
       ev.key === 'hercarsql_table_audit_logs'
     ) {
-      renderEmailGovernanceCard();
-      renderSecurityCenter();
+      if (isHercarSuperAdmin(typeof getHercarAdminSession === 'function' ? getHercarAdminSession() : null)) {
+        renderEmailGovernanceCard();
+        renderSecurityCenter();
+        if (typeof window.refreshSQLData === 'function') window.refreshSQLData();
+      }
       if (typeof initDashboard === 'function') initDashboard();
-      if (typeof window.refreshSQLData === 'function') window.refreshSQLData();
     }
   });
 
   window.refreshEmailGovernanceCard = renderEmailGovernanceCard;
   window.refreshSecurityCenter = renderSecurityCenter;
-  renderSecurityCenter();
-  renderEmailGovernanceCard();
+  if (isHercarSuperAdmin(typeof getHercarAdminSession === 'function' ? getHercarAdminSession() : null)) {
+    renderSecurityCenter();
+    renderEmailGovernanceCard();
+  }
   resetInactivityMonitor();
 })();
 

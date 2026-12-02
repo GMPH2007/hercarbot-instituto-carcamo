@@ -14,6 +14,7 @@ const dbSqlJs = fs.readFileSync('js/db-sql.js', 'utf8');
 
 // 1. Verificar hooks y blindajes de interfaz en login.html, register.html, admin.html y admin.js
 assert(!loginHtml.includes('register.html'), 'login.html nunca debe exponer register.html');
+assert(!loginHtml.includes('admin@ieshercar.edu.pe') || loginHtml.indexOf('admin@ieshercar.edu.pe') > loginHtml.indexOf('recoveryStep2'), 'login.html no debe exponer el correo del Administrador antes de validar cuenta en Paso 2');
 [
   'id="recoveryGovernanceBanner"',
   'id="recoveryPolicyModeBadge"',

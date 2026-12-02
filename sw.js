@@ -1,19 +1,14 @@
 // Service Worker oficial de HercarBot IA (IESTP Hermanos Cárcamo - Paita)
-const CACHE_NAME = 'hercarbot-pwa-v2026-v26';
+const CACHE_NAME = 'hercarbot-pwa-v2026-v27';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
-  './admin.html',
-  './login.html',
-  './register.html',
   './manifest.json',
   './robots.txt',
   './sitemap.xml',
   './llms.txt',
   './css/style.css',
-  './css/admin.css',
   './js/chatbot.js',
-  './js/admin.js',
   './js/knowledge-base.js',
   './assets/img/logo-hercar.png',
   './assets/img/escudo-hercar.webp',

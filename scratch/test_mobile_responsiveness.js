@@ -63,10 +63,10 @@ console.log('✓ Panel de Administración y Base de Datos SQL adaptados con scro
 assert(indexHtml.includes('id="voice-companion-bar"') && indexHtml.includes('style="display: none !important;"'), '#voice-companion-bar debe permanecer oculto en el HTML');
 assert(styleCss.includes('#voice-companion-bar') || styleCss.includes('.voice-companion-bar'), 'Selector de barra de voz referenciado');
 assert(!indexHtml.includes('APSTI'), 'index.html no debe contener el acrónimo no oficial APSTI');
-assert(swJs.includes('hercarbot-pwa-v2026-v26'), 'sw.js debe estar en la versión de caché v26');
-assert(indexHtml.includes('?v=20261201b'), 'index.html debe tener assets con ?v=20261201b');
+assert(swJs.includes('hercarbot-pwa-v2026-v27'), 'sw.js debe estar en la versión de caché v27');
+assert(indexHtml.includes('?v=20261201c'), 'index.html debe tener assets con ?v=20261201c');
 assert(styleCss.includes('align-items: center !important') && styleCss.includes('.campus-map-btn'), 'style.css debe evitar estiramiento vertical de .campus-badge / .campus-map-btn en móvil');
-console.log('✓ Restricciones y versión v26 / 20261201b preservadas estrictamente.');
+console.log('✓ Restricciones y versión v27 / 20261201c preservadas estrictamente.');
 
 console.log('\n======================================================');
 console.log('TODAS LAS PRUEBAS DE RESPONSIVIDAD MÓVIL PASARON (100%)');

@@ -1,5 +1,5 @@
 // Service Worker oficial de HercarBot IA (IESTP Hermanos Cárcamo - Paita)
-const CACHE_NAME = 'hercarbot-pwa-v2026-v25';
+const CACHE_NAME = 'hercarbot-pwa-v2026-v26';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

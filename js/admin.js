@@ -136,7 +136,7 @@ function updateAdminThemeButton(isDark) {
       icon.className = 'bi bi-sun-fill text-warning';
       text.innerText = 'Modo Claro';
     } else {
-      icon.className = 'bi bi-moon-stars-fill text-primary';
+      icon.className = 'bi bi-moon-stars-fill text-info';
       text.innerText = 'Modo Oscuro';
     }
   }
@@ -260,6 +260,24 @@ function initAdminMobileSidebar() {
     }
     setTimeout(() => window.dispatchEvent(new Event('resize')), 60);
   }
+
+  window.activateAdminSection = activateAdminSection;
+
+  document.querySelectorAll('[data-dash-jump]').forEach(el => {
+    const jump = () => {
+      const target = el.getAttribute('data-dash-jump');
+      if (target) activateAdminSection(target, true);
+    };
+    el.addEventListener('click', jump);
+    if (el.getAttribute('role') === 'button') {
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          jump();
+        }
+      });
+    }
+  });
 
   function applyViewMode(mode) {
     viewMode = mode === 'full' ? 'full' : 'single';
@@ -454,11 +472,13 @@ function initDashboard() {
     elTests.innerText = count;
   }
 
-  // Carrera top
+  // Carrera top y participación real
   let topCarrera = 'Computación';
   let maxC = 0;
+  let totalCarreras = 0;
   if (stats.carrerasConsultas) {
     for (const [c, v] of Object.entries(stats.carrerasConsultas)) {
+      totalCarreras += Number(v) || 0;
       if (v > maxC) {
         maxC = v;
         topCarrera = (c.toLowerCase() === 'apsti' || c.toLowerCase() === 'ci') ? 'Computación' : c.toUpperCase();
@@ -467,6 +487,10 @@ function initDashboard() {
   }
   const elTopC = document.getElementById('stat-top-carrera');
   if (elTopC) elTopC.innerText = topCarrera;
+  const elTopShare = document.getElementById('stat-top-share');
+  if (elTopShare && totalCarreras > 0) {
+    elTopShare.innerText = `${Math.round((maxC / totalCarreras) * 100)}% demanda`;
+  }
 
   // Satisfacción
   const pos = stats.satisfaccionPositiva || 90;
@@ -480,8 +504,201 @@ function initDashboard() {
   const elNoRes = document.getElementById('stat-no-resueltas');
   if (elNoRes) elNoRes.innerText = noResCount;
 
+  // Subtítulo de FUTs pendientes vs radicados
+  const pendingFutCount = futs.filter(f => (f.estado || '').toLowerCase() !== 'radicado').length;
+  const futSubEl = document.getElementById('stat-fut-sublabel');
+  if (futSubEl) {
+    futSubEl.innerText = pendingFutCount > 0 ? `${pendingFutCount} por revisar` : 'Oficiales al día';
+  }
+
+  // Render Resumen Ejecutivo Superior + Bandeja Prioritaria + Feed SQL en Dashboard
+  renderDashboardExecutiveOverview(stats, futs);
+
   // Render Charts con Chart.js
   renderCharts(stats);
+}
+
+function formatShortAdminName(fullName) {
+  const cleaned = String(fullName || 'Administrador')
+    .replace(/^(Ing\.|Lic\.|Dr\.|Dra\.|Mg\.|Econ\.|CPC|Prof\.)\s+/i, '')
+    .trim();
+  const firstWord = cleaned.split(/\s+/)[0] || 'Perfil';
+  return firstWord;
+}
+
+function renderDashboardExecutiveOverview(stats, futs) {
+  const savedUser = typeof getHercarAdminSession === 'function' ? getHercarAdminSession() : null;
+  const fullName = savedUser?.full_name || savedUser?.name || savedUser?.username || 'Administrador General';
+  const roleLabel = savedUser?.role || 'Administrador Institucional';
+
+  const greetEl = document.getElementById('dash-hero-greeting');
+  if (greetEl) {
+    const hour = new Date().getHours();
+    const salute = hour < 12 ? 'Buenos días' : (hour < 19 ? 'Buenas tardes' : 'Buenas noches');
+    greetEl.textContent = `${salute}, ${fullName}`;
+  }
+
+  const roleBadge = document.getElementById('dash-hero-role-badge');
+  if (roleBadge) {
+    roleBadge.innerHTML = `<i class="bi bi-shield-check me-1"></i>${escapeHtml(roleLabel)}`;
+  }
+
+  const clockEl = document.getElementById('dash-hero-clock');
+  if (clockEl) {
+    try {
+      const nowStr = new Date().toLocaleString('es-PE', { dateStyle: 'medium', timeStyle: 'short' });
+      clockEl.textContent = `Paita, Piura • ${nowStr} • Tel. (073) 640152`;
+    } catch (e) {}
+  }
+
+  const unresolved = Array.isArray(stats?.noResueltas) ? stats.noResueltas : [];
+  const futCountEl = document.getElementById('dash-quick-fut-count');
+  const unrCountEl = document.getElementById('dash-quick-unresolved-count');
+  const sqlCountEl = document.getElementById('dash-quick-sql-count');
+  if (futCountEl) futCountEl.textContent = Array.isArray(futs) ? futs.length : 0;
+  if (unrCountEl) unrCountEl.textContent = unresolved.length;
+
+  let sqlUsers = [];
+  let sqlLogs = [];
+  let sqlResets = [];
+  let govConfig = null;
+  if (typeof HercarSQL !== 'undefined') {
+    sqlUsers = HercarSQL.getUsers(roleLabel, savedUser?.id) || [];
+    sqlLogs = HercarSQL.getAuditLogs(5) || [];
+    sqlResets = HercarSQL._readTable('password_resets') || [];
+    if (typeof HercarSQL.getEmailGovernanceConfig === 'function') {
+      govConfig = HercarSQL.getEmailGovernanceConfig();
+    }
+    if (sqlCountEl) sqlCountEl.textContent = sqlUsers.length;
+    if (typeof HercarSQL.getSecurityScore === 'function') {
+      const posture = HercarSQL.getSecurityScore();
+      const secBadge = document.getElementById('dash-hero-security-badge');
+      if (secBadge && posture) {
+        secBadge.innerHTML = `<i class="bi bi-lock-fill me-1"></i>HercarShield ${posture.score}% (${escapeHtml(posture.level)})`;
+      }
+    }
+  }
+
+  const nowTs = Date.now();
+  const activeResets = sqlResets.filter(r => {
+    const expired = r.expires_at && new Date(r.expires_at).getTime() < nowTs;
+    return !expired && (r.status === 'ESPERANDO_ADMIN' || r.status === 'PENDIENTE' || r.status === 'AUTORIZADO');
+  });
+  const awaitingAdminResets = activeResets.filter(r => r.status === 'ESPERANDO_ADMIN' || r.status === 'PENDIENTE');
+
+  const resetsQuickCountEl = document.getElementById('dash-quick-resets-count');
+  if (resetsQuickCountEl) resetsQuickCountEl.textContent = activeResets.length;
+
+  const emailBadgeEl = document.getElementById('dash-hero-email-badge');
+  if (emailBadgeEl && govConfig) {
+    const domStr = (govConfig.allowedEmailDomains || ['ieshercar.edu.pe']).map(d => '@' + d).join(', ');
+    emailBadgeEl.innerHTML = govConfig.enforceInstitutionalEmail
+      ? `<i class="bi bi-envelope-check-fill me-1"></i>Solo ${escapeHtml(domStr)}${govConfig.requireAdminRecoveryApproval ? ' · Aprob. Admin' : ''}`
+      : `<i class="bi bi-envelope-exclamation me-1"></i>Dominio Flexible (${escapeHtml(govConfig.adminEmail)})`;
+  }
+
+  const btnDashJumpResets = document.getElementById('btn-dash-jump-resets');
+  if (btnDashJumpResets && !btnDashJumpResets.dataset.wired) {
+    btnDashJumpResets.dataset.wired = 'true';
+    btnDashJumpResets.addEventListener('click', () => {
+      if (typeof window.activateAdminSection === 'function') {
+        window.activateAdminSection('database-sql', true);
+      }
+      setTimeout(() => {
+        const resetsTabBtn = document.getElementById('tab-sql-resets-btn');
+        if (resetsTabBtn) resetsTabBtn.click();
+      }, 60);
+    });
+  }
+
+  const pendingBox = document.getElementById('dash-pending-list');
+  if (pendingBox) {
+    const items = [];
+    awaitingAdminResets.slice(0, 3).forEach(r => {
+      const needsApproval = r.status === 'ESPERANDO_ADMIN';
+      const gmailHref = (typeof HercarSQL !== 'undefined' && HercarSQL.buildResetGmailUrl) ? HercarSQL.buildResetGmailUrl(r, 'user') : '#';
+      items.push(`
+        <div class="dash-feed-row d-flex justify-content-between align-items-center gap-2">
+          <div class="min-w-0">
+            <div class="d-flex align-items-center gap-1 mb-1 flex-wrap">
+              <span class="badge ${needsApproval ? 'bg-warning-subtle text-warning' : 'bg-info-subtle text-info'} rounded-pill" style="font-size:0.68rem;">${needsApproval ? 'Aprobación Clave #' + r.id : 'Recuperación #' + r.id}</span>
+              <small class="text-muted font-monospace" style="font-size:0.70rem;">OTP: ${escapeHtml(r.token || '------')}</small>
+            </div>
+            <div class="small fw-semibold text-truncate">${escapeHtml(r.email || '-')}</div>
+          </div>
+          <div class="d-flex align-items-center gap-1 flex-shrink-0">
+            ${needsApproval ? `
+              <button type="button" class="btn btn-xs btn-success rounded-pill px-2 py-1" onclick="window.handleQuickAuthorizeReset?.(${Number(r.id)})" title="Autorizar solicitud en SQL">
+                <i class="bi bi-check2-circle me-1"></i>Autorizar
+              </button>
+            ` : `
+              <a href="${escapeHtml(gmailHref)}" target="_blank" rel="noopener noreferrer" class="btn btn-xs btn-outline-danger rounded-pill px-2 py-1" title="Enviar código oficial por Gmail">
+                <i class="bi bi-envelope-paper"></i> Gmail
+              </a>
+            `}
+            <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill px-2 py-1" onclick="document.getElementById('btn-dash-jump-resets')?.click()" title="Ver tabla de recuperaciones">
+              SQL
+            </button>
+          </div>
+        </div>
+      `);
+    });
+    unresolved.slice(0, 3).forEach(q => {
+      items.push(`
+        <div class="dash-feed-row d-flex justify-content-between align-items-center gap-2">
+          <div class="min-w-0">
+            <div class="d-flex align-items-center gap-1 mb-1">
+              <span class="badge bg-danger-subtle text-danger rounded-pill" style="font-size:0.68rem;">Consulta IA</span>
+              <small class="text-muted" style="font-size:0.70rem;">${escapeHtml(q.fecha || 'Reciente')}</small>
+            </div>
+            <div class="small fw-semibold text-truncate">${escapeHtml(q.query || '')}</div>
+          </div>
+          <button type="button" class="btn btn-xs btn-outline-primary rounded-pill px-2 py-1 flex-shrink-0" onclick="window.activateAdminSection?.('no-resueltas')">
+            Responder
+          </button>
+        </div>
+      `);
+    });
+    (futs || []).slice(0, 2).forEach(f => {
+      items.push(`
+        <div class="dash-feed-row d-flex justify-content-between align-items-center gap-2">
+          <div class="min-w-0">
+            <div class="d-flex align-items-center gap-1 mb-1">
+              <span class="badge bg-success-subtle text-success rounded-pill" style="font-size:0.68rem;">Trámite FUT</span>
+              <small class="text-muted" style="font-size:0.70rem;">${escapeHtml(f.carrera || 'Institucional')}</small>
+            </div>
+            <div class="small fw-semibold text-truncate">${escapeHtml(f.nombre || 'Estudiante')} — ${escapeHtml(f.tramite || 'FUT')}</div>
+          </div>
+          <button type="button" class="btn btn-xs btn-outline-success rounded-pill px-2 py-1 flex-shrink-0" onclick="window.activateAdminSection?.('tramites-fut')">
+            Revisar
+          </button>
+        </div>
+      `);
+    });
+    pendingBox.innerHTML = items.length > 0
+      ? items.join('')
+      : '<div class="small text-muted p-2"><i class="bi bi-check-circle-fill text-success me-1"></i>¡Excelente! Todas las consultas, recuperaciones y expedientes están al día.</div>';
+  }
+
+  const auditBox = document.getElementById('dash-audit-feed');
+  if (auditBox) {
+    if (sqlLogs.length === 0) {
+      auditBox.innerHTML = '<div class="small text-muted p-2">Aún no se registran eventos de auditoría en esta sesión.</div>';
+    } else {
+      auditBox.innerHTML = sqlLogs.slice(0, 5).map(log => {
+        const dt = log.created_at ? new Date(log.created_at).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' }) : '';
+        return `
+          <div class="dash-feed-row">
+            <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+              <span class="badge bg-primary-subtle text-primary font-monospace" style="font-size:0.68rem;">${escapeHtml(log.action || 'EVENT')}</span>
+              <small class="text-muted" style="font-size:0.70rem;">${escapeHtml(dt)} · ${escapeHtml(log.ip_origin || '')}</small>
+            </div>
+            <div class="small text-truncate">${escapeHtml(log.details || '')}</div>
+          </div>
+        `;
+      }).join('');
+    }
+  }
 }
 
 function renderCharts(stats) {
@@ -2293,7 +2510,7 @@ function generateExecutivePdfReport() {
     </tr>
     <tr>
       <td class="memo-label">CON COPIA:</td>
-      <td><strong>Lic. Carlos Ramos Chunga</strong> — Jefatura de Unidad Académica</td>
+      <td><strong>Lic. Juan García Reto</strong> — Jefatura de Unidad Académica</td>
     </tr>
     <tr>
       <td class="memo-label">DE:</td>
@@ -2413,7 +2630,7 @@ function generateExecutivePdfReport() {
       <span class="signature-role">Director General<br>IESTP "Hermanos Cárcamo"</span>
     </div>
     <div class="signature-item">
-      <span class="signature-name">Lic. Carlos Ramos Chunga</span>
+      <span class="signature-name">Lic. Juan García Reto</span>
       <span class="signature-role">Jefe de Unidad Académica<br>IESTP "Hermanos Cárcamo"</span>
     </div>
     <div class="signature-item">
@@ -3783,38 +4000,186 @@ function initDatabaseSQLAdmin() {
       }
     }
 
-    // Render Resets Table
+    // Render Resets Table + Barra de Gobernanza Conectada al Dashboard
     const resetsTabCount = document.getElementById('sql-tab-resets-count');
     if (resetsTabCount) resetsTabCount.textContent = resets.length;
+
+    const govSummaryEl = document.getElementById('sql-resets-governance-summary');
+    if (govSummaryEl && typeof HercarSQL.getEmailGovernanceConfig === 'function') {
+      const gov = HercarSQL.getEmailGovernanceConfig();
+      const domainsStr = (gov.allowedEmailDomains || ['ieshercar.edu.pe']).map(d => '@' + d).join(', ');
+      const awaitingCount = resets.filter(r => r.status === 'ESPERANDO_ADMIN' || r.status === 'PENDIENTE').length;
+      govSummaryEl.innerHTML =
+        `<span class="fw-bold text-primary"><i class="bi bi-envelope-at-fill me-1"></i>Admin conectado:</span> <code class="fw-semibold">${escapeHtml(gov.adminEmail)}</code> ` +
+        `&bull; Dominios: <strong>${escapeHtml(domainsStr)}</strong> ` +
+        `&bull; Modo: <span class="badge ${gov.requireAdminRecoveryApproval ? 'bg-warning-subtle text-warning' : 'bg-success-subtle text-success'} border rounded-pill">${gov.requireAdminRecoveryApproval ? 'Aprobación Manual Admin' : 'Directo + CC Admin'}</span>` +
+        (awaitingCount > 0 ? ` &bull; <span class="badge bg-danger-subtle text-danger rounded-pill">${awaitingCount} activa(s)</span>` : '');
+    }
+
+    const btnJumpResetsCfg = document.getElementById('btn-resets-config-jump');
+    if (btnJumpResetsCfg && !btnJumpResetsCfg.dataset.wired) {
+      btnJumpResetsCfg.dataset.wired = 'true';
+      btnJumpResetsCfg.addEventListener('click', () => {
+        if (typeof window.activateAdminSection === 'function') window.activateAdminSection('configuracion', true);
+      });
+    }
+
+    const btnPurgeResets = document.getElementById('btn-purge-inactive-resets');
+    if (btnPurgeResets && !btnPurgeResets.dataset.wired) {
+      btnPurgeResets.dataset.wired = 'true';
+      btnPurgeResets.addEventListener('click', () => {
+        const liveSess = typeof getHercarAdminSession === 'function' ? getHercarAdminSession() : null;
+        const liveRole = ((liveSess && liveSess.role) || '').toLowerCase();
+        const canPurge = liveRole.includes('admin') || liveRole.includes('direc');
+        if (!canPurge) {
+          showAdminToast('Solo el Administrador Institucional puede depurar tokens.', 'warning');
+          return;
+        }
+        const actor = (liveSess && (liveSess.email || liveSess.username)) || 'admin@ieshercar.edu.pe';
+        const removed = HercarSQL.purgeInactivePasswordResets(actor);
+        refreshSQLData();
+        if (typeof initDashboard === 'function') initDashboard();
+        showAdminToast(
+          removed > 0 ? `Se depuraron ${removed} solicitud(es) inactivas de password_resets.` : 'No hay tokens completados, expirados o revocados por limpiar.',
+          removed > 0 ? 'success' : 'info',
+          'bi-eraser-fill'
+        );
+      });
+    }
+
     const resetsTbody = document.getElementById('sql-resets-table-body');
     if (resetsTbody) {
       if (resets.length === 0) {
-        resetsTbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted">No hay solicitudes de recuperación de contraseña registradas en la tabla password_resets.</td></tr>`;
+        resetsTbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted">No hay solicitudes de recuperación de contraseña registradas en la tabla password_resets.</td></tr>`;
       } else {
-        resetsTbody.innerHTML = resets.map(r => `
+        const orderedResets = resets.slice().reverse();
+        const nowCheck = Date.now();
+        resetsTbody.innerHTML = orderedResets.map(r => {
+          const isExpired = r.expires_at && new Date(r.expires_at).getTime() < nowCheck;
+          const rawStatus = String(r.status || 'PENDIENTE').toUpperCase();
+          const st = (isExpired && (rawStatus === 'PENDIENTE' || rawStatus === 'ESPERANDO_ADMIN' || rawStatus === 'AUTORIZADO'))
+            ? 'EXPIRADO'
+            : rawStatus;
+
+          let badgeCls = 'bg-info-subtle text-info border-info-subtle';
+          if (st === 'UTILIZADO' || st === 'COMPLETADO' || st === 'AUTORIZADO') {
+            badgeCls = 'bg-success-subtle text-success border-success-subtle';
+          } else if (st === 'ESPERANDO_ADMIN' || st === 'PENDIENTE') {
+            badgeCls = 'bg-warning-subtle text-warning border-warning-subtle';
+          } else if (st === 'REVOCADO' || st === 'EXPIRADO') {
+            badgeCls = 'bg-danger-subtle text-danger border-danger-subtle';
+          } else if (st === 'REEMPLAZADO') {
+            badgeCls = 'bg-secondary-subtle text-secondary';
+          }
+
+          const isActiveTicket = (st === 'ESPERANDO_ADMIN' || st === 'PENDIENTE' || st === 'AUTORIZADO');
+          const gmailUrl = typeof HercarSQL.buildResetGmailUrl === 'function' ? HercarSQL.buildResetGmailUrl(r, 'user') : '#';
+
+          return `
           <tr>
             <td class="text-center small text-muted font-monospace">#${r.id}</td>
-            <td class="text-truncate"><span class="fw-semibold small text-truncate d-block">${escapeHtml(r.email || '-')}</span></td>
+            <td class="text-truncate" style="max-width: 240px;">
+              <span class="fw-semibold small text-truncate d-block" title="${escapeHtml(r.email || '-')}">${escapeHtml(r.email || '-')}</span>
+              <small class="text-muted text-truncate d-block" style="font-size: 0.70rem;">Supervisor: ${escapeHtml(r.admin_email || 'admin@ieshercar.edu.pe')}</small>
+            </td>
             <td class="text-center"><code class="bg-light px-2 py-1 rounded border font-monospace fw-bold text-primary">${escapeHtml(r.token || '------')}</code></td>
-            <td class="text-center"><span class="badge ${r.status === 'COMPLETADO' ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning'} border px-2 py-1" style="font-size:0.72rem;">${escapeHtml(r.status || 'PENDIENTE')}</span></td>
-            <td class="small text-muted font-monospace">${r.created_at ? new Date(r.created_at).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' }) : '-'}</td>
-            <td class="small text-muted font-monospace">${r.expires_at ? new Date(r.expires_at).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' }) : '-'}</td>
+            <td class="text-center"><span class="badge ${badgeCls} border px-2 py-1" style="font-size:0.72rem;">${escapeHtml(st)}</span></td>
+            <td class="small text-muted font-monospace text-nowrap">${r.created_at ? new Date(r.created_at).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' }) : '-'}</td>
+            <td class="small text-muted font-monospace text-nowrap">${r.expires_at ? new Date(r.expires_at).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' }) : '-'}</td>
+            <td class="text-center">
+              <div class="d-inline-flex align-items-center gap-1 flex-nowrap">
+                ${(isSuperAdmin && (st === 'ESPERANDO_ADMIN' || st === 'PENDIENTE')) ? `
+                  <button type="button" class="btn btn-xs btn-success rounded-pill px-2 py-1 btn-authorize-reset" data-reset-id="${r.id}" title="Autorizar recuperación en SQL">
+                    <i class="bi bi-check2-circle"></i> Autorizar
+                  </button>
+                ` : ''}
+                ${isActiveTicket ? `
+                  <a href="${escapeHtml(gmailUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-xs btn-outline-danger rounded-pill px-2 py-1" title="Enviar código oficial por Gmail (con CC Admin)">
+                    <i class="bi bi-envelope-paper-fill"></i>
+                  </a>
+                  <button type="button" class="btn btn-xs btn-outline-primary rounded-pill px-2 py-1 btn-copy-reset-token" data-token="${escapeHtml(r.token || '')}" title="Copiar código OTP">
+                    <i class="bi bi-clipboard"></i>
+                  </button>
+                ` : ''}
+                ${(isSuperAdmin && isActiveTicket) ? `
+                  <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill px-2 py-1 btn-revoke-reset" data-reset-id="${r.id}" title="Revocar token en SQL">
+                    <i class="bi bi-x-circle"></i>
+                  </button>
+                ` : ''}
+                ${!isActiveTicket ? '<span class="small text-muted font-monospace">—</span>' : ''}
+              </div>
+            </td>
           </tr>
-        `).join('');
+          `;
+        }).join('');
+
+        resetsTbody.querySelectorAll('.btn-authorize-reset').forEach(btn => {
+          btn.addEventListener('click', () => {
+            window.handleQuickAuthorizeReset?.(btn.dataset.resetId);
+          });
+        });
+        resetsTbody.querySelectorAll('.btn-revoke-reset').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const rid = btn.dataset.resetId;
+            if (!rid) return;
+            const res = HercarSQL.revokePasswordReset(rid, savedUser.email || savedUser.username);
+            if (res.success) {
+              refreshSQLData();
+              if (typeof initDashboard === 'function') initDashboard();
+              showAdminToast(res.message, 'warning', 'bi-shield-x');
+            }
+          });
+        });
+        resetsTbody.querySelectorAll('.btn-copy-reset-token').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const tok = btn.dataset.token;
+            if (tok && navigator.clipboard?.writeText) {
+              navigator.clipboard.writeText(tok).then(() => {
+                showAdminToast(`Código OTP copiado al portapapeles: ${tok}`, 'success', 'bi-clipboard-check');
+              });
+            }
+          });
+        });
       }
     }
   }
 
-  // Vaciar Base de Datos a CERO (0) Registros (Solo Super-Admin)
+  window.handleQuickAuthorizeReset = function(resetId) {
+    const sess = typeof getHercarAdminSession === 'function' ? getHercarAdminSession() : null;
+    const roleLow = ((sess && sess.role) || '').toLowerCase();
+    if (!sess || !(roleLow.includes('admin') || roleLow.includes('direc'))) {
+      showAdminToast('Solo el Administrador Institucional puede autorizar recuperaciones de clave.', 'warning');
+      return;
+    }
+    const actor = (sess && (sess.email || sess.username)) || 'admin@ieshercar.edu.pe';
+    const res = HercarSQL.authorizePasswordReset(resetId, actor);
+    if (res.success) {
+      refreshSQLData();
+      if (typeof initDashboard === 'function') initDashboard();
+      if (typeof window.refreshSecurityCenter === 'function') window.refreshSecurityCenter();
+      showAdminToast(res.message, 'success', 'bi-check2-circle');
+    } else {
+      showAdminToast(res.message || 'No se pudo autorizar la solicitud.', 'warning');
+    }
+  };
+
+  // Vaciar Base de Datos a CERO (0) Registros (Solo Super-Admin, con modal Zero-Popups)
   const btnResetSQL = document.getElementById('btn-reset-sql-zero');
   if (btnResetSQL) {
     btnResetSQL.addEventListener('click', () => {
-      const confirmed = confirm('⚠️ ¿Estás seguro de que deseas VACIAR por completo las tablas relacionales?\n\nEsta acción eliminará todos los usuarios registrados, tokens y auditorías, dejando el motor en CERO (0) registros para una instalación 100% limpia sin datos demo.');
-      if (confirmed) {
-        HercarSQL.resetToClean();
-        refreshSQLData();
-        showAdminToast('Base de datos relacional vaciada con éxito. Ahora tiene 0 cuentas.', 'warning', 'bi-trash3-fill');
-      }
+      showAdminConfirm({
+        title: '¿Vaciar Base de Datos a Cero?',
+        message: 'Esta acción eliminará todos los usuarios registrados, tokens de recuperación y auditorías, dejando HercarSQL en CERO (0) registros sin datos de muestra.',
+        icon: 'bi-trash3-fill',
+        isDanger: true,
+        btnText: 'Sí, Vaciar SQL (0)',
+        onConfirm: () => {
+          HercarSQL.resetToClean();
+          refreshSQLData();
+          if (typeof initDashboard === 'function') initDashboard();
+          showAdminToast('Base de datos relacional vaciada con éxito. Ahora tiene 0 cuentas.', 'warning', 'bi-trash3-fill');
+        }
+      });
     });
   }
 
@@ -3836,6 +4201,36 @@ function initDatabaseSQLAdmin() {
     });
   }
 
+  function validateNewUserEmailModalField() {
+    const emailInput = document.getElementById('new-user-email');
+    const hintEl = document.getElementById('new-user-email-hint');
+    if (!emailInput || !hintEl) return { valid: true };
+    const raw = emailInput.value.trim().toLowerCase();
+    if (!raw) {
+      hintEl.style.display = 'none';
+      hintEl.textContent = '';
+      emailInput.classList.remove('is-invalid', 'is-valid');
+      return { valid: false, message: 'Ingresa un correo electrónico institucional.' };
+    }
+    if (typeof HercarSQL !== 'undefined' && typeof HercarSQL.validateInstitutionalEmail === 'function') {
+      const check = HercarSQL.validateInstitutionalEmail(raw);
+      hintEl.style.display = 'block';
+      if (check.valid) {
+        emailInput.classList.remove('is-invalid');
+        emailInput.classList.add('is-valid');
+        hintEl.className = 'mt-1 text-success fw-semibold';
+        hintEl.innerHTML = `<i class="bi bi-check-circle-fill me-1"></i>${escapeHtml(check.message)}`;
+      } else {
+        emailInput.classList.remove('is-valid');
+        emailInput.classList.add('is-invalid');
+        hintEl.className = 'mt-1 text-danger fw-semibold';
+        hintEl.innerHTML = `<i class="bi bi-shield-x me-1"></i>${escapeHtml(String(check.message || '').replace(/^⛔\s*/, ''))}`;
+      }
+      return check;
+    }
+    return { valid: true };
+  }
+
   // Abrir Modal de Creación de Usuario (Solo Super-Admin)
   const btnOpenModal = document.getElementById('btn-open-create-user-modal');
   const modalCreateUserEl = document.getElementById('modalCreateUser');
@@ -3848,6 +4243,20 @@ function initDatabaseSQLAdmin() {
       }
       document.getElementById('form-create-user-sql').reset();
       document.getElementById('modal-create-user-alert').style.display = 'none';
+      const newEmailEl = document.getElementById('new-user-email');
+      const newEmailHintEl = document.getElementById('new-user-email-hint');
+      if (newEmailEl) {
+        newEmailEl.classList.remove('is-valid', 'is-invalid');
+        if (typeof HercarSQL !== 'undefined' && typeof HercarSQL.getEmailGovernanceConfig === 'function') {
+          const gov = HercarSQL.getEmailGovernanceConfig();
+          const primaryDomain = (gov.allowedEmailDomains && gov.allowedEmailDomains[0]) || 'ieshercar.edu.pe';
+          newEmailEl.placeholder = `mflores@${primaryDomain}`;
+        }
+      }
+      if (newEmailHintEl) {
+        newEmailHintEl.style.display = 'none';
+        newEmailHintEl.textContent = '';
+      }
       if (createUserModalInstance) createUserModalInstance.show();
     });
   }
@@ -3966,6 +4375,13 @@ function initDatabaseSQLAdmin() {
   // Guardar nuevo usuario desde modal admin
   const formCreateUser = document.getElementById('form-create-user-sql');
   if (formCreateUser) {
+    const newUserEmailInput = document.getElementById('new-user-email');
+    if (newUserEmailInput) {
+      newUserEmailInput.addEventListener('input', () => {
+        validateNewUserEmailModalField();
+      });
+    }
+
     formCreateUser.addEventListener('submit', async (e) => {
       e.preventDefault();
       const fullName = document.getElementById('new-user-fullname').value.trim();
@@ -3978,6 +4394,12 @@ function initDatabaseSQLAdmin() {
       const password = document.getElementById('new-user-password').value;
 
       const alertBox = document.getElementById('modal-create-user-alert');
+      const emailValidation = validateNewUserEmailModalField();
+      if (!emailValidation.valid) {
+        alertBox.textContent = emailValidation.message || 'Debes ingresar un correo institucional autorizado.';
+        alertBox.style.display = 'block';
+        return;
+      }
 
       const avatarData = document.getElementById('admin-create-avatar-data').value || `https://ui-avatars.com/api/?name=${encodeURIComponent(fullName)}&background=0284c7&color=ffffff&bold=true`;
       try {
@@ -4034,6 +4456,7 @@ function initDatabaseSQLAdmin() {
                 }
               }
             }
+            validateNewUserEmailModalField();
           }
         }
       });
@@ -4523,7 +4946,7 @@ function initHeaderUserProfile() {
   const btnHeaderProfile = document.getElementById('btn-header-profile');
 
   const displayName = savedUser.full_name || savedUser.name || savedUser.username || 'Administrador';
-  if (headName) headName.textContent = displayName.split(' ')[0] || 'Mi Perfil';
+  if (headName) headName.textContent = formatShortAdminName(displayName);
 
   // Buscar avatar más reciente en la base de datos SQL si no está en sesión
   let avatarSrc = savedUser.avatar;
@@ -4848,6 +5271,8 @@ renderMiPerfilSection();
     const strongPwdEl = document.getElementById('sec-enforce-strong-pwd');
     const reqInviteEl = document.getElementById('sec-require-invite');
     const strictAuditEl = document.getElementById('sec-strict-audit');
+    const enforceInstEmailEl = document.getElementById('sec-enforce-inst-email');
+    const reqAdminRecEl = document.getElementById('sec-require-admin-recovery');
     const lastUpdEl = document.getElementById('sec-last-updated-label');
 
     if (maxAttEl) maxAttEl.value = String(policy.maxLoginAttempts);
@@ -4856,6 +5281,8 @@ renderMiPerfilSection();
     if (strongPwdEl) strongPwdEl.checked = Boolean(policy.enforceStrongPassword);
     if (reqInviteEl) reqInviteEl.checked = Boolean(policy.requireInviteForRegister);
     if (strictAuditEl) strictAuditEl.checked = Boolean(policy.strictAuditMode);
+    if (enforceInstEmailEl) enforceInstEmailEl.checked = policy.enforceInstitutionalEmail !== false;
+    if (reqAdminRecEl) reqAdminRecEl.checked = Boolean(policy.requireAdminRecoveryApproval);
     if (lastUpdEl) {
       const when = policy.updatedAt ? new Date(policy.updatedAt).toLocaleString('es-PE') : 'Configuración inicial';
       lastUpdEl.innerHTML = `<i class="bi bi-clock-history me-1"></i>Actualizado: ${escapeHtml(when)}`;
@@ -4977,13 +5404,17 @@ renderMiPerfilSection();
         sessionTimeoutMinutes: Number(document.getElementById('sec-session-timeout')?.value || 30),
         enforceStrongPassword: Boolean(document.getElementById('sec-enforce-strong-pwd')?.checked),
         requireInviteForRegister: Boolean(document.getElementById('sec-require-invite')?.checked),
+        enforceInstitutionalEmail: Boolean(document.getElementById('sec-enforce-inst-email')?.checked),
+        requireAdminRecoveryApproval: Boolean(document.getElementById('sec-require-admin-recovery')?.checked),
         strictAuditMode: Boolean(document.getElementById('sec-strict-audit')?.checked)
       };
       HercarSQL.saveSecurityPolicy(updates, getActorEmail());
       renderSecurityCenter();
+      renderEmailGovernanceCard();
       resetInactivityMonitor();
+      if (typeof initDashboard === 'function') initDashboard();
       if (typeof window.refreshSQLData === 'function') window.refreshSQLData();
-      showAdminToast('Políticas de seguridad institucional actualizadas y activas.', 'success', 'bi-shield-check');
+      showAdminToast('Políticas de seguridad y gobernanza de correos actualizadas y activas.', 'success', 'bi-shield-check');
     });
   }
 
@@ -5034,21 +5465,29 @@ renderMiPerfilSection();
     });
   }
 
-  // Botón Forzar Cierre de Sesión
+  // Botón Forzar Cierre de Sesión (Modal Estilizado Zero-Popups)
   const btnForceLogout = document.getElementById('btn-force-logout-all');
   if (btnForceLogout) {
     btnForceLogout.addEventListener('click', () => {
-      if (!confirm('¿Deseas cerrar tu sesión actual de forma inmediata y exigir nueva autenticación?')) return;
-      try {
-        if (typeof HercarSQL !== 'undefined') {
-          HercarSQL.logAudit(getActorEmail(), 'SESSION_FORCE_LOGOUT', 'Cierre forzado de sesión ejecutado desde Centro de Seguridad.');
+      showAdminConfirm({
+        title: '¿Forzar Cierre de Sesión?',
+        message: 'Se cerrará tu sesión actual de forma inmediata y se exigirá una nueva autenticación criptográfica en el Login.',
+        icon: 'bi-power',
+        isDanger: true,
+        btnText: 'Sí, Cerrar Ahora',
+        onConfirm: () => {
+          try {
+            if (typeof HercarSQL !== 'undefined') {
+              HercarSQL.logAudit(getActorEmail(), 'SESSION_FORCE_LOGOUT', 'Cierre forzado de sesión ejecutado desde Centro de Seguridad.');
+            }
+            sessionStorage.removeItem('hercar_admin_session');
+            sessionStorage.removeItem('hercar_current_user');
+            localStorage.removeItem('hercar_admin_session');
+            localStorage.removeItem('hercar_current_user');
+          } catch (e) {}
+          window.location.replace('login.html?logged_out=1');
         }
-        sessionStorage.removeItem('hercar_admin_session');
-        sessionStorage.removeItem('hercar_current_user');
-        localStorage.removeItem('hercar_admin_session');
-        localStorage.removeItem('hercar_current_user');
-      } catch (e) {}
-      window.location.replace('login.html?logged_out=1');
+      });
     });
   }
 
@@ -5058,7 +5497,7 @@ renderMiPerfilSection();
     btnExportBackup.addEventListener('click', () => {
       const backup = {
         sistema: 'HercarBot IA - IESTP Hermanos Cárcamo',
-        version: '2026-v22',
+        version: '2026-v26',
         exportadoEn: new Date().toISOString(),
         exportadoPor: getActorEmail(),
         cuentasOficialesBN: {
@@ -5083,8 +5522,168 @@ renderMiPerfilSection();
     });
   }
 
+  // =========================================================================
+  // GOBERNANZA DE CORREOS INSTITUCIONALES Y RECUPERACIÓN CONECTADA AL DASHBOARD
+  // =========================================================================
+  function parseDraftDomains(rawText) {
+    const cleaned = String(rawText || '')
+      .split(/[\s,;]+/)
+      .map(d => d.trim().toLowerCase().replace(/^@+/, ''))
+      .filter(d => /^[a-z0-9.-]+\.[a-z]{2,}$/.test(d));
+    return cleaned.length > 0 ? Array.from(new Set(cleaned)) : ['ieshercar.edu.pe'];
+  }
+
+  function evaluateLiveEmailTester() {
+    const inputEl = document.getElementById('cfg-test-email-input');
+    const resultEl = document.getElementById('cfg-test-email-result');
+    if (!inputEl || !resultEl) return;
+
+    const raw = inputEl.value.trim().toLowerCase();
+    if (!raw) {
+      resultEl.innerHTML = '<span class="text-muted"><i class="bi bi-info-circle me-1"></i>Escribe un correo arriba para verificar en tiempo real cómo responderá el filtro institucional.</span>';
+      return;
+    }
+
+    if (typeof HercarSQL === 'undefined' || typeof HercarSQL.validateInstitutionalEmail !== 'function') return;
+
+    const baseCheck = HercarSQL.validateInstitutionalEmail(raw, { ignoreDomainPolicy: true });
+    if (!baseCheck.valid) {
+      resultEl.innerHTML = `<span class="text-danger fw-semibold"><i class="bi bi-x-octagon-fill me-1"></i>${escapeHtml(String(baseCheck.message || '').replace(/^⛔\s*/, ''))}</span>`;
+      return;
+    }
+
+    const draftEnforceEl = document.getElementById('cfg-enforce-inst-email');
+    const draftDomainsEl = document.getElementById('cfg-allowed-domains');
+    const draftEnforce = draftEnforceEl ? draftEnforceEl.checked : true;
+    const draftDomains = parseDraftDomains(draftDomainsEl ? draftDomainsEl.value : 'ieshercar.edu.pe');
+
+    if (draftEnforce && !draftDomains.includes(baseCheck.domain)) {
+      resultEl.innerHTML = `<span class="text-danger fw-semibold"><i class="bi bi-shield-x me-1"></i>Bloqueado ("no correo cualquiera"): @${escapeHtml(baseCheck.domain)} no está en los dominios permitidos (@${escapeHtml(draftDomains.join(', @'))}).</span>`;
+      return;
+    }
+
+    const padronNote = baseCheck.padronMatch ? ` · Reconocido en Padrón (${escapeHtml(baseCheck.padronMatch.nombre)})` : '';
+    resultEl.innerHTML = `<span class="text-success fw-semibold"><i class="bi bi-check-circle-fill me-1"></i>Admitido: ${escapeHtml(baseCheck.email)} cumple la política (@${escapeHtml(baseCheck.domain)})${padronNote}.</span>`;
+  }
+
+  function renderEmailGovernanceCard() {
+    if (typeof HercarSQL === 'undefined' || typeof HercarSQL.getEmailGovernanceConfig !== 'function') return;
+    const gov = HercarSQL.getEmailGovernanceConfig();
+
+    const adminEmailEl = document.getElementById('cfg-admin-email');
+    const inboxEl = document.getElementById('cfg-institutional-inbox');
+    const domainsEl = document.getElementById('cfg-allowed-domains');
+    const enforceEl = document.getElementById('cfg-enforce-inst-email');
+    const ccEl = document.getElementById('cfg-notify-admin-cc');
+    const approvalEl = document.getElementById('cfg-require-admin-recovery');
+    const badgeEl = document.getElementById('cfg-email-gov-badge');
+
+    if (adminEmailEl) adminEmailEl.value = gov.adminEmail || 'admin@ieshercar.edu.pe';
+    if (inboxEl) inboxEl.value = gov.institutionalInboxEmail || 'ieshercar@ieshercar.edu.pe';
+    if (domainsEl) domainsEl.value = (gov.allowedEmailDomains || ['ieshercar.edu.pe']).join(', ');
+    if (enforceEl) enforceEl.checked = Boolean(gov.enforceInstitutionalEmail);
+    if (ccEl) ccEl.checked = Boolean(gov.notifyAdminOnRecovery);
+    if (approvalEl) approvalEl.checked = Boolean(gov.requireAdminRecoveryApproval);
+
+    if (badgeEl) {
+      const domLabel = (gov.allowedEmailDomains || ['ieshercar.edu.pe']).map(d => '@' + d).join(', ');
+      if (gov.enforceInstitutionalEmail) {
+        badgeEl.className = 'badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1';
+        badgeEl.innerHTML = `<i class="bi bi-shield-check me-1"></i>Solo ${escapeHtml(domLabel)}${gov.requireAdminRecoveryApproval ? ' · Aprob. Admin' : ''}`;
+      } else {
+        badgeEl.className = 'badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill px-3 py-1';
+        badgeEl.innerHTML = '<i class="bi bi-exclamation-triangle me-1"></i>Modo Flexible (No temporales)';
+      }
+    }
+
+    evaluateLiveEmailTester();
+  }
+
+  const cfgTestInput = document.getElementById('cfg-test-email-input');
+  const cfgAllowedInput = document.getElementById('cfg-allowed-domains');
+  const cfgEnforceSwitch = document.getElementById('cfg-enforce-inst-email');
+  if (cfgTestInput) cfgTestInput.addEventListener('input', evaluateLiveEmailTester);
+  if (cfgAllowedInput) cfgAllowedInput.addEventListener('input', evaluateLiveEmailTester);
+  if (cfgEnforceSwitch) cfgEnforceSwitch.addEventListener('change', evaluateLiveEmailTester);
+
+  const btnSaveEmailGov = document.getElementById('btn-save-email-governance');
+  if (btnSaveEmailGov) {
+    btnSaveEmailGov.addEventListener('click', () => {
+      const sess = typeof getHercarAdminSession === 'function' ? getHercarAdminSession() : null;
+      const roleLow = ((sess && sess.role) || '').toLowerCase();
+      if (!sess || !(roleLow.includes('admin') || roleLow.includes('direc'))) {
+        showAdminToast('Solo el Administrador Institucional puede modificar la gobernanza de correos.', 'warning');
+        return;
+      }
+      if (typeof HercarSQL === 'undefined' || typeof HercarSQL.saveEmailGovernanceConfig !== 'function') return;
+
+      const adminNotificationEmail = (document.getElementById('cfg-admin-email')?.value || '').trim().toLowerCase();
+      const institutionalInboxEmail = (document.getElementById('cfg-institutional-inbox')?.value || '').trim().toLowerCase();
+      const allowedEmailDomains = parseDraftDomains(document.getElementById('cfg-allowed-domains')?.value || 'ieshercar.edu.pe');
+      const enforceInstitutionalEmail = Boolean(document.getElementById('cfg-enforce-inst-email')?.checked);
+      const notifyAdminOnRecovery = Boolean(document.getElementById('cfg-notify-admin-cc')?.checked);
+      const requireAdminRecoveryApproval = Boolean(document.getElementById('cfg-require-admin-recovery')?.checked);
+
+      const res = HercarSQL.saveEmailGovernanceConfig({
+        adminNotificationEmail,
+        institutionalInboxEmail,
+        allowedEmailDomains,
+        enforceInstitutionalEmail,
+        notifyAdminOnRecovery,
+        requireAdminRecoveryApproval
+      }, getActorEmail());
+
+      if (!res || !res.success) {
+        showAdminToast((res && res.message) || 'No se pudo guardar la configuración de correos.', 'danger', 'bi-shield-x');
+        return;
+      }
+
+      // Sincronizar correo en sesión activa si el usuario logueado es el Administrador raíz
+      try {
+        if (sess && Number(sess.id) === Number(res.config.adminId) && res.config.adminEmail) {
+          sess.email = res.config.adminEmail;
+          const serialized = JSON.stringify(sess);
+          if (sessionStorage.getItem('hercar_admin_session')) sessionStorage.setItem('hercar_admin_session', serialized);
+          if (sessionStorage.getItem('hercar_current_user')) sessionStorage.setItem('hercar_current_user', serialized);
+          if (localStorage.getItem('hercar_admin_session')) localStorage.setItem('hercar_admin_session', serialized);
+          if (localStorage.getItem('hercar_current_user')) localStorage.setItem('hercar_current_user', serialized);
+        }
+      } catch (e) {}
+
+      renderEmailGovernanceCard();
+      renderSecurityCenter();
+      if (typeof renderMiPerfilSection === 'function') renderMiPerfilSection();
+      if (typeof initHeaderUserProfile === 'function') initHeaderUserProfile();
+      if (typeof initDashboard === 'function') initDashboard();
+      if (typeof window.refreshSQLData === 'function') window.refreshSQLData();
+
+      showAdminToast(
+        `Gobernanza de correos guardada (@${res.config.allowedEmailDomains.join(', @')} · Admin: ${res.config.adminEmail}).`,
+        'success',
+        'bi-envelope-check-fill'
+      );
+    });
+  }
+
+  window.addEventListener('storage', (ev) => {
+    if (!ev || !ev.key) return;
+    if (
+      ev.key === 'hercar_security_policy_v1' ||
+      ev.key === 'hercarsql_table_password_resets' ||
+      ev.key === 'hercarsql_table_users' ||
+      ev.key === 'hercarsql_table_audit_logs'
+    ) {
+      renderEmailGovernanceCard();
+      renderSecurityCenter();
+      if (typeof initDashboard === 'function') initDashboard();
+      if (typeof window.refreshSQLData === 'function') window.refreshSQLData();
+    }
+  });
+
+  window.refreshEmailGovernanceCard = renderEmailGovernanceCard;
   window.refreshSecurityCenter = renderSecurityCenter;
   renderSecurityCenter();
+  renderEmailGovernanceCard();
   resetInactivityMonitor();
 })();
 

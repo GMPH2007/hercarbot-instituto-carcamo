@@ -246,50 +246,144 @@ body.admin-body {
   font-size: 0.72rem;
 }
 
-/* Botones de acción del header sobre fondo azul */
-.admin-header-actions .btn-outline-secondary {
-  background: rgba(255,255,255,0.1);
-  border-color: rgba(255,255,255,0.2);
-  color: #fff;
+/* Botones de acción coherentes con contraste Glassmorphism sobre header azul */
+.admin-status-pill {
+  background: rgba(16, 185, 129, 0.22);
+  color: #86efac;
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  font-size: 0.70rem;
 }
 
-.admin-header-actions .btn-outline-secondary:hover {
-  background: rgba(255,255,255,0.2);
-  border-color: rgba(255,255,255,0.3);
-  color: #fff;
+.admin-section-pill {
+  background: rgba(255, 255, 255, 0.14);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  font-size: 0.72rem;
 }
 
-.admin-header-actions .btn-outline-success {
-  background: rgba(16,185,129,0.15);
-  border-color: rgba(16,185,129,0.4);
-  color: #6ee7b7;
+.admin-export-group {
+  background: rgba(7, 24, 48, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.16);
 }
 
-.admin-header-actions .btn-outline-success:hover {
-  background: rgba(16,185,129,0.25);
-  color: #a7f3d0;
+.admin-hdr-btn {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid rgba(255, 255, 255, 0.26) !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  transition: all 0.18s ease;
+  white-space: nowrap;
 }
 
-.admin-header-actions .btn-outline-primary {
-  background: rgba(59,130,246,0.15);
-  border-color: rgba(59,130,246,0.35);
-  color: #93c5fd;
+.admin-hdr-btn:hover,
+.admin-hdr-btn:focus-visible {
+  background: rgba(255, 255, 255, 0.26) !important;
+  border-color: rgba(255, 255, 255, 0.45) !important;
+  color: #ffffff !important;
+  transform: translateY(-1px);
 }
 
-.admin-header-actions .btn-outline-primary:hover {
-  background: rgba(59,130,246,0.25);
-  color: #bfdbfe;
+.admin-hdr-btn--compact {
+  background: transparent !important;
+  border-color: transparent !important;
+  padding: 4px 10px !important;
+  font-size: 0.76rem !important;
 }
 
-.admin-header-actions .btn-outline-danger {
-  background: rgba(239,68,68,0.12);
-  border-color: rgba(239,68,68,0.3);
-  color: #fca5a5;
+.admin-hdr-btn--compact:hover {
+  background: rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
 }
 
-.admin-header-actions .btn-outline-danger:hover {
-  background: rgba(239,68,68,0.22);
-  color: #fecaca;
+.admin-hdr-btn--accent {
+  background: rgba(14, 165, 233, 0.32) !important;
+  border-color: rgba(125, 211, 252, 0.48) !important;
+  color: #ffffff !important;
+}
+
+.admin-hdr-btn--accent:hover {
+  background: rgba(14, 165, 233, 0.5) !important;
+  border-color: #bae6fd !important;
+}
+
+.admin-hdr-btn--danger {
+  background: rgba(239, 68, 68, 0.28) !important;
+  border-color: rgba(252, 165, 165, 0.45) !important;
+  color: #fee2e2 !important;
+}
+
+.admin-hdr-btn--danger:hover {
+  background: rgba(239, 68, 68, 0.48) !important;
+  border-color: #fecaca !important;
+  color: #ffffff !important;
+}
+
+/* Dashboard Hero de Bienvenida y Acciones Rápidas */
+.admin-dashboard-hero {
+  background: linear-gradient(135deg, #ffffff 0%, #f8fbff 100%);
+  border: 1px solid #dbeafe;
+  border-left: 5px solid #0f3380;
+  border-radius: 18px;
+  padding: 18px 22px;
+  box-shadow: var(--admin-shadow-sm);
+}
+
+.admin-hero-heading {
+  font-size: 1.15rem;
+  color: #0f172a;
+}
+
+.kpi-jump-card {
+  cursor: pointer;
+}
+
+.dash-feed-row {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  transition: all 0.18s ease;
+}
+
+.dash-feed-row:hover {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+}
+
+body.dark-theme .admin-dashboard-hero {
+  background: linear-gradient(135deg, #0d172e 0%, #111c38 100%);
+  border-color: #1e3a6e;
+  border-left-color: #38bdf8;
+}
+
+body.dark-theme .admin-hero-heading {
+  color: #ffffff;
+}
+
+body.dark-theme .dash-feed-row {
+  background: #091224;
+  border-color: #1e3a6e;
+  color: #f1f5f9;
+}
+
+body.dark-theme .dash-feed-row:hover {
+  background: #152449;
+  border-color: #3b82f6;
+}
+
+body.dark-theme .badge.bg-light,
+body.dark-theme .btn-light {
+  background: #111c38 !important;
+  color: #f1f5f9 !important;
+  border-color: #1e3a6e !important;
+}
+
+body.dark-theme .admin-main {
+  padding-bottom: 92px;
+}
+
+.admin-main {
+  padding-bottom: 84px;
 }
 
 /* ── METRIC CARDS PREMIUM ────────────────────────────── */
@@ -607,6 +701,18 @@ body.admin-body {
     display: flex !important;
     justify-content: flex-start !important;
     gap: 6px !important;
+  }
+  .admin-export-group {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .admin-dashboard-hero {
+    padding: 14px 14px !important;
+    border-radius: 14px !important;
+  }
+  .admin-quick-actions-row .btn {
+    flex: 1 1 calc(50% - 6px);
+    justify-content: center;
   }
   .admin-header-actions .btn {
     padding: 5px 10px !important;
@@ -1661,4 +1767,42 @@ body.dark-theme #configuracion .text-dark {
 body.dark-theme #seguridad .text-muted,
 body.dark-theme #configuracion .text-muted {
   color: #cbd5e1 !important;
+}
+
+/* ==========================================================================
+   GOBERNANZA DE CORREOS Y RECUPERACIÓN CONECTADA AL DASHBOARD
+   ========================================================================== */
+#sql-resets-governance-bar,
+.sql-resets-gov-bar {
+  background: linear-gradient(135deg, rgba(15, 51, 128, 0.05) 0%, rgba(14, 165, 233, 0.07) 100%);
+  border-color: rgba(37, 99, 235, 0.22) !important;
+}
+
+body.dark-theme #sql-resets-governance-bar,
+body.dark-theme .sql-resets-gov-bar {
+  background: rgba(15, 23, 42, 0.72);
+  border-color: rgba(56, 189, 248, 0.28) !important;
+  color: #e2e8f0;
+}
+
+.cfg-gov-card {
+  background: linear-gradient(135deg, rgba(15, 51, 128, 0.03) 0%, rgba(16, 185, 129, 0.04) 100%);
+  border-color: rgba(15, 51, 128, 0.16) !important;
+}
+
+body.dark-theme .cfg-gov-card {
+  background: rgba(15, 23, 42, 0.72);
+  border-color: rgba(148, 163, 184, 0.24) !important;
+}
+
+body.dark-theme #cfg-email-governance-box .form-control {
+  background: rgba(15, 23, 42, 0.85);
+  border-color: rgba(148, 163, 184, 0.28);
+  color: #f8fafc;
+}
+
+body.dark-theme #cfg-email-governance-box .input-group-text {
+  background: rgba(30, 41, 59, 0.9);
+  border-color: rgba(148, 163, 184, 0.28);
+  color: #93c5fd;
 }

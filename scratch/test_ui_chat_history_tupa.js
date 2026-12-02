@@ -15,10 +15,10 @@ assert(!chatbotCode.includes('🌸'), 'No distracting 🌸 emoji should remain i
 assert(!indexHtml.includes('🌸'), 'No distracting 🌸 emoji should remain in index.html');
 
 // 2. Verify Service Worker cache bump & no-store fetch + portada assets & top campus hero
-assert(swCode.includes("hercarbot-pwa-v2026-v25"), 'sw.js cache version should be bumped to v25');
+assert(swCode.includes("hercarbot-pwa-v2026-v26"), 'sw.js cache version should be bumped to v26');
 assert(swCode.includes("cache: 'no-store'"), 'sw.js fetch should bypass HTTP disk cache via cache: no-store');
-assert(indexHtml.includes("hercarbot-pwa-v2026-v25"), 'index.html inline cache cleaner should match v25');
-assert(indexHtml.includes("?v=20261201a"), 'index.html assets should be cache-busted with ?v=20261201a');
+assert(indexHtml.includes("hercarbot-pwa-v2026-v26"), 'index.html inline cache cleaner should match v26');
+assert(indexHtml.includes("?v=20261201b"), 'index.html assets should be cache-busted with ?v=20261201b');
 assert(indexHtml.includes('id="voice-companion-bar"'), 'Voice companion bar element preserved in DOM');
 assert(indexHtml.includes('style="display: none !important;"'), 'Voice companion bar must be hidden in index.html per user request');
 assert(chatbotCode.includes('startCampusCarousel()') && chatbotCode.includes('stepCampusBannerPhoto('), 'Auto-rotating campus carousel methods must exist');
@@ -290,5 +290,12 @@ const spoken1 = voiceSandbox.convertAllNumbersToSpokenSpanish('Teléfono (073) 6
 const spoken2 = voiceSandbox.convertAllNumbersToSpokenSpanish('Línea 640152');
 assert(spoken1.includes('cero siete tres, sesenta y cuatro, cero uno, cincuenta y dos'), 'Voice converter must pronounce (073) 640152 cleanly');
 assert(spoken2.includes('cero siete tres, sesenta y cuatro, cero uno, cincuenta y dos'), 'Voice converter must pronounce standalone 640152 cleanly');
+
+// 9. Verify v26 Hero Dual-Layer Carousel, Lightbox Modal, Live Status Strip, Tools Dock & Checklist
+assert(indexHtml.includes('id="modalCampusLightbox"') && indexHtml.includes('id="campusLightboxImg"'), 'index.html must include campus lightbox modal');
+assert(chatbotCode.includes('id="campusBannerHeroImgBack"') && chatbotCode.includes('toggleCampusCarouselPlay('), 'chatbot.js must include dual-layer hero carousel & play/pause toggle');
+assert(chatbotCode.includes('preloadCampusGalleryPhotos(') && chatbotCode.includes('bindCampusSwipeAndLightbox('), 'chatbot.js must preload gallery images & bind touch swipe/lightbox');
+assert(chatbotCode.includes('getCampusLiveStatusInfo(') && chatbotCode.includes('class="welcome-tools-dock"'), 'chatbot.js must render live Paita schedule strip & student quick tools dock');
+assert(chatbotCode.includes('renderChecklistMatricula(') && chatbotCode.includes("case 'ver_checklist_matricula':"), 'chatbot.js must implement interactive Admision & Matricula checklist');
 
 console.log('ALL UI, CHAT HISTORY, STREAMING, HEADER, VOCATIONAL TEST, GALLERY, PHONE & OCR IMAGE ASSERTIONS PASSED!');

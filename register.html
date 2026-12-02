@@ -227,6 +227,10 @@
       color: #f8fafc;
     }
 
+    .auth-mobile-banner {
+      display: none;
+    }
+
     @media (max-width: 960px) {
       .auth-shell {
         grid-template-columns: 1fr;
@@ -235,11 +239,22 @@
       .auth-showcase {
         display: none !important;
       }
+      .auth-mobile-banner {
+        display: flex !important;
+        align-items: center;
+        gap: 12px;
+        padding: 15px 18px;
+        color: #ffffff;
+        background:
+          linear-gradient(135deg, rgba(10, 31, 77, 0.94) 0%, rgba(15, 51, 128, 0.90) 60%, rgba(2, 132, 199, 0.86) 100%),
+          url('assets/img/patio-2026.webp') center/cover no-repeat;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      }
     }
 
     @media (max-width: 576px) {
-      .auth-wrapper {
-        padding: 12px 8px !important;
+      body {
+        padding: 12px 10px 76px !important;
       }
       .auth-shell {
         border-radius: 20px !important;
@@ -248,13 +263,14 @@
         max-width: 100% !important;
         box-shadow: 0 15px 35px rgba(10, 25, 60, 0.3) !important;
       }
-      .auth-card {
-        padding: 22px 14px !important;
+      .register-card {
+        padding: 20px 14px !important;
       }
       .auth-title {
         font-size: 1.3rem !important;
       }
-      .auth-input-group .form-control,
+      .register-card .form-control,
+      .register-card .form-select,
       .auth-field {
         font-size: 16px !important;
         min-height: 44px !important;
@@ -728,9 +744,18 @@
         </div>
       </div>
 
-      <div class="pt-3 border-top border-white border-opacity-10 d-flex align-items-center gap-2 small text-white-50">
-        <i class="bi bi-geo-alt-fill text-warning"></i>
-        <span>Av. Miguel Grau Mz. A Lt. 01 • Paita, Piura</span>
+      <div class="pt-3 border-top border-white border-opacity-10 d-flex justify-content-between align-items-center flex-wrap gap-2 small text-white-50">
+        <span><i class="bi bi-geo-alt-fill text-warning me-1"></i> Av. Miguel Grau Mz. A Lt. 01 • Paita (073) 640152</span>
+        <span class="badge rounded-pill" style="background:rgba(16,185,129,0.22); color:#6ee7b7; border:1px solid rgba(16,185,129,0.4);">v26 Oficial</span>
+      </div>
+    </div>
+
+    <!-- Banner Compacto para Celular y Tablet -->
+    <div class="auth-mobile-banner">
+      <img src="assets/img/logo-hercar.png" onerror="this.src='https://ieshercar.edu.pe/public/assets/img/Logo-Hercar.png'" alt="Escudo IESTP Hermanos Cárcamo" style="width: 44px; height: 44px; object-fit: contain; background: rgba(255,255,255,0.95); padding: 4px; border-radius: 11px; flex-shrink: 0;">
+      <div class="min-w-0 flex-grow-1">
+        <div class="fw-bold" style="font-size: 0.96rem; line-height: 1.2;">Alta Oficial de Plana Docente</div>
+        <div class="small text-white-50 text-truncate" style="font-size: 0.74rem;">IESTP "Hermanos Cárcamo" • Paita (073) 640152</div>
       </div>
     </div>
 
@@ -763,7 +788,7 @@
         <strong style="font-size: 0.88rem;">Primer Registro del Sistema: Super-Administrador Institucional</strong>
       </div>
       <p class="small mb-0" style="line-height: 1.4;">
-        La base de datos está limpia desde <strong>CERO (0)</strong>. Esta cuenta se convertirá en el <strong>Administrador General</strong> con acceso maestro y autorización total sobre el panel.
+        La base de datos está limpia desde <strong>CERO (0)</strong>. Esta cuenta se convertirá en el <strong>Administrador General</strong> con acceso maestro y correo oficial <span class="fw-bold reg-allowed-domains-text">@ieshercar.edu.pe</span>.
       </p>
     </div>
 
@@ -778,7 +803,7 @@
       <h4 class="fw-bold text-dark mb-2" style="font-family: 'Jost', sans-serif; font-size: 1.25rem;">Registro Privado e Institucional</h4>
       <p class="text-muted small mb-4" style="line-height: 1.6; max-width: 440px; margin: 0 auto; font-size: 0.85rem;">
         El registro de docentes y personal del <strong>IESTP Hermanos Cárcamo</strong> es estrictamente confidencial. 
-        Solo puedes crear tu cuenta mediante un <strong>Enlace de Invitación Oficial</strong> generado exclusivamente por el Administrador General.
+        Solo puedes crear tu cuenta con correo institucional (<span class="fw-semibold reg-allowed-domains-text">@ieshercar.edu.pe</span>) y un <strong>Enlace de Invitación Oficial</strong> emitido por el Administrador General.
       </p>
       <div class="d-flex flex-column flex-sm-row justify-content-center gap-2 mb-3">
         <a href="login.html" class="btn btn-primary rounded-pill px-4 shadow-sm fw-semibold" style="font-size: 0.88rem;">
@@ -790,7 +815,7 @@
       </div>
       <div class="pt-3 border-top">
         <small class="text-muted d-block" style="font-size: 0.73rem;">
-          <i class="bi bi-info-circle me-1 text-primary"></i> Si eres docente de la institución y necesitas registrarte, solicita tu enlace directo a la Administración General.
+          <i class="bi bi-info-circle me-1 text-primary"></i> Si eres docente de la institución, solicita tu enlace directo al Administrador conectado (<strong class="reg-admin-email-text">admin@ieshercar.edu.pe</strong>).
         </small>
       </div>
     </div>
@@ -800,7 +825,7 @@
       <i class="bi bi-patch-check-fill fs-4 text-success flex-shrink-0"></i>
       <div>
         <strong style="font-size: 0.86rem;"><i class="bi bi-shield-check me-1"></i>Enlace Oficial de Registro Institucional</strong>
-        <div style="font-size: 0.74rem;">Acceso verificado por el Administrador General para el cuerpo docente del IESTP Hermanos Cárcamo.</div>
+        <div id="inviteBannerSub" style="font-size: 0.74rem;">Solo se admiten correos institucionales (<strong class="reg-allowed-domains-text">@ieshercar.edu.pe</strong>) &bull; Supervisado por <strong class="reg-admin-email-text">admin@ieshercar.edu.pe</strong>.</div>
       </div>
     </div>
 
@@ -861,9 +886,10 @@
       <div class="row g-2 mb-2">
         <div class="col-sm-7">
           <label for="regEmail" class="form-label">
-            <i class="bi bi-envelope-at-fill text-primary me-1"></i> Correo Institucional / Contacto:
+            <i class="bi bi-envelope-at-fill text-primary me-1"></i> Correo Institucional Autorizado:
           </label>
           <input type="email" id="regEmail" class="form-control" placeholder="ejemplo: docente@ieshercar.edu.pe" required>
+          <div id="emailStatusBadge" class="mt-1" style="font-size:0.72rem; display:none;"></div>
         </div>
         <div class="col-sm-5">
           <label for="regPhone" class="form-label">
@@ -977,7 +1003,7 @@
   <!-- Bootstrap 5 Bundle JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <!-- Motor de Base de Datos Relacional SQL Institucional -->
-  <script src="js/db-sql.js?v=20261201a"></script>
+  <script src="js/db-sql.js?v=20261201b"></script>
 
   <script>
     // ------------------------------------------------------------------------
@@ -1018,10 +1044,50 @@
     // Contadores en Tiempo Real ("que todo esté contado")
     // ------------------------------------------------------------------------
     let isCleanInitialState = false;
+    let currentInviteToken = '';
+
+    function syncRegisterEmailGovernance() {
+      if (typeof HercarSQL === 'undefined' || typeof HercarSQL.getEmailGovernanceConfig !== 'function') return;
+      const gov = HercarSQL.getEmailGovernanceConfig();
+      const domainsText = (gov.allowedEmailDomains || ['ieshercar.edu.pe']).map(d => '@' + d).join(', ');
+      document.querySelectorAll('.reg-allowed-domains-text').forEach(el => {
+        el.textContent = domainsText;
+      });
+      document.querySelectorAll('.reg-admin-email-text').forEach(el => {
+        el.textContent = gov.adminEmail || 'admin@ieshercar.edu.pe';
+      });
+      const regEmailEl = document.getElementById('regEmail');
+      if (regEmailEl && gov.officialDomain) {
+        regEmailEl.placeholder = `ejemplo: docente@${gov.officialDomain}`;
+      }
+    }
+
+    function validateRegisterEmailField() {
+      const regEmailEl = document.getElementById('regEmail');
+      const badgeEl = document.getElementById('emailStatusBadge');
+      if (!regEmailEl || !badgeEl || typeof HercarSQL === 'undefined' || typeof HercarSQL.validateInstitutionalEmail !== 'function') {
+        return { valid: true };
+      }
+      const val = regEmailEl.value.trim();
+      if (!val) {
+        badgeEl.style.display = 'none';
+        badgeEl.innerHTML = '';
+        return { valid: false, reason: 'EMPTY', message: 'Ingresa tu correo institucional.' };
+      }
+      const res = HercarSQL.validateInstitutionalEmail(val);
+      badgeEl.style.display = 'block';
+      if (res.valid) {
+        badgeEl.innerHTML = `<span class="text-success fw-bold"><i class="bi bi-patch-check-fill me-1"></i>${escapeHtml(res.message)}</span>`;
+      } else {
+        badgeEl.innerHTML = `<span class="text-danger fw-bold"><i class="bi bi-x-octagon-fill me-1"></i>${escapeHtml(String(res.message || '').replace(/^⛔\s*/, ''))}</span>`;
+      }
+      return res;
+    }
 
     async function refreshCountersAndState() {
       await HercarSQL.init();
       populatePadronSelect();
+      syncRegisterEmailGovernance();
       const stats = HercarSQL.getStats();
 
       const statsMap = {
@@ -1040,6 +1106,7 @@
       // Parámetros de enlace de invitación oficial generado por el Administrador
       const urlParams = new URLSearchParams(window.location.search);
       const inviteToken = urlParams.get('invite') || urlParams.get('token');
+      currentInviteToken = inviteToken || '';
       const inviteCareer = urlParams.get('career');
       const inviteRole = urlParams.get('role');
 
@@ -1122,7 +1189,7 @@
       }
     }
 
-    // Sugerir usuario a partir del correo
+    // Sugerir usuario a partir del correo y validar dominio institucional en vivo
     const emailInput = document.getElementById('regEmail');
     const userInput = document.getElementById('regUsername');
     if (emailInput && userInput) {
@@ -1133,6 +1200,7 @@
             userInput.value = val.split('@')[0].replace(/[^a-z0-9_]/g, '');
           }
         }
+        validateRegisterEmailField();
       });
       userInput.addEventListener('input', () => {
         userInput.dataset.manual = 'true';
@@ -1253,7 +1321,7 @@
       });
     }
 
-const regForm = document.getElementById('registerForm');
+    const regForm = document.getElementById('registerForm');
     regForm.addEventListener('submit', async (e) => {
       e.preventDefault();
 
@@ -1266,10 +1334,18 @@ const regForm = document.getElementById('registerForm');
       const role = document.getElementById('regRole').value;
       const pass = document.getElementById('regPassword').value;
       const passConfirm = document.getElementById('regPasswordConfirm').value;
-      const token = isCleanInitialState ? 'HERCAR2026' : (inviteToken ? inviteToken.toUpperCase() : document.getElementById('regToken').value.trim().toUpperCase());
+      const urlInvite = new URLSearchParams(window.location.search).get('invite') || new URLSearchParams(window.location.search).get('token') || currentInviteToken;
+      const token = isCleanInitialState ? 'HERCAR2026' : (urlInvite ? urlInvite.toUpperCase() : document.getElementById('regToken').value.trim().toUpperCase());
 
       if (!isCleanInitialState && token !== 'HERCAR2026') {
         showAlert('Acceso no autorizado: Se requiere un Enlace Oficial de Invitación emitido por el Administrador.', 'danger');
+        return;
+      }
+
+      const emailCheck = validateRegisterEmailField();
+      if (!emailCheck.valid) {
+        showAlert(emailCheck.message, 'danger');
+        document.getElementById('regEmail')?.focus();
         return;
       }
 
@@ -1438,6 +1514,7 @@ const regForm = document.getElementById('registerForm');
 
           document.getElementById('regEmail').value = doc.email;
           document.getElementById('regUsername').value = doc.email.split('@')[0];
+          validateRegisterEmailField();
           
           if (document.getElementById('regPhone')) {
             document.getElementById('regPhone').value = doc.phone;
@@ -1585,6 +1662,16 @@ const regForm = document.getElementById('registerForm');
         }
       });
     }
+
+    // Sincronizar política institucional desde el Dashboard en vivo
+    window.addEventListener('storage', (ev) => {
+      if (!ev || !ev.key) return;
+      if (ev.key === 'hercar_security_policy_v1' || ev.key === 'hercarsql_table_users') {
+        syncRegisterEmailGovernance();
+        validateRegisterEmailField();
+        refreshCountersAndState();
+      }
+    });
 
     // ------------------------------------------------------------------------
     // Inicializar contadores y estados

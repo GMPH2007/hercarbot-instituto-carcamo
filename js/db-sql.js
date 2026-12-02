@@ -58,25 +58,57 @@
   }
 
   const SECURITY_POLICY_KEY = 'hercar_security_policy_v1';
+  const DISPOSABLE_EMAIL_DOMAINS = [
+    'mailinator.com', 'yopmail.com', 'guerrillamail.com', '10minutemail.com',
+    'tempmail.com', 'throwawaymail.com', 'trashmail.com', 'fakeinbox.com',
+    'getnada.com', 'sharklasers.com', 'dispostable.com', 'maildrop.cc'
+  ];
   const DEFAULT_SECURITY_POLICY = {
     maxLoginAttempts: 5,
     lockDurationMinutes: 15,
     sessionTimeoutMinutes: 30,
     enforceStrongPassword: true,
     requireInviteForRegister: true,
+    enforceInstitutionalEmail: true,
+    officialDomain: 'ieshercar.edu.pe',
+    allowedEmailDomains: ['ieshercar.edu.pe'],
+    adminNotificationEmail: 'admin@ieshercar.edu.pe',
+    institutionalInboxEmail: 'ieshercar@ieshercar.edu.pe',
+    requireAdminRecoveryApproval: false,
+    notifyAdminOnRecovery: true,
     strictAuditMode: true,
     updatedAt: null,
     updatedBy: 'SISTEMA'
   };
 
+  function normalizeAllowedDomains(rawDomains, fallback = ['ieshercar.edu.pe']) {
+    let list = [];
+    if (Array.isArray(rawDomains)) {
+      list = rawDomains;
+    } else if (typeof rawDomains === 'string') {
+      list = rawDomains.split(/[\s,;]+/);
+    }
+    const cleaned = list
+      .map(d => String(d || '').trim().toLowerCase().replace(/^@+/, ''))
+      .filter(d => /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(d));
+    if (cleaned.length === 0) return fallback.slice();
+    return Array.from(new Set(cleaned));
+  }
+
+  function isValidEmailSyntax(email) {
+    return /^[a-z0-9](?:[a-z0-9._+-]{0,62}[a-z0-9])?@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i.test(String(email || '').trim());
+  }
+
   function readSecurityPolicy() {
     try {
       const raw = localStorage.getItem(SECURITY_POLICY_KEY);
-      if (!raw) return Object.assign({}, DEFAULT_SECURITY_POLICY);
+      if (!raw) return Object.assign({}, DEFAULT_SECURITY_POLICY, { allowedEmailDomains: DEFAULT_SECURITY_POLICY.allowedEmailDomains.slice() });
       const parsed = JSON.parse(raw);
-      return Object.assign({}, DEFAULT_SECURITY_POLICY, parsed);
+      const merged = Object.assign({}, DEFAULT_SECURITY_POLICY, parsed);
+      merged.allowedEmailDomains = normalizeAllowedDomains(merged.allowedEmailDomains, [merged.officialDomain || 'ieshercar.edu.pe']);
+      return merged;
     } catch (e) {
-      return Object.assign({}, DEFAULT_SECURITY_POLICY);
+      return Object.assign({}, DEFAULT_SECURITY_POLICY, { allowedEmailDomains: DEFAULT_SECURITY_POLICY.allowedEmailDomains.slice() });
     }
   }
 
@@ -251,21 +283,198 @@
 
     saveSecurityPolicy(updates, actorEmail = 'admin@ieshercar.edu.pe') {
       const current = readSecurityPolicy();
+      const nextDomains = updates.allowedEmailDomains !== undefined
+        ? normalizeAllowedDomains(updates.allowedEmailDomains, [current.officialDomain || 'ieshercar.edu.pe'])
+        : current.allowedEmailDomains;
+      const nextOfficialDomain = (updates.officialDomain || nextDomains[0] || current.officialDomain || 'ieshercar.edu.pe')
+        .trim().toLowerCase().replace(/^@+/, '');
+
+      let nextAdminEmail = current.adminNotificationEmail || 'admin@ieshercar.edu.pe';
+      if (updates.adminNotificationEmail && isValidEmailSyntax(updates.adminNotificationEmail)) {
+        nextAdminEmail = updates.adminNotificationEmail.trim().toLowerCase();
+      }
+      let nextInboxEmail = current.institutionalInboxEmail || 'ieshercar@ieshercar.edu.pe';
+      if (updates.institutionalInboxEmail && isValidEmailSyntax(updates.institutionalInboxEmail)) {
+        nextInboxEmail = updates.institutionalInboxEmail.trim().toLowerCase();
+      }
+
       const next = Object.assign({}, current, {
         maxLoginAttempts: Math.max(3, Math.min(10, Number(updates.maxLoginAttempts ?? current.maxLoginAttempts) || 5)),
         lockDurationMinutes: Math.max(5, Math.min(120, Number(updates.lockDurationMinutes ?? current.lockDurationMinutes) || 15)),
         sessionTimeoutMinutes: Math.max(0, Math.min(240, Number(updates.sessionTimeoutMinutes ?? current.sessionTimeoutMinutes) || 0)),
         enforceStrongPassword: updates.enforceStrongPassword !== undefined ? Boolean(updates.enforceStrongPassword) : current.enforceStrongPassword,
         requireInviteForRegister: updates.requireInviteForRegister !== undefined ? Boolean(updates.requireInviteForRegister) : current.requireInviteForRegister,
+        enforceInstitutionalEmail: updates.enforceInstitutionalEmail !== undefined ? Boolean(updates.enforceInstitutionalEmail) : current.enforceInstitutionalEmail,
+        officialDomain: nextOfficialDomain,
+        allowedEmailDomains: nextDomains,
+        adminNotificationEmail: nextAdminEmail,
+        institutionalInboxEmail: nextInboxEmail,
+        requireAdminRecoveryApproval: updates.requireAdminRecoveryApproval !== undefined ? Boolean(updates.requireAdminRecoveryApproval) : current.requireAdminRecoveryApproval,
+        notifyAdminOnRecovery: updates.notifyAdminOnRecovery !== undefined ? Boolean(updates.notifyAdminOnRecovery) : current.notifyAdminOnRecovery,
         strictAuditMode: updates.strictAuditMode !== undefined ? Boolean(updates.strictAuditMode) : current.strictAuditMode,
         updatedAt: new Date().toISOString(),
-        updatedBy: actorEmail || 'admin@ieshercar.edu.pe'
+        updatedBy: actorEmail || nextAdminEmail || 'admin@ieshercar.edu.pe'
       });
       try {
         localStorage.setItem(SECURITY_POLICY_KEY, JSON.stringify(next));
       } catch (e) {}
-      this.logAudit(actorEmail, 'SECURITY_POLICY_UPDATED', `Políticas actualizadas: Máx ${next.maxLoginAttempts} intentos, bloqueo ${next.lockDurationMinutes} min, timeout sesión ${next.sessionTimeoutMinutes || 'Desactivado'} min.`);
+      this.logAudit(actorEmail, 'SECURITY_POLICY_UPDATED', `Políticas actualizadas: Máx ${next.maxLoginAttempts} intentos, correos @${next.allowedEmailDomains.join(', @')} (${next.enforceInstitutionalEmail ? 'Estricto' : 'Flexible'}), aprobación admin recuperación: ${next.requireAdminRecoveryApproval ? 'Obligatoria' : 'Estándar'}.`);
       return next;
+    },
+
+    validateInstitutionalEmail(rawEmail, options = {}) {
+      const cleanEmail = String(rawEmail || '').trim().toLowerCase();
+      if (!cleanEmail) {
+        return { valid: false, reason: 'EMPTY', message: 'Ingresa un correo electrónico institucional.' };
+      }
+      if (!isValidEmailSyntax(cleanEmail)) {
+        return { valid: false, reason: 'INVALID_SYNTAX', message: 'El formato del correo electrónico no es válido (ej: docente@ieshercar.edu.pe).' };
+      }
+      const parts = cleanEmail.split('@');
+      const localPart = parts[0];
+      const domain = parts[1];
+
+      if (DISPOSABLE_EMAIL_DOMAINS.includes(domain)) {
+        return {
+          valid: false,
+          email: cleanEmail,
+          domain,
+          reason: 'DISPOSABLE_DOMAIN',
+          message: `⛔ Dominio temporal bloqueado (@${domain}). No se aceptan correos temporales o cualquiera.`
+        };
+      }
+
+      const policy = readSecurityPolicy();
+      const allowedDomains = normalizeAllowedDomains(policy.allowedEmailDomains, [policy.officialDomain || 'ieshercar.edu.pe']);
+      const enforceInst = options.ignoreDomainPolicy ? false : (policy.enforceInstitutionalEmail !== false);
+
+      if (enforceInst && !allowedDomains.includes(domain)) {
+        return {
+          valid: false,
+          email: cleanEmail,
+          domain,
+          allowedDomains,
+          reason: 'DOMAIN_NOT_AUTHORIZED',
+          message: `⛔ Correo no autorizado (@${domain}). Por política del Administrador en el Dashboard, solo se permiten correos institucionales (@${allowedDomains.join(', @')}).`
+        };
+      }
+
+      if (localPart.length < 2) {
+        return { valid: false, email: cleanEmail, domain, reason: 'LOCAL_TOO_SHORT', message: 'El identificador del correo institucional es demasiado corto.' };
+      }
+
+      const padronMatch = PADRON_DOCENTES_OFICIAL.find(d => d.email.toLowerCase() === cleanEmail) || null;
+      return {
+        valid: true,
+        email: cleanEmail,
+        localPart,
+        domain,
+        allowedDomains,
+        isOfficialDomain: domain === (policy.officialDomain || 'ieshercar.edu.pe'),
+        isPadronOfficial: Boolean(padronMatch),
+        padronMatch,
+        message: padronMatch
+          ? `Correo oficial verificado en Padrón Docente (${padronMatch.nombre}).`
+          : `Correo institucional @${domain} válido y autorizado.`
+      };
+    },
+
+    getEmailGovernanceConfig() {
+      const policy = readSecurityPolicy();
+      const users = this._readTable('users');
+      const rootAdmin = users.find(u => Number(u.id) === 1 && u.status === 'ACTIVO')
+        || users.find(u => ((u.role || '').toLowerCase().includes('admin')) && u.status === 'ACTIVO')
+        || null;
+
+      const adminEmail = (rootAdmin && isValidEmailSyntax(rootAdmin.email) ? rootAdmin.email.toLowerCase() : null)
+        || policy.adminNotificationEmail
+        || 'admin@ieshercar.edu.pe';
+
+      return {
+        adminId: rootAdmin ? rootAdmin.id : 1,
+        adminName: (rootAdmin && rootAdmin.full_name) || 'Ing. Administrador General HercarBot',
+        adminEmail,
+        adminPhone: (rootAdmin && rootAdmin.phone) || '968184783',
+        institutionalInboxEmail: policy.institutionalInboxEmail || 'ieshercar@ieshercar.edu.pe',
+        officialDomain: policy.officialDomain || 'ieshercar.edu.pe',
+        allowedEmailDomains: normalizeAllowedDomains(policy.allowedEmailDomains, [policy.officialDomain || 'ieshercar.edu.pe']),
+        enforceInstitutionalEmail: policy.enforceInstitutionalEmail !== false,
+        requireAdminRecoveryApproval: Boolean(policy.requireAdminRecoveryApproval),
+        notifyAdminOnRecovery: policy.notifyAdminOnRecovery !== false,
+        updatedAt: policy.updatedAt || null,
+        updatedBy: policy.updatedBy || 'SISTEMA'
+      };
+    },
+
+    saveEmailGovernanceConfig(configUpdates = {}, actorEmail = null) {
+      const gov = this.getEmailGovernanceConfig();
+      const actor = actorEmail || gov.adminEmail;
+
+      const allowed = normalizeAllowedDomains(
+        configUpdates.allowedEmailDomains !== undefined ? configUpdates.allowedEmailDomains : gov.allowedEmailDomains,
+        ['ieshercar.edu.pe']
+      );
+      const primaryDomain = allowed[0] || 'ieshercar.edu.pe';
+
+      if (configUpdates.adminNotificationEmail !== undefined) {
+        const rawAdminMail = String(configUpdates.adminNotificationEmail || '').trim().toLowerCase();
+        if (!isValidEmailSyntax(rawAdminMail)) {
+          return { success: false, message: 'El correo del Administrador no tiene un formato válido.' };
+        }
+        const admDomain = rawAdminMail.split('@')[1];
+        const enforceCheck = configUpdates.enforceInstitutionalEmail !== undefined
+          ? Boolean(configUpdates.enforceInstitutionalEmail)
+          : gov.enforceInstitutionalEmail;
+        if (enforceCheck && !allowed.includes(admDomain)) {
+          return {
+            success: false,
+            message: `⛔ El correo del Administrador debe pertenecer a un dominio institucional autorizado (@${allowed.join(', @')}).`
+          };
+        }
+      }
+
+      if (configUpdates.institutionalInboxEmail !== undefined) {
+        const rawInbox = String(configUpdates.institutionalInboxEmail || '').trim().toLowerCase();
+        if (!isValidEmailSyntax(rawInbox)) {
+          return { success: false, message: 'El correo de Mesa de Partes / Institucional no tiene un formato válido.' };
+        }
+        const inboxDomain = rawInbox.split('@')[1];
+        const enforceCheck = configUpdates.enforceInstitutionalEmail !== undefined
+          ? Boolean(configUpdates.enforceInstitutionalEmail)
+          : gov.enforceInstitutionalEmail;
+        if (enforceCheck && !allowed.includes(inboxDomain)) {
+          return {
+            success: false,
+            message: `⛔ El correo institucional de recepción debe pertenecer a @${allowed.join(', @')}.`
+          };
+        }
+      }
+
+      const nextPolicy = this.saveSecurityPolicy({
+        enforceInstitutionalEmail: configUpdates.enforceInstitutionalEmail,
+        officialDomain: primaryDomain,
+        allowedEmailDomains: allowed,
+        adminNotificationEmail: configUpdates.adminNotificationEmail,
+        institutionalInboxEmail: configUpdates.institutionalInboxEmail,
+        requireAdminRecoveryApproval: configUpdates.requireAdminRecoveryApproval,
+        notifyAdminOnRecovery: configUpdates.notifyAdminOnRecovery
+      }, actor);
+
+      // Sincronizar también el correo del Administrador raíz en la tabla SQL users si cambió
+      if (configUpdates.adminNotificationEmail) {
+        const cleanNewAdmin = String(configUpdates.adminNotificationEmail).trim().toLowerCase();
+        const users = this._readTable('users');
+        const adminIdx = users.findIndex(u => Number(u.id) === Number(gov.adminId));
+        if (adminIdx >= 0 && users[adminIdx].email.toLowerCase() !== cleanNewAdmin) {
+          const dup = users.some((u, idx) => idx !== adminIdx && u.email.toLowerCase() === cleanNewAdmin);
+          if (!dup) {
+            users[adminIdx].email = cleanNewAdmin;
+            this._writeTable('users', users);
+          }
+        }
+      }
+
+      return { success: true, config: this.getEmailGovernanceConfig(), policy: nextPolicy };
     },
 
     getBruteForceLocks() {
@@ -312,11 +521,12 @@
     getSecurityScore() {
       const policy = readSecurityPolicy();
       const checks = [
-        { id: 'sha256', label: 'Hashing Criptográfico SHA-256 (WebCrypto)', passed: true, weight: 25 },
-        { id: 'bruteforce', label: `Escudo Anti-Fuerza Bruta (${policy.maxLoginAttempts} intentos / ${policy.lockDurationMinutes} min)`, passed: policy.maxLoginAttempts <= 7, weight: 20 },
+        { id: 'sha256', label: 'Hashing Criptográfico SHA-256 (WebCrypto)', passed: true, weight: 20 },
+        { id: 'bruteforce', label: `Escudo Anti-Fuerza Bruta (${policy.maxLoginAttempts} intentos / ${policy.lockDurationMinutes} min)`, passed: policy.maxLoginAttempts <= 7, weight: 15 },
         { id: 'timeout', label: policy.sessionTimeoutMinutes > 0 ? `Auto-cierre por inactividad (${policy.sessionTimeoutMinutes} min)` : 'Auto-cierre por inactividad desactivado', passed: policy.sessionTimeoutMinutes > 0, weight: 15 },
         { id: 'strongpwd', label: 'Política de contraseñas seguras obligatoria', passed: Boolean(policy.enforceStrongPassword), weight: 15 },
         { id: 'invite', label: 'Registro docente protegido por enlace/clave oficial', passed: Boolean(policy.requireInviteForRegister), weight: 15 },
+        { id: 'inst_email', label: `Solo correos institucionales (@${(policy.allowedEmailDomains || ['ieshercar.edu.pe']).join(', @')})`, passed: policy.enforceInstitutionalEmail !== false, weight: 10 },
         { id: 'audit', label: 'Bitácora de auditoría SQL estricta', passed: Boolean(policy.strictAuditMode), weight: 10 }
       ];
       const score = checks.reduce((acc, c) => acc + (c.passed ? c.weight : 0), 0);
@@ -578,7 +788,7 @@
     },
 
     // ------------------------------------------------------------------------
-    // Autenticación Federada con Google Workspace / Gmail
+    // Autenticación Federada con Google Workspace (Solo Correo Institucional)
     // ------------------------------------------------------------------------
     async authenticateWithGoogle(googleProfile) {
       await this.init();
@@ -586,29 +796,40 @@
         return { success: false, message: 'No se recibió la información del perfil de Google.' };
       }
 
+      const emailCheck = this.validateInstitutionalEmail(googleProfile.email);
+      if (!emailCheck.valid) {
+        this.logAudit(
+          String(googleProfile.email).trim().toLowerCase(),
+          'GOOGLE_LOGIN_REJECTED_EMAIL',
+          `Acceso Google Workspace rechazado: ${emailCheck.message}`
+        );
+        return { success: false, message: emailCheck.message };
+      }
+
       const clientIp = getClientIp();
-      const cleanEmail = googleProfile.email.trim().toLowerCase();
+      const cleanEmail = emailCheck.email;
       const users = this._readTable('users');
       let user = users.find(u => u.email.toLowerCase() === cleanEmail);
 
       if (!user) {
-        // Crear cuenta automáticamente si es el primer acceso con este correo de Google
+        // Crear cuenta automáticamente si el correo institucional autorizado ingresa por Google Workspace
         const newId = users.length > 0 ? Math.max(...users.map(u => u.id || 0)) + 1 : 1;
         const isFirstUser = users.length === 0;
         const generatedUsername = cleanEmail.split('@')[0].replace(/[^a-zA-Z0-9_]/g, '') || `user${newId}`;
-        const fullName = googleProfile.name || googleProfile.displayName || cleanEmail.split('@')[0];
+        const fullName = googleProfile.name || googleProfile.displayName || (emailCheck.padronMatch && emailCheck.padronMatch.nombre) || cleanEmail.split('@')[0];
 
         user = {
           id: newId,
           username: generatedUsername,
           email: cleanEmail,
+          email_verified: true,
           full_name: fullName,
           password_hash: await sha256('google_oauth_authorized_' + cleanEmail),
           password_plain: 'Google-Workspace',
           role: isFirstUser ? 'Administrador Institucional' : 'Docente Evaluador',
-          career: cleanEmail.includes('ieshercar') ? 'Docente Oficial Cárcamo' : 'Docente Externo',
-          dni: googleProfile.dni || '45892014',
-          phone: googleProfile.phone || '968184783',
+          career: emailCheck.padronMatch ? emailCheck.padronMatch.carrera : 'Docente Oficial Cárcamo',
+          dni: googleProfile.dni || (emailCheck.padronMatch && emailCheck.padronMatch.dni) || '45892014',
+          phone: googleProfile.phone || (emailCheck.padronMatch && emailCheck.padronMatch.phone) || '968184783',
           avatar: googleProfile.picture || googleProfile.photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(fullName)}&background=0284c7&color=fff&bold=true`,
           status: 'ACTIVO',
           auth_provider: 'google',
@@ -617,7 +838,7 @@
           last_login_ip: clientIp
         };
         users.push(user);
-        this.logAudit(cleanEmail, 'GOOGLE_REGISTER_SUCCESS', `Cuenta registrada e integrada vía Google Workspace desde IP: ${clientIp}`);
+        this.logAudit(cleanEmail, 'GOOGLE_REGISTER_SUCCESS', `Cuenta institucional registrada e integrada vía Google Workspace desde IP: ${clientIp}`);
       } else {
         if (user.status !== 'ACTIVO') {
           this.logAudit(cleanEmail, 'LOGIN_BLOCKED', `Intento de acceso con Google a cuenta suspendida desde IP: ${clientIp}`);
@@ -687,8 +908,18 @@
         return { success: false, message: 'Completa todos los campos obligatorios.' };
       }
 
-      const cleanEmail = email.trim().toLowerCase();
+      // Validación estricta de correo institucional (No "correo cualquiera")
+      const emailCheck = this.validateInstitutionalEmail(email);
+      if (!emailCheck.valid) {
+        this.logAudit(String(email).trim().toLowerCase(), 'REGISTER_REJECTED_EMAIL', `Registro rechazado por política de correo institucional: ${emailCheck.message}`);
+        return { success: false, message: emailCheck.message };
+      }
+
+      const cleanEmail = emailCheck.email;
       const cleanUsername = (username || cleanEmail.split('@')[0]).trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+      if (cleanUsername.length < 3) {
+        return { success: false, message: 'El nombre de usuario debe tener al menos 3 caracteres válidos.' };
+      }
 
       if (users.some(u => u.email.toLowerCase() === cleanEmail)) {
         return { success: false, message: 'El correo electrónico ya se encuentra registrado en la base de datos SQL.' };
@@ -715,6 +946,7 @@
         id: newId,
         username: cleanUsername,
         email: cleanEmail,
+        email_verified: Boolean(emailCheck.isOfficialDomain || emailCheck.isPadronOfficial),
         avatar: avatar || defaultAvatar,
         password_hash: pwdHash,
         password_plain: password.trim(),
@@ -775,22 +1007,106 @@
     },
 
     // ------------------------------------------------------------------------
-    // Flujo Completo de Recuperación de Contraseña (Password Reset)
+    // Flujo Completo de Recuperación de Contraseña (Conectado a Admin & Dashboard)
     // ------------------------------------------------------------------------
-    async requestPasswordReset(loginOrEmail) {
-      await this.init();
-      if (!loginOrEmail) {
-        return { success: false, message: 'Ingresa tu correo o usuario registrado.' };
+    buildResetGmailUrl(resetEntry, kind = 'user') {
+      const gov = this.getEmailGovernanceConfig();
+      const targetEmail = (resetEntry && resetEntry.email) || '';
+      const targetName = (resetEntry && resetEntry.user_name) || 'Docente / Usuario';
+      const token = (resetEntry && resetEntry.token) || '------';
+      const adminEmail = (resetEntry && resetEntry.admin_email) || gov.adminEmail;
+
+      if (kind === 'admin') {
+        const admSubject = encodeURIComponent(`Autorización de Recuperación de Clave (#${resetEntry.id}) — HercarBot`);
+        const admBody = encodeURIComponent(
+          `Estimado(a) ${gov.adminName}:\n\n` +
+          `Se solicita revisión y autorización en el Dashboard Administrativo de HercarBot para restablecer la contraseña de:\n` +
+          `• Nombre: ${targetName}\n` +
+          `• Correo Institucional: ${targetEmail}\n` +
+          `• Solicitud SQL ID: #${resetEntry.id}\n\n` +
+          `Por favor ingrese al Panel Administrativo → Base de Datos SQL → Tokens de Recuperación para autorizar o enviar el código oficial.\n\n` +
+          `IESTP "Hermanos Cárcamo" — Paita, Piura`
+        );
+        return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(adminEmail)}&su=${admSubject}&body=${admBody}`;
       }
 
-      const clean = loginOrEmail.trim().toLowerCase();
+      const gmailSubject = encodeURIComponent('Código de Recuperación de Contraseña — HercarBot IESTP Hermanos Cárcamo');
+      const gmailBody = encodeURIComponent(
+        `Estimado(a) ${targetName}:\n\n` +
+        `El sistema institucional HercarBot IA (supervisado por ${gov.adminName} — ${adminEmail}) ha procesado su solicitud de recuperación de contraseña.\n\n` +
+        `🔐 Su CÓDIGO DE SEGURIDAD de 6 dígitos es: ${token}\n\n` +
+        `• Correo verificado: ${targetEmail}\n` +
+        `• Solicitud SQL: #${resetEntry.id} (vigencia 15 minutos)\n` +
+        `• Soporte Administrativo: ${adminEmail}\n\n` +
+        `Si usted no solicitó este código, comuníquese de inmediato con Dirección General / TI (${adminEmail}).\n\n` +
+        `Atentamente,\n` +
+        `${gov.adminName}\n` +
+        `IESTP "Hermanos Cárcamo" — Paita, Piura, Perú`
+      );
+      const ccParam = (gov.notifyAdminOnRecovery && adminEmail && adminEmail.toLowerCase() !== targetEmail.toLowerCase())
+        ? `&cc=${encodeURIComponent(adminEmail)}`
+        : '';
+      return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(targetEmail)}${ccParam}&su=${gmailSubject}&body=${gmailBody}`;
+    },
+
+    async requestPasswordReset(loginOrEmail) {
+      await this.init();
+      const gov = this.getEmailGovernanceConfig();
+
+      if (!loginOrEmail || !String(loginOrEmail).trim()) {
+        return { success: false, message: `Ingresa tu correo institucional (@${gov.officialDomain}), usuario o DNI registrado.` };
+      }
+
+      const raw = String(loginOrEmail).trim();
+      const clean = raw.toLowerCase();
+
+      // Si ingresó un correo electrónico, validar estrictamente dominio autorizado (no correo cualquiera)
+      if (clean.includes('@')) {
+        const emailCheck = this.validateInstitutionalEmail(clean);
+        if (!emailCheck.valid) {
+          this.logAudit(clean, 'PASSWORD_RESET_REJECTED_EMAIL', `Intento de recuperación con correo no autorizado: ${clean}`);
+          return { success: false, message: emailCheck.message };
+        }
+      }
+
       const users = this._readTable('users');
-      const user = users.find(u => u.email.toLowerCase() === clean || u.username.toLowerCase() === clean);
+      const user = users.find(u =>
+        u.email.toLowerCase() === clean ||
+        u.username.toLowerCase() === clean ||
+        (u.dni && u.dni.trim().replace(/[^0-9]/g, '') === clean)
+      );
 
       if (!user) {
-        return { 
-          success: false, 
-          message: 'No existe una cuenta registrada con ese usuario o correo institucional.' 
+        this.logAudit(clean, 'PASSWORD_RESET_UNKNOWN_ACCOUNT', `No se encontró cuenta institucional para: ${clean}`);
+        return {
+          success: false,
+          message: `No existe una cuenta registrada en el Dashboard con ese correo institucional (@${gov.officialDomain}), usuario o DNI.`
+        };
+      }
+
+      if (user.status !== 'ACTIVO') {
+        this.logAudit(user.email, 'PASSWORD_RESET_BLOCKED_SUSPENDED', `Recuperación bloqueada: cuenta en estado ${user.status}`);
+        return {
+          success: false,
+          message: `Tu cuenta se encuentra suspendida (${user.status}). Contacta al Administrador General (${gov.adminEmail}).`
+        };
+      }
+
+      const lockStatus = checkBruteForceLock(user.email);
+      if (lockStatus.locked) {
+        this.logAudit(user.email, 'PASSWORD_RESET_LOCKED', `Recuperación bloqueada por escudo anti-fuerza bruta (${lockStatus.remainingMin} min restantes).`);
+        return {
+          success: false,
+          message: `🛡️ Cuenta bloqueada temporalmente por seguridad (${lockStatus.remainingMin} min restantes). Solicita desbloqueo al Administrador en el Dashboard (${gov.adminEmail}).`
+        };
+      }
+
+      const accountEmailCheck = this.validateInstitutionalEmail(user.email);
+      if (!accountEmailCheck.valid) {
+        this.logAudit(user.email, 'PASSWORD_RESET_REJECTED_EMAIL', `Correo de cuenta (${user.email}) no cumple política institucional actual.`);
+        return {
+          success: false,
+          message: `⛔ El correo registrado (${user.email}) no pertenece a @${gov.allowedEmailDomains.join(', @')}. Solicita actualización al Administrador (${gov.adminEmail}).`
         };
       }
 
@@ -798,48 +1114,149 @@
       const token = Math.floor(100000 + Math.random() * 900000).toString();
       const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString(); // 15 minutos
 
-      const resets = this._readTable('password_resets');
+      const resets = this._readTable('password_resets').map(r => {
+        if (Number(r.user_id) === Number(user.id) && (r.status === 'PENDIENTE' || r.status === 'ESPERANDO_ADMIN' || r.status === 'AUTORIZADO')) {
+          return Object.assign({}, r, { status: 'REEMPLAZADO' });
+        }
+        return r;
+      });
+
+      const nextId = resets.length > 0 ? Math.max(...resets.map(r => Number(r.id) || 0)) + 1 : 1;
+      const initialStatus = gov.requireAdminRecoveryApproval ? 'ESPERANDO_ADMIN' : 'PENDIENTE';
+
       const newReset = {
-        id: resets.length + 1,
+        id: nextId,
         user_id: user.id,
+        user_name: user.full_name,
+        user_role: user.role,
         email: user.email,
+        admin_email: gov.adminEmail,
         token: token,
-        status: 'PENDIENTE',
+        status: initialStatus,
+        requires_admin_approval: Boolean(gov.requireAdminRecoveryApproval),
+        authorized_by: gov.requireAdminRecoveryApproval ? null : gov.adminEmail,
+        authorized_at: gov.requireAdminRecoveryApproval ? null : new Date().toISOString(),
         expires_at: expiresAt,
+        request_ip: getClientIp(),
         created_at: new Date().toISOString()
       };
 
       resets.push(newReset);
       this._writeTable('password_resets', resets);
 
-      this.logAudit(user.email, 'PASSWORD_RESET_REQUESTED', `Solicitud de recuperación con token generado`);
-
-      const gmailSubject = encodeURIComponent('Código de Recuperación de Contraseña — HercarBot IESTP Hermanos Cárcamo');
-      const gmailBody = encodeURIComponent(
-        `Estimado(a) ${user.full_name}:\n\n` +
-        `Se ha recibido una solicitud para recuperar la contraseña de su cuenta institucional en HercarBot IA.\n\n` +
-        `🔐 Su CÓDIGO DE SEGURIDAD de 6 dígitos es: ${token}\n\n` +
-        `Este código tiene una vigencia de 15 minutos.\n` +
-        `Si usted no solicitó este código, ignore este mensaje.\n\n` +
-        `Atentamente,\n` +
-        `Dirección General y Soporte TI\n` +
-        `IESTP Hermanos Cárcamo — Paita, Piura, Perú`
+      this.logAudit(
+        user.email,
+        'PASSWORD_RESET_REQUESTED',
+        `Solicitud #${newReset.id} (${initialStatus}) para ${user.full_name} → supervisada por ${gov.adminEmail}`
       );
-      const gmailComposeUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(user.email)}&su=${gmailSubject}&body=${gmailBody}`;
+
+      const gmailComposeUrl = this.buildResetGmailUrl(newReset, 'user');
+      const gmailAdminNotifyUrl = this.buildResetGmailUrl(newReset, 'admin');
 
       return {
         success: true,
-        message: 'Código de recuperación generado con éxito.',
+        resetId: newReset.id,
+        status: initialStatus,
+        requiresAdminApproval: Boolean(gov.requireAdminRecoveryApproval),
+        message: gov.requireAdminRecoveryApproval
+          ? `Solicitud #${newReset.id} enviada al Dashboard del Administrador (${gov.adminEmail}). Espera aprobación y recepción en tu correo institucional.`
+          : 'Código de recuperación generado y enlazado al Dashboard y correo institucional.',
         email: user.email,
         name: user.full_name,
-        token: token,
+        role: user.role,
+        adminEmail: gov.adminEmail,
+        adminName: gov.adminName,
+        token: gov.requireAdminRecoveryApproval ? null : token,
         expiresAt: expiresAt,
-        gmailComposeUrl: gmailComposeUrl
+        gmailComposeUrl: gov.requireAdminRecoveryApproval ? gmailAdminNotifyUrl : gmailComposeUrl,
+        gmailAdminNotifyUrl: gmailAdminNotifyUrl
       };
+    },
+
+    checkPasswordResetStatus(email, resetId = null) {
+      const cleanEmail = String(email || '').trim().toLowerCase();
+      const resets = this._readTable('password_resets');
+      const entry = resetId
+        ? resets.find(r => Number(r.id) === Number(resetId) && r.email.toLowerCase() === cleanEmail)
+        : resets.slice().reverse().find(r => r.email.toLowerCase() === cleanEmail);
+      if (!entry) return { found: false, status: 'NO_ENCONTRADO' };
+      const isExpired = entry.expires_at && new Date(entry.expires_at).getTime() < Date.now();
+      return {
+        found: true,
+        id: entry.id,
+        status: isExpired && (entry.status === 'PENDIENTE' || entry.status === 'ESPERANDO_ADMIN' || entry.status === 'AUTORIZADO') ? 'EXPIRADO' : entry.status,
+        authorizedBy: entry.authorized_by || null,
+        authorizedAt: entry.authorized_at || null,
+        adminEmail: entry.admin_email || this.getEmailGovernanceConfig().adminEmail,
+        expiresAt: entry.expires_at
+      };
+    },
+
+    authorizePasswordReset(resetId, actorEmail = null) {
+      const gov = this.getEmailGovernanceConfig();
+      const actor = actorEmail || gov.adminEmail;
+      const resets = this._readTable('password_resets');
+      const entry = resets.find(r => Number(r.id) === Number(resetId));
+      if (!entry) {
+        return { success: false, message: 'Solicitud de recuperación no encontrada.' };
+      }
+      if (entry.status === 'UTILIZADO' || entry.status === 'REVOCADO') {
+        return { success: false, message: `La solicitud #${entry.id} ya está marcada como ${entry.status}.` };
+      }
+      if (new Date(entry.expires_at).getTime() < Date.now()) {
+        entry.status = 'EXPIRADO';
+        this._writeTable('password_resets', resets);
+        return { success: false, message: 'El token expiró. El usuario debe generar una nueva solicitud.' };
+      }
+      entry.status = 'AUTORIZADO';
+      entry.authorized_by = actor;
+      entry.authorized_at = new Date().toISOString();
+      this._writeTable('password_resets', resets);
+
+      this.logAudit(entry.email, 'PASSWORD_RESET_AUTHORIZED', `✅ Solicitud #${entry.id} autorizada en Dashboard por Administrador (${actor}).`);
+
+      return {
+        success: true,
+        entry: entry,
+        gmailComposeUrl: this.buildResetGmailUrl(entry, 'user'),
+        message: `Solicitud #${entry.id} autorizada. Ya puedes enviar el código por Gmail a ${entry.email}.`
+      };
+    },
+
+    revokePasswordReset(resetId, actorEmail = null) {
+      const gov = this.getEmailGovernanceConfig();
+      const actor = actorEmail || gov.adminEmail;
+      const resets = this._readTable('password_resets');
+      const entry = resets.find(r => Number(r.id) === Number(resetId));
+      if (!entry) {
+        return { success: false, message: 'Solicitud no encontrada.' };
+      }
+      entry.status = 'REVOCADO';
+      entry.revoked_by = actor;
+      entry.revoked_at = new Date().toISOString();
+      this._writeTable('password_resets', resets);
+      this.logAudit(entry.email, 'PASSWORD_RESET_REVOKED', `🚫 Token de recuperación #${entry.id} revocado desde Dashboard por ${actor}.`);
+      return { success: true, entry, message: `Solicitud #${entry.id} revocada correctamente.` };
+    },
+
+    purgeInactivePasswordResets(actorEmail = null) {
+      const gov = this.getEmailGovernanceConfig();
+      const actor = actorEmail || gov.adminEmail;
+      const resets = this._readTable('password_resets');
+      const now = Date.now();
+      const active = resets.filter(r => {
+        const expired = r.expires_at && new Date(r.expires_at).getTime() < now;
+        return !expired && (r.status === 'PENDIENTE' || r.status === 'ESPERANDO_ADMIN' || r.status === 'AUTORIZADO');
+      });
+      const removed = resets.length - active.length;
+      this._writeTable('password_resets', active);
+      this.logAudit(actor, 'PASSWORD_RESETS_CLEANED', `Se depuraron ${removed} token(s) atendidos, expirados o revocados de password_resets.`);
+      return removed;
     },
 
     async confirmPasswordReset(email, token, newPassword) {
       await this.init();
+      const gov = this.getEmailGovernanceConfig();
       if (!email || !token || !newPassword) {
         return { success: false, message: 'Todos los campos son obligatorios.' };
       }
@@ -849,21 +1266,40 @@
       }
 
       const cleanEmail = email.trim().toLowerCase();
-      const cleanToken = token.trim();
-
-      const resets = this._readTable('password_resets');
-      const resetEntry = resets.find(r => 
-        r.email.toLowerCase() === cleanEmail && 
-        r.token === cleanToken && 
-        r.status === 'PENDIENTE'
-      );
-
-      if (!resetEntry) {
-        return { success: false, message: 'Código de recuperación inválido o ya utilizado.' };
+      const emailCheck = this.validateInstitutionalEmail(cleanEmail);
+      if (!emailCheck.valid) {
+        return { success: false, message: emailCheck.message };
       }
 
-      if (new Date(resetEntry.expires_at).getTime() < Date.now()) {
-        resetEntry.status = 'EXPIRADO';
+      const cleanToken = token.trim();
+      const resets = this._readTable('password_resets');
+      const exactMatch = resets.find(r =>
+        r.email.toLowerCase() === cleanEmail &&
+        r.token === cleanToken
+      );
+
+      if (!exactMatch) {
+        return { success: false, message: 'Código de recuperación inválido o no corresponde a este correo institucional.' };
+      }
+
+      if (exactMatch.status === 'ESPERANDO_ADMIN') {
+        return {
+          success: false,
+          awaitingAdmin: true,
+          message: `🛡️ Solicitud pendiente de autorización: el Administrador General (${gov.adminEmail}) debe aprobar tu código en el Dashboard antes de cambiar tu contraseña.`
+        };
+      }
+
+      if (exactMatch.status === 'REVOCADO') {
+        return { success: false, message: '🚫 Este código fue revocado por el Administrador en el Dashboard.' };
+      }
+
+      if (exactMatch.status !== 'PENDIENTE' && exactMatch.status !== 'AUTORIZADO') {
+        return { success: false, message: 'Este código de recuperación ya fue utilizado o reemplazado.' };
+      }
+
+      if (new Date(exactMatch.expires_at).getTime() < Date.now()) {
+        exactMatch.status = 'EXPIRADO';
         this._writeTable('password_resets', resets);
         return { success: false, message: 'El código de recuperación ha expirado. Solicita uno nuevo.' };
       }
@@ -872,8 +1308,8 @@
       const users = this._readTable('users');
       const user = users.find(u => u.email.toLowerCase() === cleanEmail);
 
-      if (!user) {
-        return { success: false, message: 'Usuario no encontrado.' };
+      if (!user || user.status !== 'ACTIVO') {
+        return { success: false, message: 'Cuenta institucional no encontrada o suspendida.' };
       }
 
       user.password_hash = await sha256(newPassword.trim());
@@ -881,15 +1317,18 @@
       user.plain_hint = newPassword.trim();
       this._writeTable('users', users);
 
-      // Marcar token como utilizado
-      resetEntry.status = 'UTILIZADO';
+      // Marcar token como utilizado y limpiar bloqueos previos
+      exactMatch.status = 'UTILIZADO';
+      exactMatch.completed_at = new Date().toISOString();
       this._writeTable('password_resets', resets);
+      clearFailedLoginAttempts(cleanEmail);
+      if (user.username) clearFailedLoginAttempts(user.username);
 
-      this.logAudit(cleanEmail, 'PASSWORD_RESET_COMPLETED', 'Contraseña restablecida exitosamente');
+      this.logAudit(cleanEmail, 'PASSWORD_RESET_COMPLETED', `Contraseña restablecida exitosamente (validado con ${exactMatch.authorized_by || gov.adminEmail})`);
 
-      return { 
-        success: true, 
-        message: '¡Tu contraseña ha sido actualizada con éxito! Ya puedes iniciar sesión con tu nueva clave.' 
+      return {
+        success: true,
+        message: '¡Tu contraseña ha sido actualizada con éxito! Ya puedes iniciar sesión con tu nueva clave.'
       };
     },
 

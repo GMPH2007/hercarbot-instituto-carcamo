@@ -213,19 +213,43 @@
       position: relative;
     }
 
+    .auth-mobile-banner {
+      display: none;
+    }
+
     @media (max-width: 900px) {
       .auth-shell {
         grid-template-columns: 1fr;
-        max-width: 470px;
+        max-width: 490px;
       }
       .auth-showcase {
+        display: none !important;
+      }
+      .auth-mobile-banner {
+        display: flex !important;
+        align-items: center;
+        gap: 12px;
+        padding: 16px 20px;
+        color: #ffffff;
+        background:
+          linear-gradient(135deg, rgba(10, 31, 77, 0.94) 0%, rgba(15, 51, 128, 0.90) 60%, rgba(2, 132, 199, 0.86) 100%),
+          url('assets/img/fachada-2026.webp') center/cover no-repeat;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      }
+      .auth-logo-adaptive {
+        display: block !important;
+      }
+    }
+
+    @media (min-width: 901px) {
+      .auth-logo-adaptive {
         display: none !important;
       }
     }
 
     @media (max-width: 576px) {
-      .auth-wrapper {
-        padding: 14px 10px !important;
+      body {
+        padding: 14px 10px 76px !important;
       }
       .auth-shell {
         border-radius: 20px !important;
@@ -235,12 +259,13 @@
         box-shadow: 0 15px 35px rgba(10, 25, 60, 0.3) !important;
       }
       .auth-card {
-        padding: 24px 18px !important;
+        padding: 22px 18px !important;
       }
       .auth-title {
         font-size: 1.35rem !important;
       }
-      .auth-input-group .form-control {
+      .auth-card .form-control,
+      .modal .form-control {
         font-size: 16px !important;
         min-height: 46px !important;
       }
@@ -248,6 +273,40 @@
         min-height: 48px !important;
         font-size: 0.95rem !important;
       }
+    }
+
+    .active-session-box {
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(37, 99, 235, 0.09) 100%);
+      border: 1.5px solid rgba(16, 185, 129, 0.4);
+      display: none;
+    }
+
+    body.dark-theme .active-session-box {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.18) 0%, rgba(30, 58, 138, 0.35) 100%);
+      border-color: rgba(52, 211, 153, 0.45);
+    }
+
+    .caps-lock-alert {
+      margin-top: 6px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #b45309;
+      background: #fef3c7;
+      border: 1px solid #fde68a;
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+
+    body.dark-theme .caps-lock-alert {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #fde68a;
     }
 
     .auth-showcase {
@@ -410,6 +469,26 @@
       border-radius: 0 12px 12px 0;
       cursor: pointer;
       padding: 0 14px;
+    }
+
+    #inputEmail {
+      border-radius: 12px;
+    }
+
+    #loginForm .input-group.has-clear #inputEmail {
+      border-radius: 12px 0 0 12px;
+    }
+
+    #btnClearLoginInput {
+      border-color: #cbd5e1;
+      background: #f8fafc;
+      color: #64748b;
+    }
+
+    body.dark-theme #btnClearLoginInput {
+      background: rgba(30, 41, 59, 0.9);
+      border-color: rgba(148, 163, 184, 0.45);
+      color: #cbd5e1;
     }
 
     .btn-auth-primary {
@@ -638,14 +717,28 @@
           <div><strong>4 Carreras Públicas • Paita</strong><br><span class="opacity-75">Computación e Informática, ANI, Contabilidad y Pesquería</span></div>
         </div>
       </div>
+
+      <div class="pt-3 mt-3 border-top border-white border-opacity-10 d-flex justify-content-between align-items-center flex-wrap gap-2 small text-white-50">
+        <span><i class="bi bi-geo-alt-fill text-warning me-1"></i> Paita Alta &bull; Tel. (073) 640152</span>
+        <span class="badge rounded-pill" style="background:rgba(16,185,129,0.22); color:#6ee7b7; border:1px solid rgba(16,185,129,0.4);">v26 Zero-Trust</span>
+      </div>
     </aside>
+
+    <!-- Banner Compacto para Celular y Tablet -->
+    <div class="auth-mobile-banner">
+      <img src="assets/img/logo-hercar.png" onerror="this.src='https://ieshercar.edu.pe/public/assets/img/Logo-Hercar.png'" alt="Escudo IESTP Hermanos Cárcamo" style="width: 44px; height: 44px; object-fit: contain; background: rgba(255,255,255,0.95); padding: 4px; border-radius: 11px; flex-shrink: 0;">
+      <div class="min-w-0 flex-grow-1">
+        <div class="fw-bold" style="font-size: 0.96rem; line-height: 1.2;">HercarBot IA · Gestión Académica</div>
+        <div class="small text-white-50 text-truncate" style="font-size: 0.74rem;">IESTP "Hermanos Cárcamo" • Paita (073) 640152</div>
+      </div>
+    </div>
 
     <!-- Columna Derecha: Formulario de Acceso -->
     <div class="auth-card">
       <!-- Barra superior con Identidad y Selector de Tema Claro/Oscuro -->
       <div class="auth-top-actions">
         <div class="auth-logo-box">
-          <img src="assets/img/logo-hercar.png" onerror="this.src='https://ieshercar.edu.pe/public/assets/img/Logo-Hercar.png'" alt="Logo IESTP Hermanos Cárcamo" class="auth-logo d-lg-none">
+          <img src="assets/img/logo-hercar.png" onerror="this.src='https://ieshercar.edu.pe/public/assets/img/Logo-Hercar.png'" alt="Logo IESTP Hermanos Cárcamo" class="auth-logo auth-logo-adaptive">
           <div class="text-start">
             <h5 class="mb-0 fw-bold" style="font-size: 1.08rem;">Acceso Oficial</h5>
             <small class="text-muted d-block" style="font-size: 0.74rem;">Docentes y Administración General</small>
@@ -659,9 +752,28 @@
       </div>
 
       <h2 class="auth-title text-start">Iniciar Sesión</h2>
-      <p class="auth-subtitle text-start">Ingresa con tu correo institucional o usuario autorizado.</p>
+      <p class="auth-subtitle text-start mb-3">Ingresa con tu correo institucional, usuario autorizado o DNI de 8 dígitos.</p>
 
-    
+      <!-- Tarjeta de Sesión Activa Verificada (Si ya autenticaste antes) -->
+      <div id="activeSessionBanner" class="active-session-box">
+        <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+          <div class="d-flex align-items-center gap-2 min-w-0">
+            <img id="activeSessionAvatar" src="assets/img/logo-hercar.png" alt="Avatar" class="rounded-circle border border-2 border-success" style="width: 36px; height: 36px; object-fit: cover; flex-shrink: 0;">
+            <div class="min-w-0">
+              <div class="fw-bold small text-truncate" id="activeSessionName">Sesión Activa</div>
+              <div class="text-muted text-truncate" style="font-size: 0.73rem;" id="activeSessionRole">Panel Institucional</div>
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-1 flex-shrink-0">
+            <a href="admin.html" class="btn btn-sm btn-success rounded-pill px-3 fw-bold" id="btnContinueSession">
+              <i class="bi bi-speedometer2 me-1"></i> Entrar al Panel
+            </a>
+            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-2" id="btnSwitchAccount" title="Cambiar de cuenta">
+              <i class="bi bi-arrow-left-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
 
     <!-- Alertas dinámicas -->
     <div id="authAlert" class="auth-alert"></div>
@@ -669,10 +781,16 @@
     <!-- Formulario de Acceso Oficial -->
     <form id="loginForm" autocomplete="off">
       <div class="mb-3">
-        <label for="inputEmail" class="form-label">
-          <i class="bi bi-person-vcard text-primary me-2"></i> Correo Institucional / Usuario / DNI:
+        <label for="inputEmail" class="form-label justify-content-between w-100">
+          <span><i class="bi bi-person-vcard text-primary me-2"></i> Correo Institucional / Usuario / DNI:</span>
+          <span class="badge bg-primary-subtle text-primary rounded-pill" id="loginInputTypeBadge" style="display:none; font-size:0.68rem;"></span>
         </label>
-        <input type="text" id="inputEmail" class="form-control" placeholder="ej: usuario@ieshercar.edu.pe, DNI (8 dígitos) o admin" required autofocus>
+        <div class="input-group">
+          <input type="text" id="inputEmail" class="form-control" placeholder="Correo, usuario o DNI (8 dígitos)" autocomplete="username" required autofocus>
+          <button type="button" class="btn btn-outline-secondary border-start-0" id="btnClearLoginInput" style="display:none; border-radius:0 12px 12px 0;" title="Limpiar campo">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
         <div id="loginDniBadge" class="mt-1" style="font-size: 0.74rem; display: none;"></div>
       </div>
 
@@ -681,12 +799,15 @@
           <i class="bi bi-shield-lock-fill text-primary me-2"></i> Contraseña de Acceso:
         </label>
         <div class="input-group">
-          <input type="password" id="inputPassword" class="form-control" placeholder="Ingresa tu contraseña" required>
+          <input type="password" id="inputPassword" class="form-control" placeholder="Ingresa tu contraseña" autocomplete="current-password" required>
           <span class="input-group-text" id="togglePasswordBtn" title="Mostrar/Ocultar contraseña">
             <i class="bi bi-eye-fill" id="eyeIcon"></i>
           </span>
         </div>
-
+        <div id="capsLockWarning" class="caps-lock-alert">
+          <i class="bi bi-capslock-fill"></i>
+          <span>Bloq Mayús (Caps Lock) activado — verifica tu contraseña.</span>
+        </div>
       </div>
 
       <div class="d-flex justify-content-between align-items-center mb-4">
@@ -707,11 +828,14 @@
 
     </form>
 
-            <div class="auth-links auth-links-border pt-3 text-center">
-      <div>
+    <div class="auth-links auth-links-border pt-3 text-center">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
         <a href="index.html" class="auth-subtext small text-muted">
           <i class="bi bi-arrow-left me-1"></i> Volver al Asistente HercarBot
         </a>
+        <span class="small text-muted" style="font-size: 0.75rem;">
+          <i class="bi bi-shield-lock text-success me-1"></i>Cifrado SHA-256
+        </span>
       </div>
     </div>
     </div>
@@ -719,7 +843,7 @@
 
   <!-- Modal Interactivo: Recuperar Contraseña Institucional -->
   <div class="modal fade" id="modalRecovery" tabindex="-1" aria-labelledby="modalRecoveryLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
         <div class="modal-header border-0 pb-0">
           <div class="d-flex align-items-center gap-2">
@@ -735,35 +859,78 @@
         </div>
 
         <div class="modal-body pt-3">
+          <!-- Política de Correos y Conexión en Vivo al Dashboard -->
+          <div id="recoveryGovernanceBanner" class="p-2 px-3 mb-3 rounded-3 border" style="background: rgba(15, 51, 128, 0.06); border-color: rgba(37, 99, 235, 0.22) !important; font-size: 0.76rem;">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-1 mb-1">
+              <span class="fw-bold text-primary"><i class="bi bi-shield-lock-fill me-1"></i>Solo Correo Institucional Verificado</span>
+              <span id="recoveryPolicyModeBadge" class="badge bg-primary-subtle text-primary rounded-pill" style="font-size: 0.68rem;">Conectado al Dashboard</span>
+            </div>
+            <div class="text-muted" id="recoveryPolicyDetails" style="line-height: 1.4;">
+              Dominio autorizado: <strong class="text-primary">@ieshercar.edu.pe</strong> &bull; No se aceptan correos personales ni temporales.<br>
+              Administrador conectado: <span class="fw-semibold" id="recoveryConnectedAdminEmail">admin@ieshercar.edu.pe</span>
+            </div>
+          </div>
+
           <div id="recoveryAlert" class="auth-alert mb-3" style="display: none;"></div>
 
           <!-- Paso 1: Solicitar Token de Seguridad -->
           <div id="recoveryStep1">
             <p class="small mb-3" style="line-height: 1.45;">
-              Ingresa el correo institucional o usuario registrado. El sistema verificará tu cuenta y generará un <strong>Código de Recuperación de 6 dígitos</strong>.
+              Ingresa tu correo institucional oficial (<strong>@ieshercar.edu.pe</strong>), usuario autorizado o DNI. La solicitud quedará enlazada al <strong>Dashboard del Administrador</strong> para generar tu <strong>Código de 6 dígitos</strong>.
             </p>
             <div class="mb-3">
-              <label for="recoveryEmail" class="form-label">Correo Institucional o Usuario:</label>
-              <input type="text" id="recoveryEmail" class="form-control" placeholder="ej: usuario@ieshercar.edu.pe o admin">
+              <label for="recoveryEmail" class="form-label">Correo Institucional, Usuario o DNI:</label>
+              <input type="text" id="recoveryEmail" class="form-control" placeholder="ej: docente@ieshercar.edu.pe, admin o DNI">
+              <div id="recoveryEmailHint" class="mt-2" style="font-size: 0.74rem; display: none;"></div>
             </div>
             <button type="button" class="btn-auth-primary" id="btnRequestRecoveryToken">
-              <i class="bi bi-shield-check me-2"></i> Generar Código de Seguridad
+              <i class="bi bi-shield-check me-2"></i> Verificar y Solicitar Recuperación
             </button>
           </div>
 
           <!-- Paso 2: Validar Código y Establecer Nueva Contraseña -->
           <div id="recoveryStep2" style="display: none;">
-            <div class="p-3 mb-3 rounded-3" style="background: rgba(37,99,235,0.08); border: 1.5px dashed rgba(37,99,235,0.4);">
+            <!-- Tarjeta de Conexión SQL con Dashboard y Administrador -->
+            <div id="recoveryAdminConnectionBox" class="p-3 mb-3 rounded-3 border" style="background: rgba(16, 185, 129, 0.06); border-color: rgba(16, 185, 129, 0.28) !important;">
+              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-1">
+                <span class="small fw-bold text-success"><i class="bi bi-hdd-network-fill me-1"></i>Conectado a HercarSQL &amp; Dashboard</span>
+                <span id="recoveryStatusBadge" class="badge bg-warning-subtle text-warning border rounded-pill" style="font-size: 0.7rem;">PENDIENTE</span>
+              </div>
+              <div class="small text-muted" style="font-size: 0.75rem; line-height: 1.45;">
+                <div>Cuenta: <strong id="recAccountEmailDisplay">-</strong> (<span id="recAccountRoleDisplay">-</span>)</div>
+                <div>Administrador supervisor: <strong id="recSupervisorAdminDisplay">admin@ieshercar.edu.pe</strong> &bull; Solicitud SQL <span class="font-monospace fw-bold" id="recSqlIdDisplay">#0</span></div>
+              </div>
+            </div>
+
+            <!-- Aviso cuando el Dashboard exige aprobación manual del Administrador -->
+            <div id="recoveryPendingAdminNotice" class="p-3 mb-3 rounded-3 border" style="display: none; background: rgba(245, 158, 11, 0.09); border-color: rgba(245, 158, 11, 0.38) !important;">
+              <div class="small fw-bold text-warning mb-1">
+                <i class="bi bi-shield-exclamation me-1"></i>Esperando Autorización del Administrador en Dashboard
+              </div>
+              <p class="small text-muted mb-2" style="font-size: 0.75rem; line-height: 1.45;">
+                Por política vigente del Dashboard, el Administrador debe aprobar tu solicitud en <em>Base de Datos SQL &rarr; Tokens de Recuperación</em> y enviarte el código oficial por Gmail antes de restablecer la clave.
+              </p>
+              <div class="d-flex flex-wrap gap-2">
+                <a href="#" target="_blank" id="btnNotifyAdminRecovery" class="btn btn-sm btn-outline-warning rounded-pill px-3 py-1 fw-semibold d-flex align-items-center gap-1" style="text-decoration: none;">
+                  <i class="bi bi-envelope-exclamation-fill"></i> Notificar al Admin por Gmail
+                </a>
+                <button type="button" id="btnCheckDashboardApproval" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1 fw-semibold d-flex align-items-center gap-1">
+                  <i class="bi bi-arrow-clockwise"></i> Verificar Estado
+                </button>
+              </div>
+            </div>
+
+            <div id="recoveryTokenDisplayWrap" class="p-3 mb-3 rounded-3" style="background: rgba(37,99,235,0.08); border: 1.5px dashed rgba(37,99,235,0.4);">
               <div class="d-flex justify-content-between align-items-center">
                 <span class="small fw-bold text-primary"><i class="bi bi-clock-history me-1"></i>Código de Seguridad:</span>
                 <span id="displayTokenBadge" class="badge bg-primary px-3 py-2 fs-6 fw-bold">------</span>
               </div>
-              <small class="text-muted d-block mt-1" style="font-size: 0.72rem;">Código de seguridad institucional con 15 minutos de vigencia.</small>
+              <small class="text-muted d-block mt-1" style="font-size: 0.72rem;">Código institucional con 15 minutos de vigencia (con copia al Administrador).</small>
             </div>
 
             <!-- Acciones de Notificación por Gmail -->
-            <div class="d-flex flex-wrap gap-2 mb-3">
-              <a href="#" target="_blank" id="btnOpenGmailNotification" class="btn btn-sm btn-outline-danger rounded-pill px-3 py-1 fw-semibold d-flex align-items-center gap-1 shadow-xs" style="text-decoration: none;" title="Abrir Gmail con la notificación de recuperación">
+            <div id="recoveryUserActionsWrap" class="d-flex flex-wrap gap-2 mb-3">
+              <a href="#" target="_blank" id="btnOpenGmailNotification" class="btn btn-sm btn-outline-danger rounded-pill px-3 py-1 fw-semibold d-flex align-items-center gap-1 shadow-xs" style="text-decoration: none;" title="Abrir Gmail con copia al Administrador">
                 <i class="bi bi-google"></i>
                 <i class="bi bi-envelope-paper-fill ms-1"></i> Notificar / Abrir en Gmail
               </a>
@@ -777,7 +944,7 @@
 
             <div class="mb-2">
               <label for="recoveryTokenInput" class="form-label">Código de 6 Dígitos:</label>
-              <input type="text" id="recoveryTokenInput" class="form-control" placeholder="6 dígitos" maxlength="6">
+              <input type="text" id="recoveryTokenInput" class="form-control" placeholder="Ingresa el código de 6 dígitos" maxlength="6">
             </div>
 
             <div class="mb-2">
@@ -816,7 +983,7 @@
   <!-- Bootstrap 5 Bundle JS -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <!-- Motor de Base de Datos Relacional SQL Institucional -->
-  <script src="js/db-sql.js?v=20261201a"></script>
+  <script src="js/db-sql.js?v=20261201b"></script>
 
   <script>
     // ------------------------------------------------------------------------
@@ -877,20 +1044,108 @@
         sessionStorage.removeItem('last_registered_email');
       }
 
-      // Detección Interactiva de DNI en campo de acceso
+      // Detectar sesión activa verificada en HercarSQL (sin saltar autenticación)
+      try {
+        const rawSess = sessionStorage.getItem('hercar_admin_session') || localStorage.getItem('hercar_admin_session') ||
+                        sessionStorage.getItem('hercar_current_user') || localStorage.getItem('hercar_current_user');
+        if (rawSess) {
+          const parsed = JSON.parse(rawSess);
+          const dbMatch = parsed && parsed.id ? HercarSQL.getUserById(parsed.id) : null;
+          if (dbMatch && dbMatch.status !== 'SUSPENDIDO') {
+            const banner = document.getElementById('activeSessionBanner');
+            const nameEl = document.getElementById('activeSessionName');
+            const roleEl = document.getElementById('activeSessionRole');
+            const avatarEl = document.getElementById('activeSessionAvatar');
+            if (banner && nameEl && roleEl) {
+              nameEl.textContent = dbMatch.full_name || dbMatch.username || 'Usuario Oficial';
+              roleEl.textContent = `${dbMatch.role} • Sesión verificada`;
+              if (avatarEl && dbMatch.avatar) avatarEl.src = dbMatch.avatar;
+              banner.style.display = 'block';
+            }
+            const btnSwitch = document.getElementById('btnSwitchAccount');
+            if (btnSwitch) {
+              btnSwitch.addEventListener('click', () => {
+                sessionStorage.removeItem('hercar_admin_session');
+                sessionStorage.removeItem('hercar_current_user');
+                localStorage.removeItem('hercar_admin_session');
+                localStorage.removeItem('hercar_current_user');
+                if (banner) banner.style.display = 'none';
+                document.getElementById('inputEmail')?.focus();
+              });
+            }
+          }
+        }
+      } catch (e) {}
+
+      // Detección Interactiva de DNI / Correo / Usuario y botón limpiar
       const inputEmailEl = document.getElementById('inputEmail');
       const loginDniBadgeEl = document.getElementById('loginDniBadge');
-      if (inputEmailEl && loginDniBadgeEl) {
-        inputEmailEl.addEventListener('input', () => {
-          const val = inputEmailEl.value.trim();
+      const inputTypeBadgeEl = document.getElementById('loginInputTypeBadge');
+      const btnClearEl = document.getElementById('btnClearLoginInput');
+      const updateLoginFieldHints = () => {
+        const val = (inputEmailEl?.value || '').trim();
+        const grp = inputEmailEl?.closest('.input-group');
+        if (grp) grp.classList.toggle('has-clear', Boolean(val));
+        if (btnClearEl) btnClearEl.style.display = val ? 'inline-flex' : 'none';
+        if (inputTypeBadgeEl) {
+          if (/^[0-9]{8}$/.test(val)) {
+            inputTypeBadgeEl.textContent = 'DNI 8 dígitos';
+            inputTypeBadgeEl.style.display = 'inline-block';
+          } else if (val.includes('@')) {
+            inputTypeBadgeEl.textContent = 'Correo Institucional';
+            inputTypeBadgeEl.style.display = 'inline-block';
+          } else if (val.length >= 2) {
+            inputTypeBadgeEl.textContent = 'Usuario Oficial';
+            inputTypeBadgeEl.style.display = 'inline-block';
+          } else {
+            inputTypeBadgeEl.style.display = 'none';
+          }
+        }
+        if (loginDniBadgeEl) {
           if (/^[0-9]{8}$/.test(val)) {
             loginDniBadgeEl.style.display = 'block';
             loginDniBadgeEl.innerHTML = '<span class="text-success fw-semibold"><i class="bi bi-card-heading me-1"></i> DNI institucional detectado (8 dígitos). Acceso habilitado.</span>';
           } else {
             loginDniBadgeEl.style.display = 'none';
           }
+        }
+      };
+      if (inputEmailEl) {
+        inputEmailEl.addEventListener('input', updateLoginFieldHints);
+      }
+      if (btnClearEl && inputEmailEl) {
+        btnClearEl.addEventListener('click', () => {
+          inputEmailEl.value = '';
+          updateLoginFieldHints();
+          inputEmailEl.focus();
         });
       }
+      updateLoginFieldHints();
+    }
+
+    // Alerta inteligente de Bloq Mayús (Caps Lock) en campo de contraseña
+    const pwdFieldCaps = document.getElementById('inputPassword');
+    const capsWarningEl = document.getElementById('capsLockWarning');
+    if (pwdFieldCaps && capsWarningEl) {
+      const checkCaps = (e) => {
+        if (typeof e.getModifierState === 'function') {
+          capsWarningEl.style.display = e.getModifierState('CapsLock') ? 'flex' : 'none';
+        }
+      };
+      pwdFieldCaps.addEventListener('keydown', checkCaps);
+      pwdFieldCaps.addEventListener('keyup', checkCaps);
+      pwdFieldCaps.addEventListener('blur', () => { capsWarningEl.style.display = 'none'; });
+    }
+
+    // Permitir presionar Enter en recuperación de contraseña
+    const recEmailInput = document.getElementById('recoveryEmail');
+    if (recEmailInput) {
+      recEmailInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          document.getElementById('btnRequestRecoveryToken')?.click();
+        }
+      });
     }
 
     // Mostrar / ocultar contraseña
@@ -978,13 +1233,129 @@
     });
 
     // ------------------------------------------------------------------------
-    // Flujo de Recuperación de Contraseña en SQL
+    // Flujo de Recuperación de Contraseña en SQL (Conectado a Dashboard y Admin)
     // ------------------------------------------------------------------------
+    function escapeHtmlSafe(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
     const linkForgot = document.getElementById('linkForgotPassword');
     const modalRecoveryEl = document.getElementById('modalRecovery');
     let recoveryModalInstance = null;
     let targetRecoveryEmail = '';
     let targetRecoveryToken = '';
+    let targetRecoveryResetId = null;
+
+    function refreshRecoveryGovernanceBanner() {
+      if (typeof HercarSQL === 'undefined' || typeof HercarSQL.getEmailGovernanceConfig !== 'function') return;
+      const gov = HercarSQL.getEmailGovernanceConfig();
+      const domainsText = (gov.allowedEmailDomains || ['ieshercar.edu.pe']).map(d => '@' + d).join(', ');
+      const modeBadge = document.getElementById('recoveryPolicyModeBadge');
+      const policyDetails = document.getElementById('recoveryPolicyDetails');
+      if (modeBadge) {
+        modeBadge.textContent = gov.requireAdminRecoveryApproval ? 'Aprobación Admin en Dashboard' : 'Conectado al Dashboard + Admin CC';
+        modeBadge.className = gov.requireAdminRecoveryApproval
+          ? 'badge bg-warning-subtle text-warning border rounded-pill'
+          : 'badge bg-primary-subtle text-primary border rounded-pill';
+      }
+      if (policyDetails) {
+        policyDetails.innerHTML =
+          `Dominio autorizado: <strong class="text-primary">${escapeHtmlSafe(domainsText)}</strong> &bull; ` +
+          `${gov.enforceInstitutionalEmail ? 'No se aceptan correos personales ni temporales.' : 'Política flexible supervisada.'}<br>` +
+          `Administrador conectado: <span class="fw-semibold" id="recoveryConnectedAdminEmail">${escapeHtmlSafe(gov.adminName)} (${escapeHtmlSafe(gov.adminEmail)})</span>`;
+      }
+    }
+
+    function validateRecoveryEmailHint() {
+      const inp = document.getElementById('recoveryEmail');
+      const hint = document.getElementById('recoveryEmailHint');
+      if (!inp || !hint || typeof HercarSQL === 'undefined' || typeof HercarSQL.validateInstitutionalEmail !== 'function') return;
+      const val = inp.value.trim();
+      if (!val) {
+        hint.style.display = 'none';
+        hint.innerHTML = '';
+        return;
+      }
+      if (val.includes('@')) {
+        const res = HercarSQL.validateInstitutionalEmail(val);
+        hint.style.display = 'block';
+        if (res.valid) {
+          hint.innerHTML = `<span class="text-success fw-semibold"><i class="bi bi-patch-check-fill me-1"></i>${escapeHtmlSafe(res.message)}</span>`;
+        } else {
+          hint.innerHTML = `<span class="text-danger fw-semibold"><i class="bi bi-x-octagon-fill me-1"></i>${escapeHtmlSafe(String(res.message || '').replace(/^⛔\s*/, ''))}</span>`;
+        }
+      } else if (/^[0-9]{8}$/.test(val)) {
+        hint.style.display = 'block';
+        hint.innerHTML = '<span class="text-primary fw-semibold"><i class="bi bi-card-heading me-1"></i>DNI detectado: se verificará tu correo institucional registrado en HercarSQL.</span>';
+      } else {
+        hint.style.display = 'none';
+      }
+    }
+
+    function applyRecoveryStep2Status(status, adminEmail) {
+      const statusBadge = document.getElementById('recoveryStatusBadge');
+      const pendingNotice = document.getElementById('recoveryPendingAdminNotice');
+      const tokenWrap = document.getElementById('recoveryTokenDisplayWrap');
+      const actionsWrap = document.getElementById('recoveryUserActionsWrap');
+      const st = String(status || 'PENDIENTE').toUpperCase();
+
+      if (statusBadge) {
+        if (st === 'AUTORIZADO') {
+          statusBadge.className = 'badge bg-success-subtle text-success border border-success-subtle rounded-pill';
+          statusBadge.textContent = 'AUTORIZADO POR ADMIN';
+        } else if (st === 'ESPERANDO_ADMIN') {
+          statusBadge.className = 'badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill';
+          statusBadge.textContent = 'ESPERANDO ADMIN';
+        } else if (st === 'REVOCADO' || st === 'EXPIRADO') {
+          statusBadge.className = 'badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill';
+          statusBadge.textContent = st;
+        } else if (st === 'UTILIZADO') {
+          statusBadge.className = 'badge bg-success-subtle text-success border rounded-pill';
+          statusBadge.textContent = 'COMPLETADO';
+        } else {
+          statusBadge.className = 'badge bg-primary-subtle text-primary border rounded-pill';
+          statusBadge.textContent = st;
+        }
+      }
+
+      if (st === 'ESPERANDO_ADMIN') {
+        if (pendingNotice) pendingNotice.style.display = 'block';
+        if (tokenWrap) tokenWrap.style.display = 'none';
+        if (actionsWrap) actionsWrap.style.display = 'none';
+      } else if (st === 'AUTORIZADO' && !targetRecoveryToken) {
+        if (pendingNotice) pendingNotice.style.display = 'none';
+        if (tokenWrap) tokenWrap.style.display = 'none';
+        if (actionsWrap) actionsWrap.style.display = 'none';
+        showRecoveryAlert(`✅ Solicitud #${targetRecoveryResetId || ''} autorizada en el Dashboard por ${adminEmail || 'el Administrador'}. Ingresa el código de 6 dígitos enviado a tu correo institucional.`, 'success');
+      } else if (st === 'REVOCADO') {
+        if (pendingNotice) pendingNotice.style.display = 'none';
+        if (tokenWrap) tokenWrap.style.display = 'none';
+        if (actionsWrap) actionsWrap.style.display = 'none';
+        showRecoveryAlert('🚫 Esta solicitud de recuperación fue revocada por el Administrador desde el Dashboard.', 'danger');
+      } else {
+        if (pendingNotice) pendingNotice.style.display = 'none';
+        if (tokenWrap) tokenWrap.style.display = targetRecoveryToken ? 'block' : 'none';
+        if (actionsWrap) actionsWrap.style.display = targetRecoveryToken ? 'flex' : 'none';
+      }
+    }
+
+    function refreshCurrentResetStatus() {
+      if (!targetRecoveryEmail || typeof HercarSQL === 'undefined' || typeof HercarSQL.checkPasswordResetStatus !== 'function') return;
+      const st = HercarSQL.checkPasswordResetStatus(targetRecoveryEmail, targetRecoveryResetId);
+      if (st && st.found) {
+        applyRecoveryStep2Status(st.status, st.authorizedBy || st.adminEmail);
+      }
+    }
+
+    if (recEmailInput) {
+      recEmailInput.addEventListener('input', validateRecoveryEmailHint);
+    }
 
     if (linkForgot && modalRecoveryEl) {
       linkForgot.addEventListener('click', (e) => {
@@ -992,13 +1363,22 @@
         if (!recoveryModalInstance && window.bootstrap) {
           recoveryModalInstance = new bootstrap.Modal(modalRecoveryEl);
         }
+        refreshRecoveryGovernanceBanner();
         document.getElementById('recoveryStep1').style.display = 'block';
         document.getElementById('recoveryStep2').style.display = 'none';
         document.getElementById('recoveryAlert').style.display = 'none';
+        document.getElementById('recoveryTokenInput').value = '';
+        document.getElementById('newPasswordInput').value = '';
+        document.getElementById('newPasswordConfirmInput').value = '';
+        targetRecoveryEmail = '';
+        targetRecoveryToken = '';
+        targetRecoveryResetId = null;
+
         const currentLogin = document.getElementById('inputEmail').value.trim();
         if (currentLogin) {
           document.getElementById('recoveryEmail').value = currentLogin;
         }
+        validateRecoveryEmailHint();
         if (recoveryModalInstance) recoveryModalInstance.show();
       });
     }
@@ -1008,30 +1388,52 @@
       btnRequestToken.addEventListener('click', async () => {
         const emailOrUser = document.getElementById('recoveryEmail').value.trim();
         if (!emailOrUser) {
-          showRecoveryAlert('Por favor ingresa tu correo o usuario institucional.', 'danger');
+          showRecoveryAlert('Por favor ingresa tu correo institucional autorizado, usuario o DNI.', 'danger');
           return;
         }
 
         btnRequestToken.disabled = true;
-        btnRequestToken.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Generando código y preparando notificación...';
+        btnRequestToken.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Verificando cuenta con Dashboard...';
 
         try {
           const res = await HercarSQL.requestPasswordReset(emailOrUser);
           if (res.success) {
             targetRecoveryEmail = res.email;
-            targetRecoveryToken = res.token;
-            document.getElementById('displayTokenBadge').textContent = res.token;
-            document.getElementById('recoveryTokenInput').value = res.token;
+            targetRecoveryToken = res.token || '';
+            targetRecoveryResetId = res.resetId || null;
 
-            // Configurar enlace directo para notificación en Gmail
+            const badgeTokenEl = document.getElementById('displayTokenBadge');
+            if (badgeTokenEl) badgeTokenEl.textContent = res.token || '------';
+            document.getElementById('recoveryTokenInput').value = '';
+
+            const recAccEl = document.getElementById('recAccountEmailDisplay');
+            const recRoleEl = document.getElementById('recAccountRoleDisplay');
+            const recSupEl = document.getElementById('recSupervisorAdminDisplay');
+            const recIdEl = document.getElementById('recSqlIdDisplay');
+            if (recAccEl) recAccEl.textContent = res.email;
+            if (recRoleEl) recRoleEl.textContent = res.role || 'Institucional';
+            if (recSupEl) recSupEl.textContent = res.adminEmail || 'admin@ieshercar.edu.pe';
+            if (recIdEl) recIdEl.textContent = '#' + (res.resetId || '0');
+
+            // Configurar enlaces directos hacia Gmail (Usuario y Administrador)
             const btnGmail = document.getElementById('btnOpenGmailNotification');
             if (btnGmail && res.gmailComposeUrl) {
               btnGmail.href = res.gmailComposeUrl;
             }
+            const btnNotifyAdm = document.getElementById('btnNotifyAdminRecovery');
+            if (btnNotifyAdm && res.gmailAdminNotifyUrl) {
+              btnNotifyAdm.href = res.gmailAdminNotifyUrl;
+            }
 
             document.getElementById('recoveryStep1').style.display = 'none';
             document.getElementById('recoveryStep2').style.display = 'block';
-            showRecoveryAlert(`📧 Notificación preparada para ${res.email}. Pulsa "Notificar / Abrir en Gmail" o ingresa tu nueva contraseña para actualizar.`, 'success');
+            applyRecoveryStep2Status(res.status, res.adminEmail);
+
+            if (res.requiresAdminApproval) {
+              showRecoveryAlert(`🛡️ Solicitud #${res.resetId} enviada al Dashboard del Administrador (${res.adminEmail}). Espera aprobación en Panel → Tokens de Recuperación.`, 'info');
+            } else {
+              showRecoveryAlert(`📧 Solicitud #${res.resetId} registrada y enlazada con ${res.adminEmail}. Pulsa "Notificar / Abrir en Gmail" o ingresa el código de seguridad para actualizar.`, 'success');
+            }
           } else {
             showRecoveryAlert(res.message, 'danger');
           }
@@ -1039,8 +1441,15 @@
           showRecoveryAlert('Error al generar código de recuperación.', 'danger');
         } finally {
           btnRequestToken.disabled = false;
-          btnRequestToken.innerHTML = '<i class="bi bi-shield-check me-2"></i> Generar Código de Seguridad';
+          btnRequestToken.innerHTML = '<i class="bi bi-shield-check me-2"></i> Verificar y Solicitar Recuperación';
         }
+      });
+    }
+
+    const btnCheckApproval = document.getElementById('btnCheckDashboardApproval');
+    if (btnCheckApproval) {
+      btnCheckApproval.addEventListener('click', () => {
+        refreshCurrentResetStatus();
       });
     }
 
@@ -1105,6 +1514,7 @@
             }, 1200);
           } else {
             showRecoveryAlert(res.message, 'danger');
+            refreshCurrentResetStatus();
           }
         } catch (e) {
           showRecoveryAlert('Error al actualizar la contraseña.', 'danger');
@@ -1115,8 +1525,20 @@
       });
     }
 
-    // Inicializar chequeo de base de datos
-    checkDatabaseState();
+    // Sincronización en vivo si el Administrador aprueba o cambia políticas desde el Dashboard en otra pestaña
+    window.addEventListener('storage', (ev) => {
+      if (!ev || !ev.key) return;
+      if (ev.key === 'hercar_security_policy_v1' || ev.key === 'hercarsql_table_users' || ev.key === 'hercarsql_table_password_resets') {
+        refreshRecoveryGovernanceBanner();
+        validateRecoveryEmailHint();
+        refreshCurrentResetStatus();
+      }
+    });
+
+    // Inicializar chequeo de base de datos y políticas de correo del Dashboard
+    checkDatabaseState().then(() => {
+      refreshRecoveryGovernanceBanner();
+    });
   </script>
 
   <!-- Botón Flotante de Acceso Rápido a HercarBot IA -->

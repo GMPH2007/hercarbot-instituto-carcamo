@@ -3700,6 +3700,36 @@ class HercarBotApp {
         action: () => this.triggerAction('ver_contacto_ubicacion')
       },
       {
+        id: 'cmd-checklist-matricula',
+        title: 'Checklist Interactivo de Admisión & Matrícula 2026',
+        desc: 'Lista verificable de requisitos, DNI y tasas Banco de la Nación 00-638-002361',
+        category: 'Trámites Académicos',
+        icon: 'bi-check2-square',
+        color: '#10b981',
+        tags: 'checklist lista requisitos admision matricula documentos dni certificado partida voucher',
+        action: () => this.triggerAction('ver_checklist_matricula')
+      },
+      {
+        id: 'cmd-galeria-campus',
+        title: 'Tour Fotográfico Ampliado del Campus (Lightbox)',
+        desc: 'Explora las 6 fotografías oficiales del IESTP Hermanos Cárcamo en pantalla completa',
+        category: 'Vida Institucional',
+        icon: 'bi-images',
+        color: '#2563eb',
+        tags: 'galeria fotos campus fachada patio titulacion embarcacion movilidad ampliar zoom',
+        action: () => this.triggerAction('abrir_lightbox_campus')
+      },
+      {
+        id: 'cmd-comparador-carreras',
+        title: 'Comparador Oficial de las 4 Carreras Técnicas',
+        desc: 'Compara Computación, ANI, Contabilidad y DPA lado a lado con campo laboral',
+        category: 'Herramientas Interactivas',
+        icon: 'bi-layout-three-columns',
+        color: '#7c3aed',
+        tags: 'comparar comparador diferencia carreras cual elegir computacion ani contabilidad pesquero',
+        action: () => this.triggerAction('ver_comparador_carreras')
+      },
+      {
         id: 'cmd-neural-monitor',
         title: 'Monitor de Red Neuronal y Telemetría NLP',
         desc: 'Visualizador de sinapsis en tiempo real, latencia y calibración',
@@ -4475,12 +4505,45 @@ class HercarBotApp {
      PANTALLA DE BIENVENIDA Y MENSAJES
      ========================================================================== */
 
+  getCampusLiveStatusInfo() {
+    try {
+      const fmt = new Intl.DateTimeFormat('es-PE', {
+        timeZone: 'America/Lima',
+        weekday: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      });
+      const parts = fmt.formatToParts(new Date());
+      const wk = (parts.find(p => p.type === 'weekday')?.value || '').toLowerCase();
+      const hr = parseInt(parts.find(p => p.type === 'hour')?.value || '12', 10);
+      const min = parts.find(p => p.type === 'minute')?.value || '00';
+      const isWeekend = wk.startsWith('s') || wk.startsWith('d');
+      const isOpen = !isWeekend && hr >= 8 && hr < 15;
+      return {
+        isOpen,
+        timeStr: `${String(hr).padStart(2, '0')}:${min} h`,
+        label: isOpen
+          ? 'Secretaría Paita: Abierto Ahora (8:00 a. m. – 3:00 p. m.)'
+          : 'Atención Presencial: Lun–Vie 8am–3pm · IA & FUT 24/7'
+      };
+    } catch (e) {
+      return {
+        isOpen: true,
+        timeStr: 'Paita, Perú',
+        label: 'Atención Presencial Lun–Vie 8am–3pm · IA & FUT 24/7'
+      };
+    }
+  }
+
   renderWelcome() {
     if (!this.messagesContainer) return;
     this.messagesContainer.innerHTML = '';
 
     const galleryPhotos = this.getCampusGalleryPhotos();
-    const initialPhoto = galleryPhotos[0];
+    const initialIdx = Math.max(0, Math.min(galleryPhotos.length - 1, this.campusCarouselIdx || 0));
+    const initialPhoto = galleryPhotos[initialIdx];
+    const liveStatus = this.getCampusLiveStatusInfo();
 
     const welcomeHtml = `
       <div class="bot-welcome-hero animate-fade-in">
@@ -4496,15 +4559,24 @@ class HercarBotApp {
           </p>
         </div>
 
-        <!-- Galería Oficial 2026 del IESTP Hermanos Cárcamo (Debajo del subtítulo) -->
+        <!-- Galería Oficial 2026 del IESTP Hermanos Cárcamo (Crossfade Dual-Layer + Swipe + Lightbox) -->
         <div class="welcome-campus-card" id="welcomeCampusCard">
-          <div class="campus-banner-img-wrap">
+          <div class="campus-banner-img-wrap" id="campusBannerStage" title="Haz clic para ampliar fotografía o desliza horizontalmente">
+            <img id="campusBannerHeroImgBack" src="${initialPhoto.src}" alt="" class="campus-banner-img-back" aria-hidden="true" style="object-position: ${initialPhoto.pos || 'center 42%'};" />
             <img id="campusBannerHeroImg" src="${initialPhoto.src}" alt="${initialPhoto.alt}" class="campus-banner-img" style="object-position: ${initialPhoto.pos || 'center 42%'};" />
             <div class="campus-hero-top-pill">
               <i class="bi bi-camera-fill text-info"></i> <span id="campusBannerLabel">${initialPhoto.title}</span>
             </div>
-            <div class="campus-hero-source-pill">
-              <i class="bi bi-globe2"></i> <span id="campusBannerCounter">1 / ${galleryPhotos.length}</span> · ieshercar.edu.pe
+            <div class="campus-hero-top-actions">
+              <div class="campus-hero-source-pill">
+                <i class="bi bi-globe2"></i> <span id="campusBannerCounter">${initialIdx + 1} / ${galleryPhotos.length}</span> · ieshercar.edu.pe
+              </div>
+              <button type="button" id="btnCampusAutoToggle" class="campus-hero-ctrl-btn" data-chat-action="toggle_carousel_play" title="Pausar o reanudar cambio automático">
+                <i class="bi bi-pause-fill" id="campusAutoToggleIcon"></i>
+              </button>
+              <button type="button" id="btnCampusExpand" class="campus-hero-ctrl-btn" data-chat-action="abrir_lightbox_campus" title="Ampliar galería del campus">
+                <i class="bi bi-arrows-fullscreen"></i> <span class="d-none d-sm-inline">Ampliar</span>
+              </button>
             </div>
             <button type="button" class="campus-nav-btn campus-nav-prev" data-chat-action="prev_foto_campus" aria-label="Foto anterior">
               <i class="bi bi-chevron-left"></i>
@@ -4522,10 +4594,10 @@ class HercarBotApp {
                 </div>
               </div>
               <div class="campus-banner-tags">
-                <span class="campus-badge"><i class="bi bi-telephone-fill me-1"></i> (073) 640152</span>
+                <a href="tel:+5173640152" class="campus-badge" title="Llamar al teléfono fijo oficial del IESTP Hermanos Cárcamo"><i class="bi bi-telephone-fill me-1"></i> (073) 640152</a>
                 <span class="campus-badge"><i class="bi bi-clock-fill me-1"></i> Lun-Vie 8am-3pm</span>
                 <span class="campus-badge bg-gold"><i class="bi bi-mortarboard-fill me-1"></i> 100% Gratuito</span>
-                <button class="btn btn-xs btn-light rounded-pill px-2 py-1 fw-bold text-dark shadow-xs campus-map-btn" data-chat-action="ver_mapa_campus">
+                <button type="button" class="btn btn-xs btn-light rounded-pill px-2 py-1 fw-bold text-dark shadow-xs campus-map-btn" data-chat-action="ver_mapa_campus">
                   <i class="bi bi-map-fill text-primary me-1"></i> Croquis & Mapa
                 </button>
               </div>
@@ -4536,11 +4608,32 @@ class HercarBotApp {
           </div>
           <div class="campus-gallery-thumbs" role="tablist" aria-label="Galería fotográfica oficial del IESTP Hermanos Cárcamo">
             ${galleryPhotos.map((p, idx) => `
-              <button type="button" class="campus-thumb-btn ${idx === 0 ? 'active' : ''}" data-chat-action="cambiar_foto_campus" data-chat-val="${idx}" title="${p.alt}">
+              <button type="button" class="campus-thumb-btn ${idx === initialIdx ? 'active' : ''}" data-chat-action="cambiar_foto_campus" data-chat-val="${idx}" title="${p.alt}">
                 <img src="${p.src}" alt="${p.short}" class="campus-thumb-img" loading="lazy" />
                 <span class="campus-thumb-label">${p.short}</span>
               </button>
             `).join('')}
+          </div>
+        </div>
+
+        <!-- Barra de Estado Institucional en Vivo y Accesos Rápidos -->
+        <div class="welcome-live-strip" role="region" aria-label="Estado institucional en vivo">
+          <div class="welcome-live-status">
+            <span class="live-pulse-badge ${liveStatus.isOpen ? 'is-open' : 'is-after'}">
+              <span class="live-pulse-dot" aria-hidden="true"></span> ${liveStatus.timeStr}
+            </span>
+            <span>${liveStatus.label}</span>
+          </div>
+          <div class="welcome-live-actions">
+            <button type="button" class="welcome-strip-btn" data-chat-action="ver_checklist_matricula">
+              <i class="bi bi-check2-square text-success"></i> Checklist Ingreso 2026
+            </button>
+            <button type="button" class="welcome-strip-btn" data-chat-action="abrir_lightbox_campus">
+              <i class="bi bi-images text-primary"></i> Ver Campus
+            </button>
+            <button type="button" class="welcome-strip-btn" data-chat-action="iniciar_tour_guiado">
+              <i class="bi bi-compass text-warning"></i> Tour Guiado
+            </button>
           </div>
         </div>
 
@@ -4587,6 +4680,34 @@ class HercarBotApp {
             </div>
           </div>
 
+        </div>
+
+        <!-- Dock Directo de 6 Utilidades Interactivas del Estudiante -->
+        <div class="welcome-tools-dock" role="navigation" aria-label="Herramientas interactivas rápidas">
+          <button type="button" class="welcome-tool-btn" data-chat-action="iniciar_test_vocacional">
+            <i class="bi bi-compass-fill text-danger"></i>
+            <span>Test Vocacional</span>
+          </button>
+          <button type="button" class="welcome-tool-btn" data-chat-action="iniciar_simulador_admision">
+            <i class="bi bi-pencil-square text-success"></i>
+            <span>Simulador Admisión</span>
+          </button>
+          <button type="button" class="welcome-tool-btn" data-chat-action="ver_comparador_carreras">
+            <i class="bi bi-layout-three-columns text-primary"></i>
+            <span>Comparar Carreras</span>
+          </button>
+          <button type="button" class="welcome-tool-btn" data-chat-action="ver_calculadora_notas">
+            <i class="bi bi-calculator-fill text-warning"></i>
+            <span>Notas 70 / 30</span>
+          </button>
+          <button type="button" class="welcome-tool-btn" data-chat-action="ver_calculadora_dpi">
+            <i class="bi bi-alarm-fill text-danger"></i>
+            <span>Faltas DPI 30%</span>
+          </button>
+          <button type="button" class="welcome-tool-btn" data-chat-action="ver_cotizador_tupa">
+            <i class="bi bi-receipt-cutoff text-info"></i>
+            <span>Cotizador TUPA</span>
+          </button>
         </div>
 
         <!-- Sugerencias Rápidas y Preguntas Frecuentes (Pills Limpios y Centrados) -->
@@ -5329,6 +5450,17 @@ ${text}
     if (norm.includes('calendario') || norm.includes('cuando empiezan las clase') || norm.includes('cuando inician las clase') || norm.includes('inicio de clase') || norm.includes('cronograma 2026') || norm.includes('cronograma academico') || norm.includes('vacaciones 2026') || norm.includes('feriados') || norm.includes('fin de semestre') || norm.includes('semestre 2026')) {
       this.renderCalendarioAcademicoDetallado();
       this.logQuery('academico');
+      return;
+    }
+
+    // 7.39 Checklist Interactivo de Admisión / Matrícula & Galería Fotográfica
+    if (norm.includes('checklist') || norm.includes('lista de requisitos') || norm.includes('que necesito para matricularme') || norm.includes('documentos para inscribirme')) {
+      this.renderChecklistMatricula(null);
+      this.logQuery('admision');
+      return;
+    }
+    if (norm.includes('fotos del campus') || norm.includes('galeria de fotos') || norm.includes('imagenes del instituto') || norm.includes('fotos del instituto')) {
+      this.openCampusLightbox(0);
       return;
     }
 
@@ -9701,6 +9833,27 @@ ${text}
       case 'next_foto_campus':
         this.stepCampusBannerPhoto(1);
         break;
+      case 'toggle_carousel_play':
+        this.toggleCampusCarouselPlay();
+        break;
+      case 'abrir_lightbox_campus':
+        this.openCampusLightbox(val !== null && val !== undefined && val !== '' ? parseInt(val, 10) : this.campusCarouselIdx);
+        break;
+      case 'ver_checklist_matricula':
+        this.renderChecklistMatricula(null);
+        this.logQuery('admision');
+        break;
+      case 'toggle_checklist_item':
+        this.renderChecklistMatricula(val, false);
+        break;
+      case 'reset_checklist_matricula':
+        localStorage.removeItem('hercar_matricula_checklist');
+        this.renderChecklistMatricula(null, false);
+        this.showToast('Lista de verificación reiniciada.', 'info', 'bi-arrow-counterclockwise');
+        break;
+      case 'iniciar_tour_guiado':
+        if (this.tourGuide) this.tourGuide.start();
+        break;
     }
   }
 
@@ -9725,7 +9878,10 @@ ${text}
         pos: 'center 48%',
         title: 'Fachada Institucional 2026',
         caption: 'Ingreso principal azul y blanco del IESTP Hermanos Cárcamo',
-        alt: 'Fachada principal del IESTP Hermanos Cárcamo con ingreso azul y blanco en Paita'
+        alt: 'Fachada principal del IESTP Hermanos Cárcamo con ingreso azul y blanco en Paita',
+        actionType: 'action',
+        actionTarget: 'ver_admision_completa',
+        actionLabel: 'Ver Admisión 2026'
       },
       {
         src: 'assets/img/patio-2026.webp',
@@ -9733,7 +9889,10 @@ ${text}
         pos: 'center 52%',
         title: 'Espacios para Aprender',
         caption: 'Patio central y pabellones académicos en Paita Alta',
-        alt: 'Vista del patio y pabellones del instituto IESTP Hermanos Cárcamo'
+        alt: 'Vista del patio y pabellones del instituto IESTP Hermanos Cárcamo',
+        actionType: 'action',
+        actionTarget: 'ver_mapa_campus',
+        actionLabel: 'Explorar Ambientes'
       },
       {
         src: 'assets/img/comunidad-2026.webp',
@@ -9741,7 +9900,10 @@ ${text}
         pos: 'center 24%',
         title: 'Nuestra Comunidad Docente',
         caption: 'Docentes y autoridades en actividad oficial institucional',
-        alt: 'Docentes y autoridades durante una actividad institucional'
+        alt: 'Docentes y autoridades durante una actividad institucional',
+        actionType: 'action',
+        actionTarget: 'ver_plana_docente',
+        actionLabel: 'Ver Plana Docente (20)'
       },
       {
         src: 'assets/img/titulacion-2026.webp',
@@ -9749,7 +9911,10 @@ ${text}
         pos: 'center 22%',
         title: 'Ceremonia de Titulación',
         caption: 'Egresados titulados a Nombre de la Nación con certificación oficial',
-        alt: 'Graduados con sus diplomas y docentes en ceremonia de titulación'
+        alt: 'Graduados con sus diplomas y docentes en ceremonia de titulación',
+        actionType: 'action',
+        actionTarget: 'ver_titulacion_efsrt',
+        actionLabel: 'Requisitos de Titulación'
       },
       {
         src: 'assets/img/embarcacion-2026.webp',
@@ -9757,7 +9922,10 @@ ${text}
         pos: 'center 52%',
         title: 'Vinculación con el Mar',
         caption: 'Embarcación rotulada Hermanos Cárcamo para prácticas pesqueras',
-        alt: 'Embarcación rotulada Hermanos Cárcamo situada en astillero de Paita'
+        alt: 'Embarcación rotulada Hermanos Cárcamo situada en astillero de Paita',
+        actionType: 'career',
+        actionTarget: 'dpa',
+        actionLabel: 'Carrera Pesquería (DPA)'
       },
       {
         src: 'assets/img/movilidad-2026.webp',
@@ -9765,14 +9933,28 @@ ${text}
         pos: 'center 56%',
         title: 'Nuestra Región Piura',
         caption: 'Movilidad institucional al servicio de los estudiantes de Paita',
-        alt: 'Autobús amarillo y azul identificado con el Gobierno Regional de Piura'
+        alt: 'Autobús amarillo y azul identificado con el Gobierno Regional de Piura',
+        actionType: 'action',
+        actionTarget: 'ver_bienestar',
+        actionLabel: 'Bienestar y Carné Medio Pasaje'
       }
     ];
   }
 
+  preloadCampusGalleryPhotos() {
+    if (this._campusPhotosPreloaded) return;
+    this._campusPhotosPreloaded = true;
+    try {
+      this.getCampusGalleryPhotos().forEach((item) => {
+        const img = new Image();
+        img.src = item.src;
+      });
+    } catch (e) {}
+  }
+
   stepCampusBannerPhoto(delta = 1) {
     const total = this.getCampusGalleryPhotos().length;
-    const nextIdx = (this.campusCarouselIdx + delta + total) % total;
+    const nextIdx = ((this.campusCarouselIdx || 0) + delta + total) % total;
     this.switchCampusBannerPhoto(nextIdx, null, true);
   }
 
@@ -9784,25 +9966,32 @@ ${text}
     if (!item) return;
 
     const imgEl = document.getElementById('campusBannerHeroImg');
+    const backImgEl = document.getElementById('campusBannerHeroImgBack');
     const labelEl = document.getElementById('campusBannerLabel');
     const captionEl = document.getElementById('campusBannerCaption');
     const counterEl = document.getElementById('campusBannerCounter');
     const barEl = document.getElementById('campusCarouselBar');
 
     if (imgEl) {
+      if (backImgEl && imgEl.getAttribute('src')) {
+        backImgEl.src = imgEl.getAttribute('src');
+        backImgEl.style.objectPosition = imgEl.style.objectPosition || 'center 42%';
+      }
       imgEl.classList.add('is-switching');
-      setTimeout(() => {
+      clearTimeout(this._carouselSwapTimer);
+      this._carouselSwapTimer = setTimeout(() => {
         imgEl.src = item.src;
         imgEl.alt = item.alt;
         imgEl.style.objectPosition = item.pos || 'center 42%';
+        void imgEl.offsetWidth;
         imgEl.classList.remove('is-switching');
-      }, 170);
+      }, 180);
     }
     if (labelEl) labelEl.textContent = item.title;
     if (captionEl) captionEl.textContent = `${item.caption} · Av. Miguel Grau Mz. A Lt. 01 – Paita`;
     if (counterEl) counterEl.textContent = `${idx + 1} / ${photos.length}`;
 
-    if (barEl) {
+    if (barEl && !this._carouselManualPaused) {
       barEl.classList.remove('is-running');
       void barEl.offsetWidth;
       barEl.classList.add('is-running');
@@ -9813,28 +10002,243 @@ ${text}
       btn.classList.toggle('active', isActive);
     });
 
-    if (resetTimer) {
+    if (resetTimer && !this._carouselManualPaused) {
       this.startCampusCarousel();
     }
   }
 
-  startCampusCarousel() {
-    this.stopCampusCarousel();
-    const card = document.getElementById('welcomeCampusCard');
+  toggleCampusCarouselPlay() {
+    this._carouselManualPaused = !this._carouselManualPaused;
+    const btn = document.getElementById('btnCampusAutoToggle');
+    const icon = document.getElementById('campusAutoToggleIcon');
     const barEl = document.getElementById('campusCarouselBar');
-    if (barEl) {
-      barEl.classList.remove('is-running');
-      void barEl.offsetWidth;
-      barEl.classList.add('is-running');
+
+    if (btn) btn.classList.toggle('is-paused', this._carouselManualPaused);
+    if (icon) icon.className = this._carouselManualPaused ? 'bi bi-play-fill' : 'bi bi-pause-fill';
+
+    if (this._carouselManualPaused) {
+      this.stopCampusCarousel();
+      if (barEl) barEl.classList.remove('is-running');
+      this.showToast('Carrusel pausado en esta fotografía.', 'info', 'bi-pause-circle-fill');
+    } else {
+      this.startCampusCarousel();
+      this.showToast('Cambio automático de imágenes reanudado.', 'info', 'bi-play-circle-fill');
     }
+  }
+
+  bindCampusSwipeAndLightbox() {
+    const stage = document.getElementById('campusBannerStage');
+    const card = document.getElementById('welcomeCampusCard');
+
     if (card && !card.dataset.hoverBound) {
       card.dataset.hoverBound = '1';
       card.addEventListener('mouseenter', () => { this._carouselPaused = true; });
       card.addEventListener('mouseleave', () => { this._carouselPaused = false; });
     }
+
+    if (stage && !stage.dataset.swipeBound) {
+      stage.dataset.swipeBound = '1';
+      let startX = 0;
+      let startY = 0;
+
+      stage.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches.length === 1) {
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+        }
+      }, { passive: true });
+
+      stage.addEventListener('touchend', (e) => {
+        if (!e.changedTouches || e.changedTouches.length === 0) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy)) {
+          this.stepCampusBannerPhoto(dx < 0 ? 1 : -1);
+        }
+      }, { passive: true });
+
+      stage.addEventListener('click', (e) => {
+        if (e.target.closest('button, a, .campus-hero-top-actions, .campus-nav-btn, .campus-banner-tags')) {
+          return;
+        }
+        this.openCampusLightbox(this.campusCarouselIdx || 0);
+      });
+    }
+
+    if (!this._lightboxEventsBound) {
+      this._lightboxEventsBound = true;
+      const btnPrev = document.getElementById('btnLightboxPrev');
+      const btnNext = document.getElementById('btnLightboxNext');
+      const btnAsk = document.getElementById('btnLightboxAskBot');
+      const btnMap = document.getElementById('btnLightboxMap');
+
+      if (btnPrev) btnPrev.addEventListener('click', () => this.stepLightboxPhoto(-1));
+      if (btnNext) btnNext.addEventListener('click', () => this.stepLightboxPhoto(1));
+
+      if (btnAsk) {
+        btnAsk.addEventListener('click', () => {
+          const photos = this.getCampusGalleryPhotos();
+          const item = photos[this._lightboxIdx || 0];
+          const modalEl = document.getElementById('modalCampusLightbox');
+          if (modalEl && window.bootstrap) {
+            bootstrap.Modal.getInstance(modalEl)?.hide();
+          }
+          if (item) {
+            if (item.actionType === 'career') {
+              this.triggerAction('ver_carrera_detalle', item.actionTarget);
+            } else {
+              this.triggerAction(item.actionTarget);
+            }
+          }
+        });
+      }
+
+      if (btnMap) {
+        btnMap.addEventListener('click', () => {
+          const modalEl = document.getElementById('modalCampusLightbox');
+          if (modalEl && window.bootstrap) {
+            bootstrap.Modal.getInstance(modalEl)?.hide();
+          }
+          this.triggerAction('ver_mapa_campus');
+        });
+      }
+
+      window.addEventListener('keydown', (e) => {
+        const modalEl = document.getElementById('modalCampusLightbox');
+        if (!modalEl || !modalEl.classList.contains('show')) return;
+        if (e.key === 'ArrowLeft') this.stepLightboxPhoto(-1);
+        else if (e.key === 'ArrowRight') this.stepLightboxPhoto(1);
+      });
+    }
+  }
+
+  openCampusLightbox(idx = 0) {
+    const modalEl = document.getElementById('modalCampusLightbox');
+    if (!modalEl) return;
+    this.updateCampusLightbox(idx);
+    if (window.bootstrap) {
+      bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    }
+  }
+
+  stepLightboxPhoto(delta = 1) {
+    const total = this.getCampusGalleryPhotos().length;
+    const nextIdx = ((this._lightboxIdx || 0) + delta + total) % total;
+    this.updateCampusLightbox(nextIdx);
+    this.switchCampusBannerPhoto(nextIdx, null, true);
+  }
+
+  updateCampusLightbox(idx = 0) {
+    const photos = this.getCampusGalleryPhotos();
+    const safeIdx = Math.max(0, Math.min(photos.length - 1, parseInt(idx, 10) || 0));
+    this._lightboxIdx = safeIdx;
+    const item = photos[safeIdx];
+    if (!item) return;
+
+    const imgEl = document.getElementById('campusLightboxImg');
+    const titleEl = document.getElementById('campusLightboxTitle');
+    const captionEl = document.getElementById('campusLightboxCaption');
+    const counterEl = document.getElementById('campusLightboxCounter');
+    const askLabelEl = document.getElementById('campusLightboxAskLabel');
+
+    if (imgEl) {
+      imgEl.src = item.src;
+      imgEl.alt = item.alt;
+    }
+    if (titleEl) titleEl.textContent = item.title;
+    if (captionEl) captionEl.textContent = `${item.caption} · Av. Miguel Grau Mz. A Lt. 01 – Paita`;
+    if (counterEl) counterEl.textContent = `${safeIdx + 1} / ${photos.length}`;
+    if (askLabelEl) askLabelEl.textContent = item.actionLabel || 'Consultar al Asistente';
+  }
+
+  renderChecklistMatricula(toggleKey = null, isNewMessage = true) {
+    const STORAGE_KEY = 'hercar_matricula_checklist';
+    const items = [
+      { key: 'dni', title: 'Copia simple y original de DNI vigente', detail: 'Para acreditar identidad en Admisión o Matrícula.' },
+      { key: 'cert', title: 'Certificado Oficial de Estudios Secundarios (Visado)', detail: 'Obligatorio para carpeta de postulante y matrícula Ciclo I.' },
+      { key: 'partida', title: 'Partida de Nacimiento Original', detail: 'Documento del postulante emitida por RENIEC o Municipalidad.' },
+      { key: 'fotos', title: '2 Fotografías tamaño carné a color (fondo blanco)', detail: 'Recientes y con vestimenta formal.' },
+      { key: 'bn', title: 'Voucher original en ventanilla Banco de la Nación', detail: 'Cuenta N° 00-638-002361 (Admisión S/ 200.00 • Matrícula S/ 250.00). Prohibido Págalo.pe, Yape o agentes.' },
+      { key: 'boleta', title: 'Registrar voucher en pagos.ieshercar.edu.pe', detail: 'Canjea tu comprobante físico BN por boleta electrónica institucional.' }
+    ];
+
+    let state = {};
+    try {
+      state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
+    } catch (e) { state = {}; }
+
+    if (toggleKey) {
+      state[toggleKey] = !state[toggleKey];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    const doneCount = items.filter(it => Boolean(state[it.key])).length;
+    const pct = Math.round((doneCount / items.length) * 100);
+
+    const rowsHtml = items.map(it => {
+      const checked = Boolean(state[it.key]);
+      return `
+        <button type="button" class="hercar-checklist-row ${checked ? 'is-checked' : ''}" data-chat-action="toggle_checklist_item" data-chat-val="${it.key}">
+          <i class="bi ${checked ? 'bi-check-square-fill text-success' : 'bi-square text-secondary'} fs-5 flex-shrink-0"></i>
+          <div class="flex-grow-1">
+            <div class="fw-bold small">${it.title}</div>
+            <div class="text-muted" style="font-size:0.75rem;">${it.detail}</div>
+          </div>
+        </button>
+      `;
+    }).join('');
+
+    const html = `
+      <div class="hercar-card-rich">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+          <h6 class="fw-bold mb-0"><i class="bi bi-check2-square text-success me-1"></i> Checklist Interactivo Admisión & Matrícula 2026</h6>
+          <span class="badge ${pct === 100 ? 'bg-success' : 'bg-primary'} rounded-pill px-3 py-1">${doneCount} / ${items.length} (${pct}%)</span>
+        </div>
+        <div class="progress mb-3" style="height: 8px; border-radius: 99px;">
+          <div class="progress-bar ${pct === 100 ? 'bg-success' : 'bg-primary'}" style="width: ${pct}%; transition: width 0.3s ease;"></div>
+        </div>
+        <div class="d-flex flex-column gap-2 mb-3">
+          ${rowsHtml}
+        </div>
+        <div class="interactive-button-grid">
+          <button class="interactive-btn" data-chat-action="ver_numero_cuenta_bn"><i class="bi bi-bank text-warning"></i> Verificar Cuentas BN</button>
+          <button class="interactive-btn" data-chat-action="abrir_generador_fut"><i class="bi bi-file-earmark-pdf-fill text-danger"></i> Generar FUT Oficial</button>
+          <button class="interactive-btn" data-chat-action="reset_checklist_matricula"><i class="bi bi-arrow-counterclockwise text-secondary"></i> Reiniciar Lista</button>
+        </div>
+      </div>
+    `;
+
+    const existing = document.querySelector('.hercar-checklist-live-slot');
+    if (!isNewMessage && existing) {
+      existing.innerHTML = html;
+      return;
+    }
+
+    const wrappedHtml = `<div class="hercar-checklist-live-slot">${html}</div>`;
+    const voiceSummary = isNewMessage
+      ? `Aquí tienes tu lista interactiva de requisitos para admisión y matrícula 2026. Recuerda pagar únicamente en ventanilla física del Banco de la Nación a la cuenta cero cero, seis tres ocho, cero cero, dos tres seis uno.`
+      : '';
+    this.appendBotMessage(wrappedHtml, voiceSummary, [
+      { label: '🏦 Ver Cuentas Banco de la Nación', prompt: '¿Cuáles son las 2 cuentas oficiales del Banco de la Nación?' },
+      { label: '📅 Cronograma Admisión 2026', prompt: '¿Cómo es la admisión 2026 y sus modalidades?' }
+    ]);
+  }
+
+  startCampusCarousel() {
+    this.stopCampusCarousel();
+    this.preloadCampusGalleryPhotos();
+    this.bindCampusSwipeAndLightbox();
+
+    const barEl = document.getElementById('campusCarouselBar');
+    if (barEl && !this._carouselManualPaused) {
+      barEl.classList.remove('is-running');
+      void barEl.offsetWidth;
+      barEl.classList.add('is-running');
+    }
     this._carouselPaused = false;
+    if (this._carouselManualPaused) return;
     this.campusCarouselTimer = setInterval(() => {
-      if (this._carouselPaused) return;
+      if (this._carouselPaused || this._carouselManualPaused) return;
       if (!document.getElementById('campusBannerHeroImg')) {
         this.stopCampusCarousel();
         return;

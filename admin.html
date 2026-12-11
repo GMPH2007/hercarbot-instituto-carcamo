@@ -1,0 +1,2644 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Panel Administrativo Oficial — HercarBot IA | IESTP "Hermanos Cárcamo" - Paita</title>
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  
+  <!-- Favicon y PWA Manifest Oficial -->
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="shortcut icon" type="image/x-icon" href="favicon.ico">
+  <link rel="icon" type="image/png" sizes="48x48" href="favicon-48x48.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="favicon-192x192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="favicon-512x512.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#13357b">
+  <meta name="apple-mobile-web-app-title" content="HercarAdmin">
+  
+  <!-- Fuentes Institucionales -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  
+  <!-- Estilos del Admin con Cache Buster -->
+  <link rel="stylesheet" href="css/admin.css?v=20261207h">
+
+  <!-- Blindaje Anti-Hacker y Anti-FOUC: El panel jamás se muestra sin antes autenticarse en el login -->
+  <style id="admin-auth-guard-style">body { display: none !important; opacity: 0 !important; visibility: hidden !important; }</style>
+  <script>
+    (function() {
+      try {
+        var raw = sessionStorage.getItem('hercar_admin_session') || sessionStorage.getItem('hercar_current_user') ||
+                  localStorage.getItem('hercar_admin_session') || localStorage.getItem('hercar_current_user');
+        if (!raw) {
+          window.location.replace('login.html?auth=required');
+          return;
+        }
+        var sess = JSON.parse(raw);
+        if (!sess || !sess.id || !sess.role || !/^(HC_AUTH_|HC_GOOGLE_|HC_FB_)/.test(String(sess.token || '')) || (sess.status && sess.status === 'SUSPENDIDO')) {
+          sessionStorage.clear();
+          localStorage.removeItem('hercar_admin_session');
+          localStorage.removeItem('hercar_current_user');
+          window.location.replace('login.html?auth=required');
+          return;
+        }
+        var roleLow = String(sess.role || '').toLowerCase();
+        if (!roleLow.includes('admin') && !roleLow.includes('direc')) {
+          document.documentElement.classList.add('role-docente');
+          document.title = 'Portal Docente Privado — HercarBot IA | IESTP "Hermanos Cárcamo" - Paita';
+        }
+      } catch (err) {
+        window.location.replace('login.html?auth=required');
+      }
+    })();
+  </script>
+</head>
+<body class="admin-body">
+
+  <!-- Backdrop para Sidebar en Móviles -->
+  <div id="admin-sidebar-backdrop" class="admin-sidebar-backdrop"></div>
+
+  <!-- ==========================================
+       SIDEBAR LATERAL INSTITUCIONAL
+       ========================================== -->
+  <aside class="admin-sidebar" id="admin-sidebar">
+    <div class="sidebar-header">
+      <img src="assets/img/logo-hercar.png" onerror="this.src='https://ieshercar.edu.pe/public/assets/img/Logo-Hercar.png'" alt="Logo HERCAR" class="sidebar-logo">
+      <div class="sidebar-title">
+        <div class="sidebar-brand-heading">HercarBot IA</div>
+        <span id="sidebar-role-subtitle">Administración Oficial</span>
+      </div>
+      <button id="btn-close-admin-sidebar" class="btn btn-sm text-white d-lg-none ms-auto" title="Cerrar Menú">
+        <i class="bi bi-x-lg fs-5"></i>
+      </button>
+    </div>
+
+    <ul class="sidebar-menu">
+      <li class="sidebar-category">PANEL PRINCIPAL</li>
+      <li>
+        <a href="#metricas" class="active">
+          <i class="bi bi-speedometer2"></i>
+          <span id="sidebar-dashboard-label">Dashboard & Métricas</span>
+        </a>
+      </li>
+      <li>
+        <a href="#mi-perfil" id="btn-sidebar-profile">
+          <i class="bi bi-person-badge-fill text-info"></i>
+          <span>Mi Perfil Institucional</span>
+        </a>
+      </li>
+
+      <li class="sidebar-category">GESTIÓN INSTITUCIONAL</li>
+      <li>
+        <a href="#comunicados">
+          <i class="bi bi-megaphone-fill"></i>
+          <span>Tablón de Comunicados</span>
+        </a>
+      </li>
+      <li>
+        <a href="#tramites-fut">
+          <i class="bi bi-file-earmark-check-fill"></i>
+          <span>Trámites FUT & Mesa Partes</span>
+        </a>
+      </li>
+      <li>
+        <a href="#vocacional">
+          <i class="bi bi-compass-fill"></i>
+          <span>Historial de Vocaciones</span>
+        </a>
+      </li>
+
+      <li class="sidebar-category">CONOCIMIENTO & RESPUESTAS</li>
+      <li>
+        <a href="#faqs">
+          <i class="bi bi-journal-text"></i>
+          <span>Base de Conocimientos</span>
+        </a>
+      </li>
+      <li>
+        <a href="#no-resueltas">
+          <i class="bi bi-question-diamond"></i>
+          <span>Consultas No Resueltas</span>
+        </a>
+      </li>
+
+      <li class="sidebar-category admin-only-nav">INTELIGENCIA ARTIFICIAL</li>
+      <li class="admin-only-nav">
+        <a href="#red-neuronal">
+          <i class="bi bi-cpu-fill text-info"></i>
+          <span>Red Neuronal & IA</span>
+        </a>
+      </li>
+      <li class="admin-only-nav">
+        <a href="#laboratorio-voz">
+          <i class="bi bi-mic-fill text-danger"></i>
+          <span>Laboratorio de Voz</span>
+        </a>
+      </li>
+      <li class="admin-only-nav">
+        <a href="#auditoria-consultas">
+          <i class="bi bi-activity text-warning"></i>
+          <span>Auditoría en Tiempo Real</span>
+        </a>
+      </li>
+
+      <li class="sidebar-category admin-only-nav">SISTEMA, CONFIGURACIÓN & SEGURIDAD</li>
+      <li class="admin-only-nav">
+        <a href="#database-sql">
+          <i class="bi bi-database-fill-check text-success"></i>
+          <span>Base de Datos SQL & Users</span>
+        </a>
+      </li>
+      <li class="admin-only-nav">
+        <a href="#seguridad">
+          <i class="bi bi-shield-lock-fill text-warning"></i>
+          <span>Centro de Seguridad</span>
+        </a>
+      </li>
+      <li class="admin-only-nav">
+        <a href="#configuracion">
+          <i class="bi bi-sliders2-vertical text-info"></i>
+          <span>Configuración Avanzada</span>
+        </a>
+      </li>
+
+      <li class="mt-auto">
+        <a href="index.html" class="text-warning">
+          <i class="bi bi-arrow-left-circle-fill"></i>
+          <span>Volver al Portal Web</span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer text-muted">
+      <div class="small fw-semibold text-white-50">IESTP "Hermanos Cárcamo"</div>
+      <small style="font-size:0.72rem; color:#94a3b8;">Paita, Piura • Versión 2026</small>
+    </div>
+  </aside>
+
+  <!-- ==========================================
+       CONTENIDO PRINCIPAL
+       ========================================== -->
+  <main class="admin-main">
+    <!-- Header Superior Premium -->
+    <div class="admin-header d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+      <div class="d-flex align-items-center gap-2 min-w-0">
+        <button id="btn-admin-mobile-toggle" class="btn d-lg-none rounded-3 px-2 py-1 admin-hdr-btn" title="Menú de Navegación">
+          <i class="bi bi-list fs-4"></i>
+        </button>
+        <div class="min-w-0">
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <h1 class="mb-0 fw-bold admin-main-title" id="admin-main-title">Panel de Gestión Institucional</h1>
+            <span class="badge rounded-pill admin-status-pill"><i class="bi bi-circle-fill me-1" style="font-size:0.45rem;vertical-align:middle;"></i>En Línea</span>
+            <span id="admin-active-section-pill" class="badge rounded-pill admin-section-pill"><i class="bi bi-speedometer2 me-1 text-warning"></i>Dashboard &amp; Métricas</span>
+          </div>
+          <p class="small mb-0 mt-1 d-none d-sm-block" id="admin-main-subtitle" style="color:rgba(226,232,240,0.78);">Monitoreo en vivo · Consultas · Comunicados · Trámites FUT · HercarSQL Zero-Trust</p>
+        </div>
+      </div>
+      <div class="d-flex gap-2 flex-wrap align-items-center admin-header-actions">
+        <div class="admin-export-group d-inline-flex align-items-center gap-1 p-1 rounded-pill">
+          <button id="btn-export-csv" class="btn admin-hdr-btn admin-hdr-btn--compact rounded-pill btn-sm" title="Exportar Estadísticas a Excel CSV">
+            <i class="bi bi-file-earmark-spreadsheet-fill text-success me-1"></i> <span>CSV</span>
+          </button>
+          <button id="btn-export-executive-pdf" class="btn admin-hdr-btn admin-hdr-btn--compact rounded-pill btn-sm admin-only-widget" title="Informe Ejecutivo Imprimible / PDF para Dirección General">
+            <i class="bi bi-file-earmark-pdf-fill text-warning me-1"></i> <span class="d-none d-md-inline">Informe PDF</span><span class="d-inline d-md-none">PDF</span>
+          </button>
+          <button id="btn-export-report" class="btn admin-hdr-btn admin-hdr-btn--compact rounded-pill btn-sm admin-only-widget" title="Copia de Seguridad JSON">
+            <i class="bi bi-download text-info me-1"></i> <span>JSON</span>
+          </button>
+        </div>
+        <button id="btn-admin-view-mode" type="button" class="btn admin-hdr-btn rounded-pill px-3 btn-sm d-flex align-items-center gap-1 fw-semibold" title="Alternar entre vista enfocada por sección o todo el panel continuo">
+          <i class="bi bi-layout-split"></i> <span id="admin-view-mode-label">Vista: Por Sección</span>
+        </button>
+        <button id="btn-admin-theme-toggle" class="btn admin-hdr-btn rounded-pill px-3 btn-sm d-flex align-items-center gap-1" title="Modo Oscuro / Claro">
+          <i class="bi bi-moon-stars-fill" id="admin-theme-icon"></i>
+          <span id="admin-theme-text" class="small fw-semibold d-none d-sm-inline">Modo Oscuro</span>
+        </button>
+        <a href="index.html" class="btn admin-hdr-btn admin-hdr-btn--accent rounded-pill px-3 btn-sm fw-bold" title="Regresar a la vista del estudiante">
+          <i class="bi bi-robot me-1"></i> <span>Ir al Chatbot</span>
+        </a>
+        <!-- Botón Ver Mi Perfil -->
+        <button id="btn-header-profile" class="btn admin-hdr-btn admin-hdr-profile rounded-pill pe-3 ps-1 py-1 btn-sm d-flex align-items-center gap-2" title="Ver Mi Perfil de Usuario">
+          <img id="header-user-avatar" src="assets/img/logo-hercar.png" onerror="this.src='https://ui-avatars.com/api/?name=Admin&background=0284c7&color=fff&bold=true'" class="rounded-circle border border-2 border-white shadow-sm" style="width: 28px; height: 28px; object-fit: cover;">
+          <span id="header-user-name" class="small fw-semibold text-nowrap">Mi Perfil</span>
+        </button>
+        <button id="btn-admin-logout" class="btn admin-hdr-btn admin-hdr-btn--danger rounded-pill px-3 btn-sm d-flex align-items-center gap-1" title="Cerrar Sesión">
+          <i class="bi bi-box-arrow-right"></i>
+          <span class="small fw-semibold d-none d-sm-inline">Salir</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- TARJETAS DE MÉTRICAS EN TIEMPO REAL + HERO EJECUTIVO -->
+    <section id="metricas" class="row g-3 g-lg-4 mb-4">
+      <!-- Banner de Bienvenida Ejecutiva y Accesos Directos -->
+      <div class="col-12">
+        <div class="admin-dashboard-hero" id="admin-dashboard-hero">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div style="min-width: 0; max-width: 100%;">
+              <div class="d-flex align-items-center flex-wrap gap-2 mb-1 admin-hero-badges">
+                <span class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle fw-bold" id="dash-hero-role-badge">
+                  <i class="bi bi-shield-check me-1"></i>Administrador Institucional
+                </span>
+                <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle fw-semibold admin-only-widget" id="dash-hero-security-badge">
+                  <i class="bi bi-lock-fill me-1"></i>HercarShield 100%
+                </span>
+                <span class="badge rounded-pill bg-info-subtle text-info border border-info-subtle fw-semibold admin-only-widget" id="dash-hero-email-badge">
+                  <i class="bi bi-envelope-check-fill me-1"></i>Solo @ieshercar.edu.pe
+                </span>
+                <small class="text-muted fw-medium" id="dash-hero-clock">Paita, Piura • Actualizado en vivo</small>
+              </div>
+              <h2 class="fw-bold mb-1 admin-hero-heading" id="dash-hero-greeting">¡Bienvenido al Panel Administrativo de HercarBot IA!</h2>
+              <p class="text-muted small mb-0" id="dash-hero-summary">
+                Supervisa estadísticas, trámites FUT, dudas no resueltas y cuentas SQL desde un centro de control unificado.
+              </p>
+            </div>
+            <div class="d-flex flex-wrap gap-2 admin-quick-actions-row">
+              <button type="button" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold shadow-sm" style="background:#0f3380; border-color:#0f3380;" onclick="openCreateAnnouncementModal()">
+                <i class="bi bi-megaphone-fill me-1"></i> + Comunicado
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold" data-dash-jump="tramites-fut">
+                <i class="bi bi-file-earmark-check me-1"></i> FUTs (<span id="dash-quick-fut-count">0</span>)
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-semibold" data-dash-jump="no-resueltas">
+                <i class="bi bi-question-diamond me-1"></i> Pendientes (<span id="dash-quick-unresolved-count">0</span>)
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3 fw-semibold admin-only-widget" data-dash-jump="database-sql">
+                <i class="bi bi-database-fill-check me-1"></i> HercarSQL (<span id="dash-quick-sql-count">2</span>)
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-warning rounded-pill px-3 fw-semibold admin-only-widget" id="btn-dash-jump-resets">
+                <i class="bi bi-key-fill me-1"></i> Recuperaciones (<span id="dash-quick-resets-count">0</span>)
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-info rounded-pill px-3 fw-semibold admin-only-widget" data-dash-jump="seguridad">
+                <i class="bi bi-shield-lock me-1"></i> Seguridad
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-info rounded-pill px-3 fw-semibold docente-only-widget" data-dash-jump="mi-perfil">
+                <i class="bi bi-person-badge me-1"></i> Mi Perfil Privado
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-4">
+        <div class="metric-card kpi-jump-card" id="kpi-card-consultas" data-dash-jump="auditoria-consultas" role="button" tabindex="0" title="Abrir Auditoría en Tiempo Real">
+          <div class="metric-icon" style="background: rgba(19, 53, 123, 0.12); color: #13357b;">
+            <i class="bi bi-chat-dots-fill"></i>
+          </div>
+          <div class="metric-data">
+            <div class="metric-kpi-val" id="stat-total-consultas">0</div>
+            <p>Consultas Atendidas</p>
+            <span class="metric-trend up"><i class="bi bi-activity"></i> <span id="stat-consultas-sublabel">En tiempo real</span></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-4">
+        <div class="metric-card kpi-jump-card" data-dash-jump="tramites-fut" role="button" tabindex="0" title="Ir a Trámites FUT & Mesa de Partes">
+          <div class="metric-icon" style="background: rgba(16, 185, 129, 0.12); color: #10b981;">
+            <i class="bi bi-file-earmark-check-fill"></i>
+          </div>
+          <div class="metric-data">
+            <div class="metric-kpi-val" id="stat-total-fut">0</div>
+            <p>FUTs Generados</p>
+            <span class="metric-trend up"><i class="bi bi-check-circle-fill"></i> <span id="stat-fut-sublabel">Bandeja al día</span></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-4">
+        <div class="metric-card kpi-jump-card" data-dash-jump="faqs" role="button" tabindex="0" title="Ir a Base de Conocimientos">
+          <div class="metric-icon" style="background: rgba(2, 132, 199, 0.12); color: #0284c7;">
+            <i class="bi bi-mortarboard-fill"></i>
+          </div>
+          <div class="metric-data">
+            <div class="metric-kpi-val" id="stat-ciclo-cero">0</div>
+            <p>Admisión & Ciclo Cero</p>
+            <span class="metric-trend up"><i class="bi bi-graph-up-arrow"></i> Postulantes reales</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-4">
+        <div class="metric-card kpi-jump-card" data-dash-jump="vocacional" role="button" tabindex="0" title="Ir a Historial de Vocaciones">
+          <div class="metric-icon" style="background: rgba(37, 99, 235, 0.12); color: #2563eb;">
+            <i class="bi bi-compass-fill"></i>
+          </div>
+          <div class="metric-data">
+            <div class="metric-kpi-val" id="stat-total-tests">0</div>
+            <p>Tests Vocacionales</p>
+            <span class="metric-trend up"><i class="bi bi-award-fill"></i> Registro en vivo</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-4">
+        <div class="metric-card kpi-jump-card" data-dash-jump="vocacional" role="button" tabindex="0" title="Ver interés por carrera">
+          <div class="metric-icon" style="background: rgba(15, 51, 128, 0.12); color: #0f3380;">
+            <i class="bi bi-laptop-fill"></i>
+          </div>
+          <div class="metric-data">
+            <div class="metric-kpi-val" id="stat-top-carrera">Sin datos</div>
+            <p>Carrera Top Interés</p>
+            <span class="metric-trend neutral"><i class="bi bi-star-fill"></i> <span id="stat-top-share">0 consultas</span></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-4">
+        <div class="metric-card kpi-jump-card" data-dash-jump="no-resueltas" role="button" tabindex="0" title="Ver satisfacción y buzón IA">
+          <div class="metric-icon" style="background: rgba(245, 158, 11, 0.12); color: #d97706;">
+            <i class="bi bi-hand-thumbs-up-fill"></i>
+          </div>
+          <div class="metric-data">
+            <div class="metric-kpi-val" id="stat-satisfaccion">—</div>
+            <p>Satisfacción Alumnos</p>
+            <span class="metric-trend neutral"><i class="bi bi-emoji-smile-fill"></i> <span id="stat-satisfaccion-sublabel">Sin votos aún</span></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GRÁFICOS INTERACTIVOS (CHART.JS) + RESUMEN OPERATIVO EN VIVO -->
+    <section id="metricas-charts" class="row g-4 mb-4">
+      <div class="col-lg-6">
+        <div class="admin-card h-100">
+          <div class="admin-card-header d-flex justify-content-between align-items-center">
+            <h3 class="mb-0 h5"><i class="bi bi-pie-chart-fill me-2 text-primary"></i> Interés y Vocaciones por Carrera</h3>
+            <span class="badge bg-light text-muted border">CI, ANI, CONTA, DPA</span>
+          </div>
+          <div class="admin-card-body d-flex justify-content-center align-items-center" style="min-height: 280px;">
+            <canvas id="chartCarreras" style="max-height: 250px;"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="admin-card h-100">
+          <div class="admin-card-header d-flex justify-content-between align-items-center">
+            <h3 class="mb-0 h5"><i class="bi bi-bar-chart-fill me-2 text-primary"></i> Consultas por Temática Institucional</h3>
+            <span class="badge bg-light text-muted border">Tiempo Real</span>
+          </div>
+          <div class="admin-card-body d-flex justify-content-center align-items-center" style="min-height: 280px;">
+            <canvas id="chartCategorias" style="max-height: 250px; width: 100%;"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Centro de Actividad Reciente y Pendientes en Tiempo Real -->
+      <div class="col-lg-6">
+        <div class="admin-card h-100 mb-0">
+          <div class="admin-card-header d-flex justify-content-between align-items-center">
+            <h3 class="mb-0 h5"><i class="bi bi-inbox-fill me-2 text-danger"></i> Bandeja de Atención Prioritaria</h3>
+            <button type="button" class="btn btn-xs btn-outline-primary rounded-pill px-3 py-1 fw-semibold" data-dash-jump="no-resueltas">
+              Ver todo <i class="bi bi-arrow-right ms-1"></i>
+            </button>
+          </div>
+          <div class="admin-card-body p-3">
+            <div id="dash-pending-list" class="d-flex flex-column gap-2">
+              <!-- Renderizado dinámicamente en admin.js -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6 admin-only-widget" id="dash-audit-card">
+        <div class="admin-card h-100 mb-0">
+          <div class="admin-card-header d-flex justify-content-between align-items-center">
+            <h3 class="mb-0 h5"><i class="bi bi-shield-check me-2 text-success"></i> Actividad Reciente HercarSQL & Seguridad</h3>
+            <button type="button" class="btn btn-xs btn-outline-success rounded-pill px-3 py-1 fw-semibold" data-dash-jump="database-sql">
+              Abrir SQL <i class="bi bi-arrow-right ms-1"></i>
+            </button>
+          </div>
+          <div class="admin-card-body p-3">
+            <div id="dash-audit-feed" class="d-flex flex-column gap-2">
+              <!-- Renderizado dinámicamente en admin.js -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6 docente-only-widget" id="dash-docente-card">
+        <div class="admin-card h-100 mb-0">
+          <div class="admin-card-header d-flex justify-content-between align-items-center">
+            <h3 class="mb-0 h5"><i class="bi bi-person-badge-fill me-2 text-primary"></i> Mi Espacio Docente Privado</h3>
+            <button type="button" class="btn btn-xs btn-outline-primary rounded-pill px-3 py-1 fw-semibold" data-dash-jump="mi-perfil">
+              Mi Perfil <i class="bi bi-arrow-right ms-1"></i>
+            </button>
+          </div>
+          <div class="admin-card-body p-3">
+            <div id="dash-docente-card-body" class="d-flex flex-column gap-2">
+              <!-- Renderizado dinámicamente en admin.js exclusivamente con datos del docente logueado -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SECCIÓN: MI PERFIL INSTITUCIONAL OFICIAL
+         ========================================== -->
+    <section id="mi-perfil" class="admin-card mb-4">
+      <div class="admin-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-2">
+          <div style="width:38px; height:38px; background:rgba(2,132,199,0.15); border:1px solid rgba(2,132,199,0.3); border-radius:10px; display:flex; align-items:center; justify-content:center;">
+            <i class="bi bi-person-badge-fill text-primary fs-5"></i>
+          </div>
+          <div>
+            <h2 class="mb-0 fw-bold h5">Mi Perfil Institucional</h2>
+            <small class="text-muted">Ficha oficial de acreditación docente, credenciales y seguridad del sistema</small>
+          </div>
+        </div>
+        <div class="d-flex align-items-center flex-wrap gap-2">
+          <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 shadow-sm text-nowrap" id="btn-open-profile-modal-floating" title="Abrir esta ficha en ventana flotante">
+            <i class="bi bi-window-stack me-1"></i> Vista Flotante
+          </button>
+          <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3 shadow-sm text-nowrap admin-only-widget" id="btn-go-sql-from-profile" title="Ir a la Base de Datos Relacional SQL">
+            <i class="bi bi-database-fill me-1"></i> Base de Datos SQL
+          </button>
+        </div>
+      </div>
+
+      <div class="admin-card-body p-3 p-lg-4">
+        <div class="row g-4">
+          <!-- Columna Izquierda: Identidad y Foto Oficial -->
+          <div class="col-12 col-lg-4">
+            <div class="p-4 rounded-4 border h-100 text-center d-flex flex-column justify-content-between profile-page-aside-card">
+              <div>
+                <div class="position-relative d-inline-block mb-3">
+                  <img id="profilePageAvatar" src="assets/img/logo-hercar.png" onerror="this.src='https://ui-avatars.com/api/?name=Admin&background=0284c7&color=fff&bold=true'" class="rounded-circle shadow border border-3 border-primary" style="width: 112px; height: 112px; object-fit: cover;" alt="Foto Oficial">
+                  <span id="profilePageStatusDot" class="position-absolute bottom-0 end-0 bg-success border border-2 border-white rounded-circle p-2" title="Cuenta Activa"></span>
+                </div>
+                <h3 class="fw-bold mb-1 text-dark h4" id="profilePageFullName">Ing. Administrador General</h3>
+                <div class="d-flex justify-content-center align-items-center flex-wrap gap-2 my-2">
+                  <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1 rounded-pill" id="profilePageRole">Administrador Institucional</span>
+                  <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1 rounded-pill" id="profilePageStatus">ACTIVO</span>
+                </div>
+                <p class="text-muted small fw-medium mb-3" id="profilePageCareer">Dirección General y TI</p>
+
+                <!-- Actualización de Foto -->
+                <div class="p-3 rounded-3 border text-start mb-3 profile-subtle-box">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <label class="form-label small fw-bold mb-0 text-dark">
+                      <i class="bi bi-camera-fill text-primary me-1"></i> Cambiar Foto Oficial
+                    </label>
+                    <span id="profilePagePhotoPreviewBadge" class="badge bg-info-subtle text-info border border-info-subtle rounded-pill" style="display:none; font-size:0.68rem;">Vista previa lista</span>
+                  </div>
+                  <input type="file" id="profilePageFileInput" accept="image/*" class="form-control form-control-sm mb-2">
+                  <button type="button" class="btn btn-sm btn-primary rounded-pill w-100 shadow-sm fw-semibold" id="btnSaveProfilePagePhoto" style="background:#0284c7; border-color:#0284c7;">
+                    <i class="bi bi-upload me-1"></i> Guardar Nueva Foto
+                  </button>
+                  <small class="text-muted d-block mt-2" style="font-size:0.71rem;">Formatos: JPG, PNG, WebP o JFIF.</small>
+                </div>
+              </div>
+
+              <!-- Trazabilidad Institucional -->
+              <div class="p-3 rounded-3 border text-start small profile-subtle-box">
+                <div class="d-flex justify-content-between py-1 border-bottom">
+                  <span class="text-muted"><i class="bi bi-calendar-check me-1"></i>Registro:</span>
+                  <strong class="font-monospace text-dark" id="profilePageCreated">-</strong>
+                </div>
+                <div class="d-flex justify-content-between py-1 border-bottom">
+                  <span class="text-muted"><i class="bi bi-clock-history me-1"></i>Acceso:</span>
+                  <strong class="font-monospace text-dark" id="profilePageLastLogin">-</strong>
+                </div>
+                <div class="d-flex justify-content-between pt-1">
+                  <span class="text-muted"><i class="bi bi-geo-alt-fill text-danger me-1"></i>IP:</span>
+                  <strong class="font-monospace text-primary" id="profilePageIp">190.237.45.12</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Columna Derecha: Información Detallada, Credenciales y Privilegios -->
+          <div class="col-12 col-lg-8">
+            <div class="row g-3 mb-4">
+              <div class="col-12 col-sm-6">
+                <div class="p-3 rounded-3 border h-100 profile-info-card">
+                  <span class="text-muted d-block small mb-1"><i class="bi bi-card-heading me-1 text-primary"></i>Número de DNI</span>
+                  <div class="font-monospace fw-bold text-dark mb-1 fs-5" id="profilePageDni">--------</div>
+                  <small class="text-success"><i class="bi bi-shield-check me-1"></i>Verificado en HercarSQL</small>
+                </div>
+              </div>
+              <div class="col-12 col-sm-6">
+                <div class="p-3 rounded-3 border h-100 profile-info-card">
+                  <span class="text-muted d-block small mb-1"><i class="bi bi-whatsapp me-1 text-success"></i>Celular / WhatsApp Oficial</span>
+                  <div class="font-monospace fw-bold text-dark mb-1 fs-5" id="profilePagePhone">--------</div>
+                  <small class="text-muted">Contacto directo de coordinación</small>
+                </div>
+              </div>
+              <div class="col-12 col-sm-6">
+                <div class="p-3 rounded-3 border h-100 profile-info-card">
+                  <span class="text-muted d-block small mb-1"><i class="bi bi-person-fill me-1 text-primary"></i>Usuario Único</span>
+                  <div class="font-monospace fw-bold text-primary mb-1 fs-5" id="profilePageUsername">@usuario</div>
+                  <small class="text-muted">Credencial de acceso institucional</small>
+                </div>
+              </div>
+              <div class="col-12 col-sm-6">
+                <div class="p-3 rounded-3 border h-100 profile-info-card">
+                  <span class="text-muted d-block small mb-1"><i class="bi bi-envelope-at-fill me-1 text-primary"></i>Correo Institucional</span>
+                  <div class="font-monospace fw-bold text-dark text-truncate mb-1 fs-6" id="profilePageEmail">correo@ieshercar.edu.pe</div>
+                  <small class="text-muted">Dominio autorizado IESTP Cárcamo</small>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tarjeta de Contraseña y Seguridad -->
+            <div class="p-3 p-lg-4 rounded-4 border mb-4 profile-info-card">
+              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <h3 class="fw-bold mb-0 text-dark h6"><i class="bi bi-key-fill text-warning me-2"></i>Contraseña y Seguridad</h3>
+                <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 rounded-pill" style="font-size:0.72rem;">
+                  <i class="bi bi-lock-fill me-1"></i>Hashing SHA-256 Activo
+                </span>
+              </div>
+              <div class="d-flex align-items-center flex-wrap gap-2 mb-3">
+                <span class="font-monospace fw-bold text-dark py-2 px-3 rounded border bg-white profile-pwd-box" id="profilePagePassword" data-shown="false" data-raw="" style="letter-spacing: 2px; font-size: 0.96rem; min-width: 170px; display: inline-block;">••••••••</span>
+                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1 fw-semibold" id="btnToggleProfilePagePassword" title="Mostrar u ocultar contraseña">
+                  <i class="bi bi-eye me-1"></i> <span id="labelProfilePageTogglePwd">Ver Clave</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1" id="btnCopyProfilePagePassword" title="Copiar contraseña">
+                  <i class="bi bi-clipboard me-1"></i> Copiar
+                </button>
+              </div>
+
+              <div class="pt-3 border-top">
+                <label class="form-label small fw-bold text-dark mb-1">
+                  <i class="bi bi-shield-lock me-1 text-primary"></i> Actualizar Mi Contraseña:
+                </label>
+                <div class="input-group input-group-sm" style="max-width: 480px;">
+                  <input type="password" id="profilePageNewPasswordInput" class="form-control font-monospace" placeholder="Nueva contraseña (mínimo 6 caracteres)">
+                  <button type="button" class="btn btn-primary fw-semibold px-3 text-nowrap" id="btnSaveProfilePagePassword" style="background:#13357b; border-color:#13357b;">
+                    <i class="bi bi-check2-circle me-1"></i> Guardar Clave
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Privilegios de Acceso -->
+            <div class="p-3 p-lg-4 rounded-4 border profile-info-card">
+              <h3 class="fw-bold mb-3 text-dark h6"><i class="bi bi-shield-check text-success me-2"></i>Permisos y Alcance de la Cuenta</h3>
+              <div class="row g-2 small" id="profilePagePrivilegesList">
+                <!-- Renderizado por JS según rol -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SECCIÓN: MONITOR DE RED NEURONAL & MOTOR COGNITIVO
+         ========================================== -->
+    <section id="red-neuronal" class="admin-neural-card mb-4">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div class="d-flex align-items-center gap-2">
+          <div style="width:38px; height:38px; background:rgba(56,189,248,0.2); border:1px solid rgba(56,189,248,0.4); border-radius:10px; display:flex; align-items:center; justify-content:center;">
+            <i class="bi bi-cpu-fill text-info fs-5"></i>
+          </div>
+          <div>
+            <h2 class="mb-0 fw-bold text-white h5">Monitor de la Red Neuronal Institucional</h2>
+            <small style="color:rgba(255,255,255,0.7);">Telemetría Cognitiva, Inferencia Semántica y Salud del Motor NLP</small>
+          </div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge rounded-pill" style="background:rgba(16,185,129,0.25); color:#6ee7b7; border:1px solid rgba(16,185,129,0.4);">
+            <i class="bi bi-circle-fill me-1" style="font-size:0.45rem;"></i>Red Neuronal Activa
+          </span>
+          <button class="btn btn-sm btn-outline-info rounded-pill px-3" onclick="refreshNeuralStats()">
+            <i class="bi bi-arrow-clockwise me-1"></i>Actualizar Sinapsis
+          </button>
+        </div>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-6 col-md-3">
+          <div class="neural-stat-box">
+            <span class="ns-label"><i class="bi bi-bullseye text-primary"></i> Precisión Semántica</span>
+            <div class="ns-val" id="admin-neural-accuracy">99.4%</div>
+            <div class="ns-sub"><i class="bi bi-check2-all me-1"></i>Alta Certeza NFD</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="neural-stat-box">
+            <span class="ns-label"><i class="bi bi-stopwatch text-warning"></i> Latencia Inferencia</span>
+            <div class="ns-val" id="admin-neural-latency">16 ms</div>
+            <div class="ns-sub"><i class="bi bi-lightning-charge-fill me-1"></i>Tiempo Real Local</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="neural-stat-box">
+            <span class="ns-label"><i class="bi bi-diagram-3-fill text-info"></i> Nodos de Conocimiento</span>
+            <div class="ns-val" id="admin-neural-nodes">182</div>
+            <div class="ns-sub"><i class="bi bi-database-check me-1"></i>Mallas, TUPA y Normas</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="neural-stat-box">
+            <span class="ns-label"><i class="bi bi-chat-heart-fill text-danger"></i> Memoria Contextual</span>
+            <div class="ns-val" id="admin-neural-context">Multi-Turno</div>
+            <div class="ns-sub"><i class="bi bi-arrow-repeat me-1"></i>Seguimiento de Hilo</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Esquema Visual de Capas Sinápticas -->
+      <div class="p-3 rounded-3 mb-3" style="background:rgba(0,0,0,0.25); border:1px solid rgba(255,255,255,0.08);">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <small class="text-white-50 fw-semibold text-uppercase" style="font-size:0.72rem; letter-spacing:0.04em;">
+            <i class="bi bi-layers-fill text-info me-1"></i> Clústeres Semánticos Activos en el Cerebro Institucional
+          </small>
+          <small class="text-info fw-bold" style="font-size:0.72rem;">100% Autónomo sin caídas de red</small>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <span class="badge" style="background:rgba(37,99,235,0.2); border:1px solid rgba(37,99,235,0.4); color:#93c5fd; padding:6px 12px; border-radius:8px;">
+            <i class="bi bi-laptop me-1"></i> Clúster Computación e Informática
+          </span>
+          <span class="badge" style="background:rgba(16,185,129,0.2); border:1px solid rgba(16,185,129,0.4); color:#86efac; padding:6px 12px; border-radius:8px;">
+            <i class="bi bi-globe2 me-1"></i> Clúster ANI (Negocios & Aduanas)
+          </span>
+          <span class="badge" style="background:rgba(245,158,11,0.2); border:1px solid rgba(245,158,11,0.4); color:#fde047; padding:6px 12px; border-radius:8px;">
+            <i class="bi bi-calculator me-1"></i> Clúster CONTA (SUNAT & Finanzas)
+          </span>
+          <span class="badge" style="background:rgba(6,182,212,0.2); border:1px solid rgba(6,182,212,0.4); color:#67e8f9; padding:6px 12px; border-radius:8px;">
+            <i class="bi bi-water me-1"></i> Clúster DPA (Pesquería & HACCP)
+          </span>
+          <span class="badge" style="background:rgba(168,85,247,0.2); border:1px solid rgba(168,85,247,0.4); color:#d8b4fe; padding:6px 12px; border-radius:8px;">
+            <i class="bi bi-mortarboard me-1"></i> Admisión & CEPRE-HERCAR
+          </span>
+          <span class="badge" style="background:rgba(236,72,153,0.2); border:1px solid rgba(236,72,153,0.4); color:#f472b6; padding:6px 12px; border-radius:8px;">
+            <i class="bi bi-credit-card me-1"></i> Pagos BN & Vouchers
+          </span>
+          <span class="badge" style="background:rgba(14,165,233,0.2); border:1px solid rgba(14,165,233,0.4); color:#7dd3fc; padding:6px 12px; border-radius:8px;">
+            <i class="bi bi-file-earmark-ruled me-1"></i> TUPA & Trámites (FUT)
+          </span>
+          <span class="badge" style="background:rgba(34,197,94,0.2); border:1px solid rgba(34,197,94,0.4); color:#86efac; padding:6px 12px; border-radius:8px;">
+            <i class="bi bi-shield-check me-1"></i> Normativa, Notas (13) & DPI (30%)
+          </span>
+        </div>
+      </div>
+
+      <!-- Canvas Interactivo de Topología Sináptica -->
+      <div class="p-3 rounded-3 mb-3" style="background:rgba(10,17,40,0.85); border:1px solid rgba(56,189,248,0.25); border-radius:12px;">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge rounded-pill" style="background:rgba(56,189,248,0.2); color:#38bdf8; border:1px solid rgba(56,189,248,0.35);">
+              <i class="bi bi-diagram-3-fill me-1"></i>Topología Sináptica en Tiempo Real
+            </span>
+            <small class="text-white-50" style="font-size:0.75rem;">Capa Entrada (NFD) &rarr; Capa Oculta 1 &rarr; Capa Oculta 2 &rarr; Salida (Intención)</small>
+          </div>
+          <small class="text-info fw-semibold" style="font-size:0.72rem;"><i class="bi bi-activity me-1"></i>64 Nodos Activos</small>
+        </div>
+        <canvas id="admin-neural-network-canvas" style="width:100%; height:190px; display:block; border-radius:8px;"></canvas>
+      </div>
+
+      <!-- Sandbox de Inferencia y Activación en Vivo -->
+      <div class="p-3 rounded-3 border" style="background:rgba(255,255,255,0.04); border-color:rgba(255,255,255,0.1) !important;">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <label class="form-label fw-bold text-white small mb-0">
+            <i class="bi bi-terminal-fill text-info me-1"></i> Probar Inferencia y Activación de Sinapsis en Vivo:
+          </label>
+          <span class="badge bg-info-subtle text-info small" id="admin-neural-inference-status">Listo para evaluar</span>
+        </div>
+        <div class="input-group input-group-sm mb-2">
+          <input type="text" id="admin-neural-test-input" class="form-control" placeholder="Ej: ¿Qué pasa si jalo un curso? o ¿Cuál es la cuenta del Banco de la Nación?" style="background:rgba(15,23,42,0.8); color:#f8fafc; border-color:rgba(56,189,248,0.3);">
+          <button class="btn btn-info px-3 fw-bold text-dark" id="btn-admin-run-neural-test" onclick="runAdminNeuralTest()">
+            <i class="bi bi-lightning-fill me-1"></i> Evaluar Sinapsis
+          </button>
+        </div>
+        <div id="admin-neural-test-result" class="p-3 rounded small" style="display:none; background:rgba(15,23,42,0.95); border:1px solid rgba(56,189,248,0.3); color:#e2e8f0;"></div>
+        <div class="d-flex flex-wrap gap-1 mt-2">
+          <span class="small text-white-50 me-1">Pruebas rápidas:</span>
+          <button class="btn btn-xs btn-outline-light rounded-pill py-0 px-2" style="font-size:0.72rem;" onclick="testAdminNeuralPhrase('¿Cuáles son las 4 carreras técnicas?')">4 Carreras</button>
+          <button class="btn btn-xs btn-outline-light rounded-pill py-0 px-2" style="font-size:0.72rem;" onclick="testAdminNeuralPhrase('Cuentas oficiales Banco de la Nación 00-638-002361 y 00-638-025736')">Cuentas BN</button>
+          <button class="btn btn-xs btn-outline-light rounded-pill py-0 px-2" style="font-size:0.72rem;" onclick="testAdminNeuralPhrase('¿Qué pasa si desapruebo o jalo un curso?')">Reglamento/DPI</button>
+          <button class="btn btn-xs btn-outline-light rounded-pill py-0 px-2" style="font-size:0.72rem;" onclick="testAdminNeuralPhrase('Requisitos para titulación profesional y EFSRT')">Titulación TUPA</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SECCIÓN: LABORATORIO Y CALIBRADOR DE VOZ FEMENINA
+         ========================================== -->
+    <section id="laboratorio-voz" class="admin-card mb-4">
+      <div class="admin-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-2">
+          <div style="width:36px; height:36px; background:rgba(239,68,68,0.12); border-radius:10px; display:flex; align-items:center; justify-content:center;">
+            <i class="bi bi-mic-fill text-danger fs-5"></i>
+          </div>
+          <div>
+            <h2 class="mb-0 fw-bold h5">Laboratorio y Calibrador de Voz Femenina</h2>
+            <small class="text-muted">Prueba en vivo la pronunciación de números, carreras y fluidez humana ante el docente</small>
+          </div>
+        </div>
+        <span class="badge bg-danger-subtle text-danger fw-bold"><i class="bi bi-soundwave me-1"></i>Síntesis Humanizada v5.0</span>
+      </div>
+
+      <div class="admin-card-body">
+        <div class="row g-4">
+          <div class="col-lg-6">
+            <h3 class="fw-bold mb-3 h6"><i class="bi bi-sliders me-1 text-primary"></i> Controles Acústicos de la Asistente</h3>
+            <div class="mb-3">
+              <label class="form-label small fw-bold text-muted mb-1">Voz Femenina Detectada en el Navegador:</label>
+              <select id="admin-voice-select" class="form-select form-select-sm">
+                <option value="">Cargando voces disponibles...</option>
+              </select>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-sm-6">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <label class="form-label small fw-bold text-muted mb-0">Velocidad (Cadencia):</label>
+                  <span class="badge bg-light text-dark border" id="admin-voice-rate-label">0.99x</span>
+                </div>
+                <input type="range" class="form-range" id="admin-voice-rate" min="0.85" max="1.15" step="0.01" value="0.99">
+              </div>
+              <div class="col-sm-6">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <label class="form-label small fw-bold text-muted mb-0">Tono (Pitch):</label>
+                  <span class="badge bg-light text-dark border" id="admin-voice-pitch-label">1.04</span>
+                </div>
+                <input type="range" class="form-range" id="admin-voice-pitch" min="0.95" max="1.10" step="0.01" value="1.04">
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small fw-bold text-muted mb-1">Escribir Frase Personalizada para Probar en Vivo:</label>
+              <div class="input-group">
+                <input type="text" id="admin-voice-custom-text" class="form-control" placeholder="Ej: La cuenta principal del Banco de la Nación es 00-638-002361...">
+                <button class="btn btn-primary px-3 fw-bold" id="btn-admin-speak-custom">
+                  <i class="bi bi-volume-up-fill me-1"></i> Hablar
+                </button>
+              </div>
+            </div>
+
+            <div class="p-3 bg-light rounded-3 border">
+              <small class="text-muted d-block fw-bold mb-1"><i class="bi bi-translate me-1"></i> Vista Previa de la Normalización Fonética:</small>
+              <div id="admin-phonetic-preview" class="small text-dark font-monospace" style="min-height:36px; background:#fff; padding:8px 10px; border-radius:6px; border:1px solid #e2e8f0;">
+                (Escribe o pulsa un botón de prueba para ver cómo la IA traduce los números a palabras habladas)
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <h3 class="fw-bold mb-3 h6"><i class="bi bi-play-circle me-1 text-success"></i> Pruebas de Dictado Inmediato (Casos Reales)</h3>
+            <div class="d-flex flex-column gap-2">
+              <button type="button" class="voice-sample-btn" onclick="testAdminVoice('cuenta_bn')">
+                <div>
+                  <strong>💳 Lectura de Cuenta BN y Códigos Bancarios</strong>
+                  <div class="small text-muted">Prueba cómo lee fluidamente 00-638-002361 y 00-638-025736 sin trabas.</div>
+                </div>
+                <i class="bi bi-play-circle-fill"></i>
+              </button>
+
+              <button type="button" class="voice-sample-btn" onclick="testAdminVoice('tasas_tupa')">
+                <div>
+                  <strong>💰 Lectura de Costos y Tasas TUPA (Soles)</strong>
+                  <div class="small text-muted">Prueba cómo lee S/ 250, S/ 200, S/ 100, S/ 60 y S/ 12 en soles peruanos.</div>
+                </div>
+                <i class="bi bi-play-circle-fill"></i>
+              </button>
+
+              <button type="button" class="voice-sample-btn" onclick="testAdminVoice('carreras')">
+                <div>
+                  <strong>🎓 Nombres de las 4 Carreras Técnicas</strong>
+                  <div class="small text-muted">Prueba la dicción de Computación e Informática, Administración de Negocios Internacionales, Contabilidad y Desarrollo Pesquero y Acuícola.</div>
+                </div>
+                <i class="bi bi-play-circle-fill"></i>
+              </button>
+
+              <button type="button" class="voice-sample-btn" onclick="testAdminVoice('reglamento')">
+                <div>
+                  <strong>⚖️ Reglamento de Notas (13) y Límite de Faltas (30%)</strong>
+                  <div class="small text-muted">Prueba cómo explica desaprobados, DPI y escala de 0 a 20.</div>
+                </div>
+                <i class="bi bi-play-circle-fill"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SECCIÓN: AUDITORÍA DE CONVERSACIONES EN TIEMPO REAL
+         ========================================== -->
+    <section id="auditoria-consultas" class="admin-card mb-4">
+      <div class="admin-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-2">
+          <div style="width:36px; height:36px; background:rgba(245,158,11,0.12); border-radius:10px; display:flex; align-items:center; justify-content:center;">
+            <i class="bi bi-activity text-warning fs-5"></i>
+          </div>
+          <div>
+            <h2 class="mb-0 fw-bold h5">Auditoría de Conversaciones en Tiempo Real</h2>
+            <small class="text-muted">Supervisión académica de consultas de alumnos, intención clasificada y certeza de la IA</small>
+          </div>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <button class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="refreshAuditLog()">
+            <i class="bi bi-arrow-repeat me-1"></i>Actualizar Feed
+          </button>
+        </div>
+      </div>
+
+      <div class="p-3 bg-light border-bottom d-flex gap-3 flex-wrap align-items-center justify-content-between">
+        <div class="input-group" style="max-width: 320px;">
+          <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+          <input type="text" id="audit-filter-search" class="form-control border-start-0" placeholder="Buscar por consulta o intención...">
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <label class="small text-muted fw-bold mb-0">Filtrar por Tema:</label>
+          <select id="audit-filter-topic" class="form-select form-select-sm" style="width: 170px;">
+            <option value="all">Todos los temas</option>
+            <option value="carreras">Carreras Profesionales</option>
+            <option value="admision">Admisión & CEPRE</option>
+            <option value="pagos">Pagos & Vouchers</option>
+            <option value="tramites">Trámites TUPA</option>
+            <option value="reglamento">Reglamento & Notas</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="admin-card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-custom align-middle mb-0">
+            <thead>
+              <tr>
+                <th style="width: 120px;">Hora / Turno</th>
+                <th>Consulta del Estudiante</th>
+                <th style="width: 180px;">Intención Detectada</th>
+                <th style="width: 150px;">Certeza Semántica</th>
+                <th style="width: 120px;">Satisfacción</th>
+                <th style="width: 100px;" class="text-center">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="audit-table-body">
+              <!-- Renderizado dinámicamente desde admin.js -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SECCIÓN: TABLÓN DE ANUNCIOS Y COMUNICADOS
+         ========================================== -->
+    <section id="comunicados" class="admin-card mb-4">
+      <div class="admin-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+          <h2 class="mb-0 h5"><i class="bi bi-megaphone-fill me-2 text-warning"></i> Tablón de Anuncios y Comunicados Institucionales</h2>
+          <small class="text-muted">Los comunicados que agregues aquí se mostrarán de inmediato en el Chatbot para todos los estudiantes.</small>
+        </div>
+        <button class="btn btn-primary btn-sm rounded-pill px-3 shadow-sm" onclick="openCreateAnnouncementModal()" style="background:#13357b; border-color:#13357b;">
+          <i class="bi bi-plus-lg me-1"></i> Publicar Nuevo Comunicado
+        </button>
+      </div>
+      <!-- Barra de Búsqueda de Comunicados -->
+      <div class="p-3 bg-light border-bottom d-flex gap-3 flex-wrap align-items-center justify-content-between">
+        <div class="input-group" style="max-width: 320px;">
+          <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+          <input type="text" id="announcement-filter-search" class="form-control border-start-0" placeholder="Buscar comunicado por título...">
+        </div>
+      </div>
+      <div class="admin-card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-custom align-middle mb-0">
+            <thead>
+              <tr>
+                <th style="width: 110px;">Estado</th>
+                <th style="width: 260px;">Título del Comunicado</th>
+                <th>Resumen e Indicaciones</th>
+                <th style="width: 140px;">Fecha / Enlace</th>
+                <th style="width: 100px;">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="announcements-table-body">
+              <!-- Renderizado dinámicamente con admin.js -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SECCIÓN: TRÁMITES FUT Y MESA DE PARTES VIRTUAL
+         ========================================== -->
+    <section id="tramites-fut" class="admin-card mb-4">
+      <div class="admin-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+          <div class="d-flex align-items-center gap-2">
+            <h2 class="mb-0 h5"><i class="bi bi-file-earmark-check-fill me-2 text-success"></i> Trámites FUT Generados para Mesa de Partes</h2>
+            <span class="badge bg-success-subtle text-success fw-bold" id="badge-fut-count">0 Solicitudes</span>
+          </div>
+          <small class="text-muted">Registro en tiempo real de formatos únicos de trámite (FUT) generados por los alumnos para presentar ante la Dirección General.</small>
+        </div>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <button id="btn-export-fut-csv" class="btn btn-outline-success btn-sm rounded-pill px-3 shadow-sm" title="Exportar FUT a CSV">
+            <i class="bi bi-file-earmark-spreadsheet-fill me-1"></i> Exportar Trámites (CSV)
+          </button>
+          <button id="btn-clear-fut" class="btn btn-outline-danger btn-sm rounded-pill px-3 shadow-sm" title="Limpiar Bandeja FUT">
+            <i class="bi bi-trash3 me-1"></i> Limpiar Bandeja
+          </button>
+        </div>
+      </div>
+      <!-- Barra de Filtro y Búsqueda de FUTs -->
+      <div class="p-3 bg-light border-bottom d-flex gap-3 flex-wrap align-items-center justify-content-between">
+        <div class="input-group" style="max-width: 320px;">
+          <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+          <input type="text" id="fut-filter-search" class="form-control border-start-0" placeholder="Buscar por alumno o DNI...">
+        </div>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <label class="small text-muted fw-bold mb-0">Programa:</label>
+          <select id="fut-filter-carrera" class="form-select form-select-sm" style="width: 170px;">
+            <option value="all">Todas las carreras</option>
+            <option value="apsti">Computación e Informática</option>
+            <option value="ani">Negocios Internac.</option>
+            <option value="conta">Contabilidad</option>
+            <option value="dpa">Pesquería (DPA)</option>
+          </select>
+          <label class="small text-muted fw-bold mb-0">Estado:</label>
+          <select id="fut-filter-estado" class="form-select form-select-sm" style="width: 170px;">
+            <option value="all">Todos los estados</option>
+            <option value="generado">Generado y Descargado</option>
+            <option value="radicado">Enviado a Mesa de Partes</option>
+          </select>
+        </div>
+      </div>
+      <div class="admin-card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-custom table-fut-compact align-middle mb-0">
+            <thead>
+              <tr>
+                <th style="width: 112px;">Fecha</th>
+                <th style="width: 185px;">Solicitante</th>
+                <th style="width: 96px;">DNI</th>
+                <th style="width: 140px;">Programa</th>
+                <th>Trámite / Detalle</th>
+                <th style="width: 158px;">Estado</th>
+                <th style="width: 118px;" class="text-center">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="fut-table-body">
+              <!-- Renderizado dinámicamente con admin.js -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SECCIÓN: HISTORIAL DE ORIENTACIÓN VOCACIONAL
+         ========================================== -->
+    <section id="vocacional" class="admin-card mb-4">
+      <div class="admin-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+          <h2 class="mb-0 h5"><i class="bi bi-compass-fill me-2 text-primary"></i> Evaluaciones de Orientación Vocacional Rendidas</h2>
+          <small class="text-muted">Registro de postulantes que han completado el Test Vocacional Inteligente.</small>
+        </div>
+        <span class="badge bg-primary-subtle text-primary fw-bold" id="badge-tests-count">0 Evaluaciones</span>
+      </div>
+      <!-- Barra de Filtro y Exportación de Vocaciones -->
+      <div class="p-3 bg-light border-bottom d-flex gap-3 flex-wrap align-items-center justify-content-between">
+        <div class="input-group" style="max-width: 320px;">
+          <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+          <input type="text" id="vocational-filter-search" class="form-control border-start-0" placeholder="Buscar por carrera o fecha...">
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <button id="btn-export-vocational-csv" class="btn btn-sm btn-outline-primary rounded-pill px-3 shadow-sm">
+            <i class="bi bi-file-earmark-spreadsheet-fill me-1"></i> Exportar Vocaciones (CSV)
+          </button>
+        </div>
+      </div>
+      <div class="admin-card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-custom align-middle mb-0">
+            <thead>
+              <tr>
+                <th style="width: 150px;">Fecha / Hora</th>
+                <th style="width: 180px;">Carrera Recomendada</th>
+                <th>Especialidad Profesional Detectada</th>
+                <th style="width: 120px;">Afinidad %</th>
+                <th style="width: 130px;">Sinergia 2da</th>
+                <th style="width: 140px;" class="text-center">Respuestas / Detalle</th>
+              </tr>
+            </thead>
+            <tbody id="vocational-table-body">
+              <!-- Renderizado dinámico -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- GESTOR DE BASE DE CONOCIMIENTOS (FAQS) -->
+    <section id="faqs" class="admin-card mb-4">
+      <div class="admin-card-header">
+        <h2 class="h5 mb-0"><i class="bi bi-journal-check me-2 text-primary"></i> Base de Conocimiento Institucional</h2>
+        <button class="btn btn-primary btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#modalAddFaq" onclick="openCreateFaqModal()">
+          <i class="bi bi-plus-lg me-1"></i> Nueva Pregunta / Respuesta
+        </button>
+      </div>
+      <!-- Barra de Filtro y Búsqueda -->
+      <div class="p-3 bg-light border-bottom d-flex gap-3 flex-wrap align-items-center justify-content-between">
+        <div class="input-group" style="max-width: 320px;">
+          <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+          <input type="text" id="faq-filter-search" class="form-control border-start-0" placeholder="Buscar por título o keyword...">
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <label class="small text-muted fw-bold mb-0">Categoría:</label>
+          <select id="faq-filter-category" class="form-select form-select-sm" style="width: 170px;">
+            <option value="all">Todas las categorías</option>
+            <option value="carreras">Carreras Profesionales</option>
+            <option value="admision">Admisión & CEPRE</option>
+            <option value="pagos">Pagos & Vouchers</option>
+            <option value="tramites">Trámites & TUPA</option>
+            <option value="institucional">Institucional</option>
+            <option value="academico">Académico</option>
+            <option value="bienestar">Bienestar Estudiantil</option>
+          </select>
+        </div>
+      </div>
+      <div class="admin-card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-custom">
+            <thead>
+              <tr>
+                <th style="width: 100px;">Tipo</th>
+                <th style="width: 250px;">Título / Tema</th>
+                <th>Palabras Clave (Keywords)</th>
+                <th style="width: 130px;">Categoría</th>
+                <th style="width: 110px;">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="faq-table-body">
+              <!-- Las filas se cargan dinámicamente con admin.js -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- BANDEJA DE CONSULTAS NO RESUELTAS -->
+    <section id="no-resueltas" class="admin-card mb-4">
+      <div class="admin-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-2">
+          <h2 class="mb-0 h5"><i class="bi bi-question-diamond-fill me-2 text-danger"></i> Consultas No Resueltas (Retroalimentación de la IA)</h2>
+          <span class="badge bg-danger-subtle text-danger" id="unresolved-badge-count">Pendientes de Respuesta</span>
+        </div>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <input type="text" id="search-unresolved-input" class="form-control form-control-sm" placeholder="Buscar consulta de estudiante..." style="max-width: 260px;">
+          <button id="btn-clear-all-unresolved" class="btn btn-outline-danger btn-sm rounded-pill px-3 shadow-sm" title="Marcar todas como atendidas">
+            <i class="bi bi-check2-all me-1"></i>Limpiar Bandeja
+          </button>
+        </div>
+      </div>
+      <div class="admin-card-body">
+        <p class="text-muted small mb-3">
+          Aquí aparecen las preguntas escritas por los estudiantes que el chatbot no pudo responder con exactitud o que requieren atención. Puedes convertirlas en nuevas FAQs oficiales con un solo clic.
+        </p>
+        <div id="unresolved-list-container">
+          <!-- Lista generada con JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SECCIÓN: CENTRO DE SEGURIDAD & BLINDAJE ZERO-TRUST
+         ========================================== -->
+    <section id="seguridad" class="admin-card security-center-card mb-4">
+      <div class="admin-card-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <h2 class="mb-0 fw-bold h5"><i class="bi bi-shield-lock-fill me-2 text-warning"></i> Centro de Seguridad & Blindaje Institucional</h2>
+            <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1" id="sec-posture-badge" style="font-size:0.72rem;">
+              <i class="bi bi-shield-check me-1"></i>Blindaje Óptimo (100%)
+            </span>
+          </div>
+          <small class="text-muted">Control de políticas criptográficas SHA-256, escudo anti-fuerza bruta, auto-cierre de sesión y auditoría de accesos.</small>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3 shadow-sm" id="btn-export-security-audit">
+            <i class="bi bi-file-earmark-arrow-down me-1"></i> Exportar Auditoría (.json)
+          </button>
+          <button type="button" class="btn btn-outline-warning btn-sm rounded-pill px-3 shadow-sm" id="btn-unlock-all-bf">
+            <i class="bi bi-unlock-fill me-1"></i> Desbloquear Cuentas
+          </button>
+          <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3 shadow-sm" id="btn-force-logout-all">
+            <i class="bi bi-power me-1"></i> Forzar Cierre de Sesión
+          </button>
+        </div>
+      </div>
+
+      <div class="admin-card-body">
+        <!-- KPIs de Seguridad en Tiempo Real -->
+        <div class="row g-3 mb-4">
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="sec-kpi-tile sec-kpi-score p-3 rounded-4 border h-100">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="small fw-semibold text-muted">Índice de Blindaje</span>
+                <span class="sec-kpi-icon bg-success-subtle text-success"><i class="bi bi-shield-fill-check"></i></span>
+              </div>
+              <div class="d-flex align-items-baseline gap-2">
+                <span class="h2 fw-bold text-success mb-0" id="sec-kpi-score-val">100%</span>
+                <small class="fw-semibold text-success" id="sec-kpi-level-val">ÓPTIMO</small>
+              </div>
+              <div class="progress mt-2" style="height: 6px; border-radius: 99px;">
+                <div class="progress-bar bg-success" id="sec-kpi-score-bar" style="width: 100%; transition: width 0.4s ease;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="sec-kpi-tile p-3 rounded-4 border h-100">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="small fw-semibold text-muted">Cifrado de Credenciales</span>
+                <span class="sec-kpi-icon bg-primary-subtle text-primary"><i class="bi bi-key-fill"></i></span>
+              </div>
+              <div class="h4 fw-bold text-primary mb-1">SHA-256</div>
+              <small class="text-muted">WebCrypto nativo · Cero puertas traseras</small>
+            </div>
+          </div>
+
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="sec-kpi-tile p-3 rounded-4 border h-100">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="small fw-semibold text-muted">Escudo Anti-Fuerza Bruta</span>
+                <span class="sec-kpi-icon bg-danger-subtle text-danger"><i class="bi bi-bricks"></i></span>
+              </div>
+              <div class="d-flex align-items-baseline gap-2">
+                <span class="h2 fw-bold text-danger mb-0" id="sec-kpi-locks-count">0</span>
+                <small class="text-muted">bloqueo(s) activos</small>
+              </div>
+              <small class="text-muted d-block mt-1" id="sec-kpi-bf-summary">Límite: 5 intentos / 15 min</small>
+            </div>
+          </div>
+
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="sec-kpi-tile p-3 rounded-4 border h-100">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="small fw-semibold text-muted">Eventos Auditados</span>
+                <span class="sec-kpi-icon bg-warning-subtle text-warning"><i class="bi bi-journal-check"></i></span>
+              </div>
+              <div class="d-flex align-items-baseline gap-2">
+                <span class="h2 fw-bold text-dark mb-0" id="sec-kpi-events-count">0</span>
+                <small class="text-muted">registros SQL</small>
+              </div>
+              <small class="text-muted d-block mt-1">Último control: <span id="sec-kpi-timeout-label">30 min</span></small>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-4">
+          <!-- Columna Izquierda: Políticas Configurables -->
+          <div class="col-lg-6">
+            <div class="p-4 rounded-4 border sec-panel-box h-100">
+              <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                <div>
+                  <h3 class="fw-bold mb-0 h6"><i class="bi bi-sliders text-primary me-2"></i>Políticas de Seguridad Institucional</h3>
+                  <small class="text-muted">Los cambios se guardan en SQL/LocalStorage y se aplican inmediatamente.</small>
+                </div>
+                <span class="badge bg-primary-subtle text-primary rounded-pill">Zero-Trust</span>
+              </div>
+
+              <div class="row g-3 mb-3">
+                <div class="col-sm-6">
+                  <label for="sec-max-attempts" class="form-label small fw-semibold">Máx. Intentos Fallidos</label>
+                  <select id="sec-max-attempts" class="form-select form-select-sm">
+                    <option value="3">3 intentos (Máxima Seguridad)</option>
+                    <option value="5" selected>5 intentos (Estándar Institucional)</option>
+                    <option value="7">7 intentos (Moderado)</option>
+                  </select>
+                </div>
+                <div class="col-sm-6">
+                  <label for="sec-lock-minutes" class="form-label small fw-semibold">Duración de Bloqueo</label>
+                  <select id="sec-lock-minutes" class="form-select form-select-sm">
+                    <option value="10">10 minutos</option>
+                    <option value="15" selected>15 minutos (Recomendado)</option>
+                    <option value="30">30 minutos</option>
+                    <option value="60">60 minutos (Estricto)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label for="sec-session-timeout" class="form-label small fw-semibold">Auto-cierre de Sesión por Inactividad</label>
+                <select id="sec-session-timeout" class="form-select form-select-sm">
+                  <option value="15">15 minutos sin actividad</option>
+                  <option value="30" selected>30 minutos sin actividad (Recomendado)</option>
+                  <option value="60">60 minutos sin actividad</option>
+                  <option value="0">Desactivado (Solo cierre manual)</option>
+                </select>
+              </div>
+
+              <div class="d-flex flex-column gap-2 mb-4">
+                <div class="form-check form-switch p-2 ps-5 rounded-3 border sec-switch-item">
+                  <input class="form-check-input" type="checkbox" role="switch" id="sec-enforce-strong-pwd" checked>
+                  <label class="form-check-label small fw-semibold d-block" for="sec-enforce-strong-pwd">Exigir contraseñas seguras en nuevos registros</label>
+                  <small class="text-muted d-block" style="font-size:0.73rem;">Valida longitud mínima y fortaleza criptográfica antes de crear cuentas.</small>
+                </div>
+
+                <div class="form-check form-switch p-2 ps-5 rounded-3 border sec-switch-item">
+                  <input class="form-check-input" type="checkbox" role="switch" id="sec-require-invite" checked>
+                  <label class="form-check-label small fw-semibold d-block" for="sec-require-invite">Registro docente restringido por enlace oficial</label>
+                  <small class="text-muted d-block" style="font-size:0.73rem;">Impide altas públicas sin token institucional autorizado por Dirección.</small>
+                </div>
+
+                <div class="form-check form-switch p-2 ps-5 rounded-3 border sec-switch-item">
+                  <input class="form-check-input" type="checkbox" role="switch" id="sec-strict-audit" checked>
+                  <label class="form-check-label small fw-semibold d-block" for="sec-strict-audit">Auditoría estricta de sesiones y cambios</label>
+                  <small class="text-muted d-block" style="font-size:0.73rem;">Registra IP, usuario, fecha y acción de cada evento en la tabla <code>audit_logs</code>.</small>
+                </div>
+
+                <div class="form-check form-switch p-2 ps-5 rounded-3 border sec-switch-item">
+                  <input class="form-check-input" type="checkbox" role="switch" id="sec-enforce-inst-email" checked>
+                  <label class="form-check-label small fw-semibold d-block" for="sec-enforce-inst-email">Exigir correo institucional autorizado (Bloquear Gmail/temporales)</label>
+                  <small class="text-muted d-block" style="font-size:0.73rem;">Impide registros o recuperaciones con correos personales o temporales ("no correo cualquiera"); admite solo dominios del Dashboard.</small>
+                </div>
+
+                <div class="form-check form-switch p-2 ps-5 rounded-3 border sec-switch-item">
+                  <input class="form-check-input" type="checkbox" role="switch" id="sec-require-admin-recovery" checked>
+                  <label class="form-check-label small fw-semibold d-block" for="sec-require-admin-recovery">Exigir autorización del Administrador al recuperar clave</label>
+                  <small class="text-muted d-block" style="font-size:0.73rem;">Las solicitudes ingresan al Dashboard en estado <code>ESPERANDO_ADMIN</code> hasta aprobarse en SQL (jamás muestra códigos al público).</small>
+                </div>
+              </div>
+
+              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <small class="text-muted" id="sec-last-updated-label" style="font-size:0.74rem;"><i class="bi bi-clock-history me-1"></i>Política activa sincronizada</small>
+                <button type="button" class="btn btn-primary btn-sm rounded-pill px-4 fw-semibold shadow-sm" id="btn-save-security-policy" style="background:#0f3380; border-color:#0f3380;">
+                  <i class="bi bi-shield-check me-1"></i> Guardar Políticas de Seguridad
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Columna Derecha: Escudo en Vivo + Checklist + Eventos -->
+          <div class="col-lg-6 d-flex flex-column gap-3">
+            <!-- Checklist de Cumplimiento -->
+            <div class="p-3 p-lg-4 rounded-4 border sec-panel-box">
+              <h3 class="fw-bold mb-2 h6"><i class="bi bi-list-check text-success me-2"></i>Verificación de Blindaje Institucional</h3>
+              <ul class="list-unstyled small mb-0 d-flex flex-column gap-2" id="sec-checklist-container">
+                <!-- Renderizado dinámicamente desde admin.js -->
+              </ul>
+            </div>
+
+            <!-- Cuentas Bloqueadas por Fuerza Bruta -->
+            <div class="p-3 p-lg-4 rounded-4 border sec-panel-box">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <h3 class="fw-bold mb-0 h6"><i class="bi bi-lock-fill text-danger me-2"></i>Bloqueos Anti-Fuerza Bruta Activos</h3>
+                <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill px-2 py-0" id="btn-refresh-security-panel">
+                  <i class="bi bi-arrow-clockwise me-1"></i>Actualizar
+                </button>
+              </div>
+              <div id="sec-locks-container" class="small text-muted">
+                <!-- Renderizado dinámicamente desde admin.js -->
+              </div>
+            </div>
+
+            <!-- Monitor Rápido de Alertas de Seguridad -->
+            <div class="p-3 p-lg-4 rounded-4 border sec-panel-box">
+              <h3 class="fw-bold mb-2 h6"><i class="bi bi-radar text-primary me-2"></i>Últimos Eventos de Seguridad</h3>
+              <div id="sec-recent-events-container" class="d-flex flex-column gap-2" style="max-height: 210px; overflow-y: auto;">
+                <!-- Renderizado dinámicamente desde admin.js -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SECCIÓN: CONFIGURACIÓN AVANZADA DEL SISTEMA & IA
+         ========================================== -->
+    <section id="configuracion" class="admin-card config-pro-card mb-4">
+      <div class="admin-card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+          <h2 class="mb-0 fw-bold h5"><i class="bi bi-sliders2-vertical me-2 text-primary"></i> Configuración Avanzada del Sistema & Motor IA</h2>
+          <small class="text-muted">Administración del motor generativo Gemini, verificación de cuentas oficiales del Banco de la Nación y respaldos.</small>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+          <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3 shadow-sm" id="btn-export-full-backup">
+            <i class="bi bi-cloud-download me-1"></i> Respaldo Total (.json)
+          </button>
+        </div>
+      </div>
+      <div class="admin-card-body">
+        <div class="row g-4">
+          <!-- Bloque 1: Motor de Inteligencia Artificial -->
+          <div class="col-lg-7">
+            <div class="p-4 rounded-4 border sec-panel-box h-100">
+              <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                <h3 class="fw-bold mb-0 h6"><i class="bi bi-stars text-primary me-1"></i> Google Gemini API Key (Motor Generativo Opcional)</h3>
+                <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="btn btn-xs btn-outline-primary rounded-pill px-2 py-1" style="font-size:0.75rem;">
+                  <i class="bi bi-box-arrow-up-right me-1"></i>Obtener clave en Google AI Studio
+                </a>
+              </div>
+              <p class="text-muted small mb-3">
+                El chatbot opera con un <strong>motor semántico NLP institucional integrado 100% autónomo</strong> (sin costo y sin caídas). Si deseas activar respuestas generativas avanzadas con Google Gemini, configura tu clave aquí:
+              </p>
+              <div class="input-group mb-3">
+                <span class="input-group-text bg-light"><i class="bi bi-key text-primary"></i></span>
+                <input type="password" id="gemini-api-key" class="form-control" placeholder="AIzaSy..." autocomplete="off">
+                <button class="btn btn-outline-secondary" type="button" id="btn-toggle-key-visibility" title="Mostrar u ocultar clave">
+                  <i class="bi bi-eye" id="icon-toggle-key"></i>
+                </button>
+                <button class="btn btn-primary px-3 fw-semibold" id="btn-save-gemini-key" style="background:#0f3380; border-color:#0f3380;">Guardar Clave</button>
+              </div>
+              <div class="row g-2 align-items-end mb-3">
+                <div class="col-sm-6">
+                  <label for="gemini-model-select" class="form-label small fw-semibold text-muted mb-1">Modelo Gemini Preferido:</label>
+                  <select id="gemini-model-select" class="form-select form-select-sm">
+                    <option value="auto">⚡ Detección Automática (Recomendado • Gemini 2.5)</option>
+                    <option value="gemini-2.5-flash">gemini-2.5-flash (Rápido y Balanceado)</option>
+                    <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Ultra Ligero)</option>
+                    <option value="gemini-2.5-pro">gemini-2.5-pro (Razonamiento Complejo)</option>
+                  </select>
+                </div>
+                <div class="col-sm-6">
+                  <button class="btn btn-outline-success btn-sm rounded-pill px-3 w-100 fw-semibold" id="btn-test-gemini-key" style="height:31px;">
+                    <i class="bi bi-lightning-charge-fill me-1"></i> Probar Conexión en Vivo
+                  </button>
+                </div>
+              </div>
+              <div id="gemini-test-result" class="mt-2" style="display: none;"></div>
+
+              <!-- Verificación de Cuentas Bancarias Oficiales en Producción -->
+              <div class="mt-4 pt-3 border-top">
+                <h3 class="fw-bold small mb-2 text-dark"><i class="bi bi-bank2 text-warning me-1"></i> Verificación de Cuentas Oficiales Banco de la Nación (Anti-Confusión)</h3>
+                <div class="row g-2">
+                  <div class="col-sm-6">
+                    <div class="p-2 px-3 rounded-3 border" style="background: rgba(15, 51, 128, 0.05); border-color: rgba(15, 51, 128, 0.2) !important;">
+                      <small class="d-block fw-bold text-primary" style="font-size:0.71rem;">CUENTA 1 · MATRÍCULA & TUPA</small>
+                      <code class="fw-bold fs-6 text-dark">00-638-002361</code>
+                      <small class="d-block text-muted" style="font-size:0.70rem;">Matrícula S/ 250 · Suficiencia · Títulos</small>
+                    </div>
+                  </div>
+                  <div class="col-sm-6">
+                    <div class="p-2 px-3 rounded-3 border" style="background: rgba(5, 150, 105, 0.06); border-color: rgba(5, 150, 105, 0.25) !important;">
+                      <small class="d-block fw-bold text-success" style="font-size:0.71rem;">CUENTA 2 · INGLÉS & PRODUCTIVAS</small>
+                      <code class="fw-bold fs-6 text-dark">00-638-025736</code>
+                      <small class="d-block text-muted" style="font-size:0.70rem;">Inglés S/ 400 · 2 copias en Tesorería</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <small class="text-muted d-block mt-3"><i class="bi bi-shield-lock me-1"></i>La clave API se cifra/aisla localmente en tu navegador y nunca se expone en el código fuente público.</small>
+            </div>
+          </div>
+
+          <!-- Bloque 2: Estado de Módulos y Mantenimiento -->
+          <div class="col-lg-5 d-flex flex-column gap-3">
+            <div class="p-4 rounded-4 border sec-panel-box">
+              <h3 class="fw-bold mb-3 h6"><i class="bi bi-hdd-stack-fill text-success me-2"></i> Estado de Servicios Institucionales</h3>
+              <ul class="list-unstyled small mb-0 d-flex flex-column gap-2">
+                <li class="d-flex justify-content-between align-items-center">
+                  <span><i class="bi bi-check2-circle text-success me-2"></i>Base Oficial TUPA 2026 (66 ítems)</span>
+                  <span class="badge bg-success-subtle text-success rounded-pill">Activa</span>
+                </li>
+                <li class="d-flex justify-content-between align-items-center">
+                  <span><i class="bi bi-check2-circle text-success me-2"></i>Escudo Anti-Confusión Cuentas BN</span>
+                  <span class="badge bg-success-subtle text-success rounded-pill">Verificado</span>
+                </li>
+                <li class="d-flex justify-content-between align-items-center">
+                  <span><i class="bi bi-check2-circle text-success me-2"></i>4 Carreras Públicas y Plana Docente</span>
+                  <span class="badge bg-success-subtle text-success rounded-pill">Cargadas</span>
+                </li>
+                <li class="d-flex justify-content-between align-items-center">
+                  <span><i class="bi bi-check2-circle text-success me-2"></i>Test Vocacional Adaptativo</span>
+                  <span class="badge bg-success-subtle text-success rounded-pill">Operativo</span>
+                </li>
+                <li class="d-flex justify-content-between align-items-center">
+                  <span><i class="bi bi-check2-circle text-success me-2"></i>Motor de Voz y Padrón DNI</span>
+                  <span class="badge bg-success-subtle text-success rounded-pill">Conectado</span>
+                </li>
+                <li class="d-flex justify-content-between align-items-center pt-1 border-top">
+                  <span><i class="bi bi-cloud-check-fill text-primary me-2"></i>Base de Datos Cloud Firestore (Nube)</span>
+                  <span id="cfg-cloud-firestore-badge" class="badge bg-secondary-subtle text-secondary rounded-pill">Verificando...</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="p-4 rounded-4 border sec-panel-box">
+              <h3 class="fw-bold text-danger mb-2 h6"><i class="bi bi-arrow-counterclockwise me-2"></i> Reinicio Operativo de Estadísticas</h3>
+              <p class="small text-muted mb-3">Reinicia a cero los contadores, tests vocacionales y auditorías acumuladas para iniciar un nuevo período académico oficial:</p>
+              <button id="btn-reset-stats-zero" class="btn btn-outline-danger btn-sm rounded-pill w-100 fw-semibold mb-2">
+                <i class="bi bi-arrow-clockwise me-1"></i> Reiniciar Métricas y Registros a Cero (0)
+              </button>
+              <button id="btn-factory-handover-zero" class="btn btn-danger btn-sm rounded-pill w-100 fw-semibold shadow-sm">
+                <i class="bi bi-stars me-1"></i> Dejar Sistema Web en 0 como Nuevo para Entrega
+              </button>
+            </div>
+          </div>
+
+          <!-- Bloque 3: Gobernanza de Correos Institucionales & Recuperación Conectada al Dashboard -->
+          <div class="col-12">
+            <div id="cfg-email-governance-box" class="p-4 rounded-4 border sec-panel-box cfg-gov-card">
+              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <div>
+                  <h3 class="fw-bold mb-1 text-dark h6">
+                    <i class="bi bi-envelope-at-fill text-primary me-2"></i>Gobernanza de Correos Institucionales &amp; Recuperación Conectada al Dashboard
+                  </h3>
+                  <small class="text-muted">Controla qué dominios admite el sistema ("no correo cualquiera"), sincroniza el correo del Administrador supervisor y define si la recuperación de contraseñas exige aprobación previa en el Dashboard.</small>
+                </div>
+                <span id="cfg-email-gov-badge" class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1">
+                  <i class="bi bi-shield-check me-1"></i>Solo @ieshercar.edu.pe
+                </span>
+              </div>
+
+              <div class="row g-3 mb-3">
+                <div class="col-md-4">
+                  <label for="cfg-admin-email" class="form-label small fw-semibold mb-1">Correo del Administrador Supervisor (Dashboard):</label>
+                  <div class="input-group input-group-sm">
+                    <span class="input-group-text"><i class="bi bi-person-fill-gear"></i></span>
+                    <input type="email" id="cfg-admin-email" class="form-control font-monospace" placeholder="admin@ieshercar.edu.pe">
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <label for="cfg-institutional-inbox" class="form-label small fw-semibold mb-1">Buzón Oficial / Mesa de Partes:</label>
+                  <div class="input-group input-group-sm">
+                    <span class="input-group-text"><i class="bi bi-inbox-fill"></i></span>
+                    <input type="email" id="cfg-institutional-inbox" class="form-control font-monospace" placeholder="ieshercar@ieshercar.edu.pe">
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <label for="cfg-allowed-domains" class="form-label small fw-semibold mb-1">Dominios Institucionales Permitidos (separados por coma):</label>
+                  <div class="input-group input-group-sm">
+                    <span class="input-group-text">@</span>
+                    <input type="text" id="cfg-allowed-domains" class="form-control font-monospace" placeholder="ieshercar.edu.pe">
+                  </div>
+                </div>
+              </div>
+
+              <div class="row g-2 mb-3">
+                <div class="col-lg-4">
+                  <div class="form-check form-switch p-2 ps-5 rounded-3 border sec-switch-item h-100">
+                    <input class="form-check-input" type="checkbox" role="switch" id="cfg-enforce-inst-email" checked>
+                    <label class="form-check-label small fw-semibold d-block" for="cfg-enforce-inst-email">Bloquear Gmail / personales</label>
+                    <small class="text-muted d-block" style="font-size:0.71rem;">Solo acepta cuentas del dominio oficial configurado.</small>
+                  </div>
+                </div>
+                <div class="col-lg-4">
+                  <div class="form-check form-switch p-2 ps-5 rounded-3 border sec-switch-item h-100">
+                    <input class="form-check-input" type="checkbox" role="switch" id="cfg-notify-admin-cc" checked>
+                    <label class="form-check-label small fw-semibold d-block" for="cfg-notify-admin-cc">CC automático al Admin en Gmail</label>
+                    <small class="text-muted d-block" style="font-size:0.71rem;">Incluye copia al Administrador supervisor al enviar códigos.</small>
+                  </div>
+                </div>
+                <div class="col-lg-4">
+                  <div class="form-check form-switch p-2 ps-5 rounded-3 border sec-switch-item h-100">
+                    <input class="form-check-input" type="checkbox" role="switch" id="cfg-require-admin-recovery" checked>
+                    <label class="form-check-label small fw-semibold d-block" for="cfg-require-admin-recovery">Validación Admin en Panel SQL</label>
+                    <small class="text-muted d-block" style="font-size:0.71rem;">Oculta códigos en Login y exige validación en el Panel o Webhook real.</small>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Aviso discreto cuando se abre desde file:// en lugar de hosting sincronizado -->
+              <div id="admin-file-origin-warning" class="alert alert-warning py-2 px-3 mb-3 rounded-3 small d-none align-items-start gap-2" style="font-size: 0.76rem;">
+                <i class="bi bi-exclamation-triangle-fill fs-6 mt-1"></i>
+                <div>
+                  <strong>Estás en archivo local (<code>file://</code>):</strong> Tus datos SQL aquí quedan aislados en tu navegador. Para sincronizar en vivo entre Login, Dashboard, celular y correos reales, abre <a href="https://hc-student-hub.web.app/admin.html" target="_blank" rel="noopener noreferrer" class="fw-bold text-decoration-underline">https://hc-student-hub.web.app/admin.html</a>.
+                </div>
+              </div>
+
+              <!-- Puente Real Automático de Correos (EmailJS Sin CORS / Google Apps Script / API MySQL) -->
+              <div class="p-3 mb-3 rounded-3 border bg-white">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                  <span class="small fw-bold text-dark">
+                    <i class="bi bi-cloud-check-fill text-primary me-1"></i>Envío Automático Real de Correos:
+                  </span>
+                  <div class="btn-group btn-group-sm" role="group" aria-label="Método de envío de correo">
+                    <button type="button" class="btn btn-primary fw-semibold" id="btn-tab-emailjs-channel">
+                      <i class="bi bi-envelope-check-fill me-1"></i>EmailJS (Gmail Sin CORS)
+                    </button>
+                    <button type="button" class="btn btn-outline-primary fw-semibold" id="btn-tab-webhook-channel">
+                      <i class="bi bi-code-slash me-1"></i>Apps Script / MySQL-PHP
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Opción 1: EmailJS (Funciona en file:// y https:// sin errores CORS ni scripts) -->
+                <div id="cfg-channel-emailjs-pane">
+                  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                    <small class="text-success fw-semibold"><i class="bi bi-stars me-1"></i>Sin código ni errores CORS (200 correos/mes gratis con tu Gmail · funciona incluso en local)</small>
+                    <button type="button" class="btn btn-xs btn-outline-primary rounded-pill px-2 py-1" id="btn-toggle-emailjs-guide">
+                      <i class="bi bi-book me-1"></i>Cómo sacar las 3 claves gratis
+                    </button>
+                  </div>
+                  <div class="row g-2 mb-2">
+                    <div class="col-md-4">
+                      <label for="cfg-emailjs-service" class="form-label small fw-semibold mb-1" style="font-size: 0.72rem;">Service ID:</label>
+                      <input type="text" id="cfg-emailjs-service" class="form-control form-control-sm font-monospace" placeholder="ej. default_service o service_xxx">
+                    </div>
+                    <div class="col-md-4">
+                      <label for="cfg-emailjs-template" class="form-label small fw-semibold mb-1" style="font-size: 0.72rem;">Template ID:</label>
+                      <input type="text" id="cfg-emailjs-template" class="form-control form-control-sm font-monospace" placeholder="ej. template_ei2gybk">
+                    </div>
+                    <div class="col-md-4">
+                      <label for="cfg-emailjs-pubkey" class="form-label small fw-semibold mb-1" style="font-size: 0.72rem;">Public Key:</label>
+                      <input type="text" id="cfg-emailjs-pubkey" class="form-control form-control-sm font-monospace" placeholder="ej. Tu Public Key (Account)">
+                    </div>
+                  </div>
+                  <div class="input-group input-group-sm">
+                    <span class="input-group-text"><i class="bi bi-envelope-check"></i></span>
+                    <input type="email" id="cfg-emailjs-test-to" class="form-control font-monospace" placeholder="Tu correo real para prueba (ej. tucorreo@gmail.com)">
+                    <button type="button" class="btn btn-primary fw-semibold text-nowrap" id="btn-test-emailjs" style="background:#0f3380; border-color:#0f3380;">
+                      <i class="bi bi-send-check me-1"></i>Probar Envío EmailJS
+                    </button>
+                  </div>
+                  <div id="cfg-emailjs-test-result" class="mt-2 small" style="font-size: 0.74rem; display: none;"></div>
+                  <div id="cfg-emailjs-guide-panel" class="mt-2 p-3 rounded-3 border bg-light small text-muted" style="display: none; font-size: 0.74rem; line-height: 1.55;">
+                    <strong class="text-dark d-block mb-1"><i class="bi bi-check2-circle text-success me-1"></i>Activación en 1 minuto + Plantilla HTML Profesional:</strong>
+                    1. En <a href="https://dashboard.emailjs.com" target="_blank" rel="noopener noreferrer" class="fw-bold">emailjs.com</a> → <strong>Email Services → Add New Service → Gmail → Connect Account</strong> (copia tu <code>Service ID</code> o usa <code>default_service</code>).<br>
+                    2. En <strong>Email Templates</strong>: en <em>Subject</em> pon <code>{{title}}</code> y en <em>To Email</em> pon <strong><code>{{email}}</code></strong> (muy importante para que le llegue a cada docente/usuario y no a un solo correo fijo).<br>
+                    3. Abre <strong>Edit Content → Source code (&lt;&gt;)</strong> y pega el diseño oficial de abajo para que el correo llegue con formato institucional limpio:<br>
+                    <!-- Vista previa en vivo del correo de verificación -->
+                    <div id="cfg-email-visual-preview" class="my-3 mx-auto border rounded-4 overflow-hidden shadow-sm bg-white" style="max-width: 480px;">
+                      <div style="background: linear-gradient(135deg, #091938 0%, #1646b0 100%); color: #ffffff; padding: 16px 20px;">
+                        <span style="display:inline-block;background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.22);border-radius:99px;padding:3px 9px;font-size:0.64rem;text-transform:uppercase;letter-spacing:0.8px;color:#fde047;font-weight:800;">IESTP &quot;Hermanos Cárcamo&quot; &bull; Paita</span>
+                        <div style="font-size:1.02rem;font-weight:800;margin-top:6px;">Código de Verificación Institucional</div>
+                        <div style="font-size:0.72rem;color:#dbeafe;">Notificación Oficial &bull; Sistema HercarBot IA</div>
+                      </div>
+                      <div style="padding:18px 20px;color:#1e293b;font-size:0.78rem;line-height:1.55;">
+                        <div>Hola <strong style="color:#091938;">{{name}}</strong>:</div>
+                        <div class="mt-1">Recibimos una solicitud para verificar o restablecer tu acceso en <strong>HercarBot IA</strong>. Usa este código seguro:</div>
+                        <div class="my-3 text-center py-3 px-3 rounded-3" style="background:#eff6ff;border:1.5px solid #bfdbfe;">
+                          <div style="font-size:0.66rem;text-transform:uppercase;color:#1e3a8a;font-weight:800;letter-spacing:0.8px;margin-bottom:8px;">Tu Código Seguro de 6 Dígitos</div>
+                          <div class="d-inline-flex gap-1 justify-content-center flex-wrap font-monospace" style="font-size:1.25rem;font-weight:800;color:#091938;">
+                            <span style="display:inline-block;padding:6px 12px;background:#ffffff;border:2px solid #1646b0;border-radius:10px;letter-spacing:6px;">{{otp_code}}</span>
+                          </div>
+                          <div style="font-size:0.7rem;color:#475569;margin-top:8px;">Vigencia: <strong>15 minutos</strong> &bull; {{time}}</div>
+                        </div>
+                        <div class="p-2 px-3 rounded-3 border bg-light mb-3" style="font-size:0.72rem;">
+                          <div class="d-flex justify-content-between py-1 border-bottom"><span class="fw-semibold">Destinatario:</span><span class="font-monospace">{{email}}</span></div>
+                          <div class="d-flex justify-content-between pt-1"><span class="fw-semibold">Supervisión Admin:</span><span class="font-monospace">{{admin_email}}</span></div>
+                        </div>
+                        <div class="text-center mb-3">
+                          <span class="d-inline-block rounded-pill px-4 py-2 fw-bold text-white" style="background:#0f3380;font-size:0.75rem;">Ingresar al Portal Institucional &rarr;</span>
+                        </div>
+                        <div class="p-2 px-3 rounded-3" style="background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:0.7rem;">
+                          <strong>Aviso de Seguridad:</strong> Nunca compartas este código por llamadas ni redes sociales.
+                        </div>
+                      </div>
+                      <div style="background:#f8fafc;border-top:1px solid #e2e8f0;padding:10px 18px;font-size:0.68rem;color:#64748b;text-align:center;">
+                        IESTP &quot;Hermanos Cárcamo&quot; &bull; Av. Miguel Grau Mz. A Lt. 01, Paita, Piura
+                      </div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <span class="fw-bold text-dark">Código HTML Ejecutivo para pegar en EmailJS (&lt;&gt; Source Code):</span>
+                      <button type="button" class="btn btn-xs btn-primary rounded-pill px-2 py-1" id="btn-copy-emailjs-html">
+                        <i class="bi bi-clipboard me-1"></i>Copiar HTML del Correo
+                      </button>
+                    </div>
+                    <pre id="emailjs-html-template-snippet" class="mb-0 p-2 rounded border bg-white font-monospace" style="font-size: 0.68rem; max-height: 150px; overflow: auto;">&lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellspacing=&quot;0&quot; cellpadding=&quot;0&quot; style=&quot;background:#f1f5f9;padding:24px 12px;font-family:'Segoe UI',Arial,sans-serif;&quot;&gt;
+  &lt;tr&gt;&lt;td align=&quot;center&quot;&gt;
+    &lt;table role=&quot;presentation&quot; width=&quot;100%&quot; cellspacing=&quot;0&quot; cellpadding=&quot;0&quot; style=&quot;max-width:560px;background:#ffffff;border:1px solid #cbd5e1;border-radius:18px;overflow:hidden;&quot;&gt;
+      &lt;tr&gt;&lt;td style=&quot;background:#0b2459;background:linear-gradient(135deg,#091938 0%,#1646b0 100%);padding:22px 26px;color:#ffffff;&quot;&gt;
+        &lt;div style=&quot;display:inline-block;background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.22);border-radius:99px;padding:4px 10px;font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#fde047;&quot;&gt;IESTP Hermanos Cárcamo &bull; Paita&lt;/div&gt;
+        &lt;h1 style=&quot;margin:10px 0 4px;font-size:20px;font-weight:800;color:#ffffff;&quot;&gt;{{title}}&lt;/h1&gt;
+        &lt;div style=&quot;font-size:12px;color:#dbeafe;&quot;&gt;Notificación Oficial &bull; Sistema HercarBot IA&lt;/div&gt;
+      &lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td style=&quot;padding:24px 26px 8px;color:#1e293b;font-size:14px;line-height:1.65;&quot;&gt;
+        &lt;p style=&quot;margin:0 0 12px;&quot;&gt;Hola, &lt;strong style=&quot;color:#091938;&quot;&gt;{{name}}&lt;/strong&gt;:&lt;/p&gt;
+        &lt;p style=&quot;margin:0 0 16px;&quot;&gt;{{message}}&lt;/p&gt;
+        &lt;div style=&quot;background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:14px;padding:18px;text-align:center;margin:16px 0;&quot;&gt;
+          &lt;div style=&quot;font-size:11px;text-transform:uppercase;letter-spacing:1.1px;color:#1e3a8a;font-weight:800;margin-bottom:8px;&quot;&gt;Tu Código Seguro (6 dígitos)&lt;/div&gt;
+          &lt;div style=&quot;display:inline-block;background:#ffffff;border:2px solid #1646b0;border-radius:10px;padding:10px 22px;font-size:28px;font-weight:800;letter-spacing:8px;color:#091938;font-family:Consolas,monospace;&quot;&gt;{{otp_code}}&lt;/div&gt;
+          &lt;div style=&quot;font-size:12px;color:#475569;margin-top:10px;&quot;&gt;Válido por &lt;strong&gt;15 minutos&lt;/strong&gt; &bull; {{time}}&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div style=&quot;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;font-size:12px;color:#334155;margin-bottom:16px;&quot;&gt;
+          &lt;strong&gt;Destinatario:&lt;/strong&gt; {{email}}&lt;br&gt;
+          &lt;strong&gt;Supervisión:&lt;/strong&gt; {{admin_email}}
+        &lt;/div&gt;
+        &lt;div style=&quot;text-align:center;margin:18px 0;&quot;&gt;
+          &lt;a href=&quot;https://hc-student-hub.web.app/login.html&quot; style=&quot;display:inline-block;background:#0f3380;color:#ffffff;text-decoration:none;font-size:13px;font-weight:700;padding:12px 24px;border-radius:99px;&quot;&gt;Ingresar al Portal Institucional &rarr;&lt;/a&gt;
+        &lt;/div&gt;
+        &lt;div style=&quot;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:11px 14px;font-size:12px;color:#92400e;&quot;&gt;
+          &lt;strong&gt;Aviso de Seguridad:&lt;/strong&gt; Por protección nunca compartas este código con terceros.
+        &lt;/div&gt;
+      &lt;/td&gt;&lt;/tr&gt;
+      &lt;tr&gt;&lt;td style=&quot;background:#f8fafc;padding:14px 26px;border-top:1px solid #e2e8f0;font-size:11px;color:#64748b;text-align:center;&quot;&gt;IESTP &amp;quot;Hermanos Cárcamo&amp;quot; &bull; Av. Miguel Grau Mz. A Lt. 01, Paita &bull; {{admin_email}}&lt;/td&gt;&lt;/tr&gt;
+    &lt;/table&gt;
+  &lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;</pre>
+                  </div>
+                </div>
+
+                <!-- Opción 2: Google Apps Script / Webhook personalizado -->
+                <div id="cfg-channel-webhook-pane" style="display: none;">
+                  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                    <label for="cfg-recovery-webhook-url" class="form-label small fw-bold mb-0 text-dark">
+                      Webhook Apps Script / Servidor MySQL-PHP:
+                    </label>
+                    <button type="button" class="btn btn-xs btn-outline-primary rounded-pill px-2 py-1" id="btn-toggle-webhook-guide">
+                      <i class="bi bi-code-slash me-1"></i>Ver Script Gratis de Google / MySQL
+                    </button>
+                  </div>
+                  <div class="input-group input-group-sm">
+                    <span class="input-group-text"><i class="bi bi-link-45deg"></i></span>
+                    <input type="text" id="cfg-recovery-webhook-url" class="form-control font-monospace" placeholder="Opcional: URL .../exec o ID AKfycb... de Google Apps Script">
+                    <button type="button" class="btn btn-outline-primary fw-semibold text-nowrap" id="btn-test-recovery-webhook" title="Probar conexión y envío real de correo al Administrador">
+                      <i class="bi bi-send-check me-1"></i>Probar Webhook
+                    </button>
+                  </div>
+                  <div id="cfg-webhook-test-result" class="mt-1 small" style="font-size: 0.74rem; display: none;"></div>
+                  <div id="cfg-webhook-guide-panel" class="mt-2 p-2 p-md-3 rounded-3 border bg-light" style="display: none;">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                      <strong class="small text-primary">Script gratuito sin errores para Gmail (pegar en script.google.com):</strong>
+                      <button type="button" class="btn btn-xs btn-primary rounded-pill px-2 py-0" id="btn-copy-apps-script">
+                        <i class="bi bi-clipboard me-1"></i>Copiar Código
+                      </button>
+                    </div>
+                    <pre id="apps-script-otp-snippet" class="mb-2 p-2 rounded border bg-white font-monospace" style="font-size: 0.70rem; overflow-x: auto;">// 1) Selecciona probarEnvioCorreo arriba y pulsa ▶ Ejecutar (solo 1 vez para autorizar Gmail)
+function buildHercarHtmlEmail(cfg) {
+  var title = cfg.title || 'Notificacion Institucional';
+  var msg = cfg.message || '';
+  var name = cfg.name || 'Usuario Institucional';
+  var token = cfg.token ? String(cfg.token) : '';
+  var extra = cfg.meta || '';
+  var box = token
+    ? '&lt;div style="background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:12px;padding:16px;text-align:center;margin:16px 0;"&gt;' +
+      '&lt;div style="font-size:11px;font-weight:800;letter-spacing:1px;color:#1e3a8a;text-transform:uppercase;"&gt;Tu Codigo Seguro (6 digitos)&lt;/div&gt;' +
+      '&lt;div style="display:inline-block;background:#ffffff;border:2px solid #1646b0;border-radius:10px;padding:10px 20px;margin-top:8px;font-size:26px;font-weight:800;letter-spacing:7px;color:#091938;font-family:Consolas,monospace;"&gt;' + token + '&lt;/div&gt;' +
+      '&lt;div style="font-size:12px;color:#475569;margin-top:8px;"&gt;Valido por 15 minutos&lt;/div&gt;&lt;/div&gt;'
+    : '';
+  return '&lt;div style="background:#f1f5f9;padding:20px 12px;font-family:Segoe UI,Arial,sans-serif;"&gt;' +
+    '&lt;div style="max-width:540px;margin:0 auto;background:#ffffff;border:1px solid #cbd5e1;border-radius:16px;overflow:hidden;"&gt;' +
+      '&lt;div style="background:#0b2459;padding:20px 24px;color:#ffffff;"&gt;' +
+        '&lt;div style="font-size:10px;font-weight:800;letter-spacing:1px;color:#fde047;text-transform:uppercase;"&gt;IESTP Hermanos Carcamo • Paita&lt;/div&gt;' +
+        '&lt;div style="font-size:19px;font-weight:800;margin-top:6px;"&gt;' + title + '&lt;/div&gt;' +
+      '&lt;/div&gt;' +
+      '&lt;div style="padding:22px 24px;color:#1e293b;font-size:14px;line-height:1.6;"&gt;' +
+        '&lt;p style="margin:0 0 12px;"&gt;Hola, &lt;strong&gt;' + name + '&lt;/strong&gt;:&lt;/p&gt;' +
+        '&lt;p style="margin:0 0 14px;"&gt;' + msg + '&lt;/p&gt;' + box +
+        (extra ? '&lt;div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 14px;font-size:12px;color:#475569;"&gt;' + extra + '&lt;/div&gt;' : '') +
+      '&lt;/div&gt;' +
+      '&lt;div style="background:#f8fafc;padding:12px 24px;border-top:1px solid #e2e8f0;font-size:11px;color:#64748b;text-align:center;"&gt;Sistema Oficial HercarBot IA • IESTP Hermanos Carcamo&lt;/div&gt;' +
+    '&lt;/div&gt;&lt;/div&gt;';
+}
+
+function probarEnvioCorreo() {
+  var tuCorreo = Session.getActiveUser().getEmail();
+  if (!tuCorreo) {
+    Logger.log('Inicia sesion con tu cuenta Gmail.');
+    return 'Sin correo activo';
+  }
+  MailApp.sendEmail(
+    tuCorreo,
+    'Prueba exitosa - Webhook HercarBot IA',
+    'Tu puente gratuito de Gmail para IESTP Hermanos Carcamo esta autorizado.\nAhora pulsa Implementar -&gt; Nueva implementacion -&gt; Aplicacion web (Cualquier usuario) y pega la URL /exec en el Dashboard.',
+    { htmlBody: buildHercarHtmlEmail({ title: 'Conexion Gmail Autorizada', name: 'Administrador HercarBot', message: 'Tu puente gratuito de Gmail quedo autorizado correctamente y listo para enviar codigos con diseno oficial.', token: '123456', meta: 'Destino verificado: ' + tuCorreo }) }
+  );
+  Logger.log('Correo de prueba enviado a: ' + tuCorreo);
+  return 'OK: ' + tuCorreo;
+}
+
+// 2) Confirmacion en navegador al abrir la URL /exec
+function doGet(e) {
+  return ContentService
+    .createTextOutput(JSON.stringify({ ok: true, service: 'Webhook Gmail HercarBot IA', status: 'ACTIVO' }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+// 3) Endpoint oficial POST desde login.html y admin.html (protegido contra e indefinido)
+function doPost(e) {
+  try {
+    if (!e || !e.postData || !e.postData.contents) {
+      return ContentService
+        .createTextOutput(JSON.stringify({
+          ok: false,
+          error: 'NO_POST_DATA',
+          tip: 'No ejecutes doPost manualmente con ▶ Ejecutar. Usa probarEnvioCorreo() o implementa como Aplicacion web (/exec).'
+        }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+    var d = JSON.parse(e.postData.contents);
+    var opts = {};
+    if (d.adminEmail &amp;&amp; d.adminEmail.indexOf('@') !== -1 &amp;&amp; d.adminEmail !== d.email) {
+      opts.cc = d.adminEmail;
+    }
+    if (d.event === 'PING_TEST') {
+      var dueno = Session.getActiveUser().getEmail();
+      var destino = dueno || d.email;
+      opts.htmlBody = d.htmlBody || buildHercarHtmlEmail({ title: 'Conexion Webhook Verificada', name: d.userName || 'Administrador', message: 'El Dashboard del IESTP Hermanos Carcamo se conecto correctamente con Gmail.', meta: 'Correo: ' + destino + ' • ' + (d.ts || new Date().toISOString()) });
+      MailApp.sendEmail(
+        destino,
+        'Conexion Webhook Verificada - HercarBot IA',
+        'El Dashboard del IESTP Hermanos Carcamo - Paita se conecto correctamente con tu Gmail.\n\nCorreo destino de prueba: ' + destino + '\nFecha: ' + (d.ts || new Date().toISOString()),
+        opts
+      );
+      return ContentService.createTextOutput(JSON.stringify({ ok: true, mode: 'PING_TEST', sentTo: destino })).setMimeType(ContentService.MimeType.JSON);
+    }
+    if (d.event === 'PASSWORD_RESET_OTP' &amp;&amp; d.email &amp;&amp; d.token) {
+      opts.htmlBody = d.htmlBody || buildHercarHtmlEmail({ title: 'Codigo de Recuperacion #' + (d.resetId || ''), name: d.userName || 'Usuario Institucional', message: 'Recibimos una solicitud para restablecer tu contrasena en el portal institucional HercarBot IA.', token: d.token, meta: 'Solicitud #' + (d.resetId || '') + ' • Supervisa: ' + (d.adminEmail || '') });
+      MailApp.sendEmail(
+        d.email,
+        'Codigo de Recuperacion HercarBot (#' + (d.resetId || '') + ')',
+        'Hola ' + (d.userName || 'Usuario Institucional') + ',\n\nTu codigo de 6 digitos es: ' + d.token + '\nValido por 15 minutos.\n\nIESTP Hermanos Carcamo - Paita',
+        opts
+      );
+      return ContentService.createTextOutput(JSON.stringify({ ok: true, mode: 'PASSWORD_RESET_OTP', sentTo: d.email })).setMimeType(ContentService.MimeType.JSON);
+    }
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, ignored: true })).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: String(err) })).setMimeType(ContentService.MimeType.JSON);
+  }
+}</pre>
+                    <div class="p-2 rounded bg-white border small text-muted" style="font-size: 0.72rem; line-height: 1.5;">
+                      <strong class="text-dark d-block mb-1"><i class="bi bi-list-check text-primary me-1"></i>Cómo activarlo sin error <code>postData</code>:</strong>
+                      1. Borra todo en <a href="https://script.google.com" target="_blank" rel="noopener noreferrer" class="fw-semibold">script.google.com</a>, pega este nuevo código y pulsa <strong>Guardar</strong> (<kbd>Ctrl+S</kbd>).<br>
+                      2. En la barra superior elige <code>probarEnvioCorreo</code> (<strong>no</strong> <code>doPost</code>) y pulsa <strong>▶ Ejecutar</strong> una sola vez para autorizar tu Gmail.<br>
+                      3. Pulsa <strong>Implementar → Nueva implementación → Tipo: Aplicación web</strong>.<br>
+                      4. En <em>Ejecutar como:</em> elige <strong>Yo</strong>; en <em>Quién tiene acceso:</em> elige <strong>Cualquier usuario</strong> (y abre el panel desde <code>https://hc-student-hub.web.app/</code>, nunca desde <code>file:///</code>) → <strong>Implementar</strong> → pega arriba la URL <code>/exec</code> o el ID <code>AKfycb...</code> y pulsa <strong>Probar Webhook</strong>.
+                    </div>
+                  </div>
+                </div>
+
+                <small class="text-muted d-block mt-2 pt-2 border-top" style="font-size: 0.71rem;">
+                  Si conectas <strong>EmailJS</strong> o tu <strong>Webhook</strong>, los códigos salen directo al correo del usuario. Si los dejas vacíos, todo sigue funcionando al instante en <button type="button" class="btn btn-link btn-sm p-0 align-baseline fw-bold text-primary text-decoration-underline" id="btn-jump-sql-resets-from-cfg" style="font-size: 0.72rem;">Base de Datos SQL › Recuperación de Claves</button> (por Panel, Gmail, WhatsApp o Firebase Auth).
+                </small>
+              </div>
+
+              <div class="row g-2 align-items-center pt-2 border-top">
+                <div class="col-lg-7">
+                  <div class="input-group input-group-sm">
+                    <span class="input-group-text"><i class="bi bi-funnel-fill"></i></span>
+                    <input type="text" id="cfg-test-email-input" class="form-control font-monospace" placeholder="Prueba en vivo: ej. persona@gmail.com o docente@ieshercar.edu.pe">
+                  </div>
+                  <div id="cfg-test-email-result" class="mt-1 small" style="font-size:0.75rem; min-height: 18px;"></div>
+                </div>
+                <div class="col-lg-5 text-lg-end">
+                  <button type="button" class="btn btn-primary btn-sm rounded-pill px-4 fw-semibold shadow-sm" id="btn-save-email-governance" style="background:#0f3380; border-color:#0f3380;">
+                    <i class="bi bi-check2-all me-1"></i> Guardar Política de Correos
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SECCIÓN: BASE DE DATOS RELACIONAL SQL & USUARIOS
+         ========================================== -->
+    <section id="database-sql" class="admin-card sql-panel-card mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 pb-3 mb-4 border-bottom">
+        <div>
+          <div class="d-flex align-items-center flex-wrap gap-2">
+            <h2 class="fw-bold mb-0 text-dark h4"><i class="bi bi-database-fill-check text-success me-2"></i>Base de Datos Relacional SQL (HercarSQL)</h2>
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1 rounded-pill" style="font-size: 0.72rem;">
+              <i class="bi bi-circle-fill text-primary me-1" style="font-size: 0.5rem;"></i> Motor SQL Activo
+            </span>
+          </div>
+          <p class="text-muted small mb-0 mt-1">
+            Gestión de tablas relacionales (<code>users</code>, <code>password_resets</code>, <code>audit_logs</code>, <code>fut_requests</code>) con hashing criptográfico SHA-256.
+          </p>
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+          <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3 shadow-sm text-nowrap" id="btn-open-invite-modal" title="Generar, previsualizar QR y copiar enlace oficial para invitar docentes">
+            <i class="bi bi-qr-code me-1"></i> Link / QR de Registro
+          </button>
+          <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3 shadow-sm text-nowrap" id="btn-reset-sql-zero" title="Vaciar la base de datos a CERO (0) para inicio limpio sin datos de muestra">
+            <i class="bi bi-trash3 me-1"></i> Vaciar BD (0)
+          </button>
+          <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3 shadow-sm text-nowrap" id="btn-export-sql-dump">
+            <i class="bi bi-download me-1"></i> Exportar .sql
+          </button>
+          <button type="button" class="btn btn-primary btn-sm rounded-pill px-3 shadow-sm text-nowrap fw-semibold" id="btn-open-create-user-modal" style="background:#13357b; border-color:#13357b;">
+            <i class="bi bi-person-plus-fill me-1"></i> Nuevo Docente / Admin
+          </button>
+        </div>
+      </div>
+
+      <!-- Tarjetas de Métricas de la Base de Datos Relacional (Espaciadas, Uniformes y con Acento Superior) -->
+      <div class="row g-3 g-lg-4 mb-4">
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="p-3 p-lg-4 rounded-4 border h-100 d-flex flex-column justify-content-between sql-metric-card sql-metric-users">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <span class="text-muted small fw-semibold">Tabla <code>users</code></span>
+              <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-2 py-1" style="font-size: 0.72rem;"><i class="bi bi-people-fill me-1"></i>Cuentas</span>
+            </div>
+            <div class="d-flex align-items-baseline gap-2 mt-auto">
+              <span class="h2 fw-bold text-primary mb-0" id="sql-count-users">0</span>
+              <small class="text-muted">registradas</small>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="p-3 p-lg-4 rounded-4 border h-100 d-flex flex-column justify-content-between sql-metric-card sql-metric-resets">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <span class="text-muted small fw-semibold">Tabla <code>password_resets</code></span>
+              <span class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill px-2 py-1" style="font-size: 0.72rem;"><i class="bi bi-key-fill me-1"></i>Tokens</span>
+            </div>
+            <div class="d-flex align-items-baseline gap-2 mt-auto">
+              <span class="h2 fw-bold text-warning mb-0" id="sql-count-resets">0</span>
+              <small class="text-muted">solicitudes</small>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="p-3 p-lg-4 rounded-4 border h-100 d-flex flex-column justify-content-between sql-metric-card sql-metric-logs">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <span class="text-muted small fw-semibold">Tabla <code>audit_logs</code></span>
+              <span class="badge bg-info-subtle text-info border border-info-subtle rounded-pill px-2 py-1" style="font-size: 0.72rem;"><i class="bi bi-shield-check me-1"></i>Auditoría</span>
+            </div>
+            <div class="d-flex align-items-baseline gap-2 mt-auto">
+              <span class="h2 fw-bold text-info mb-0" id="sql-count-logs">0</span>
+              <small class="text-muted">eventos</small>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="p-3 p-lg-4 rounded-4 border h-100 d-flex flex-column justify-content-between sql-metric-card sql-metric-crypto">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <span class="text-muted small fw-semibold">Motor &amp; Criptografía</span>
+              <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-1" style="font-size: 0.72rem;"><i class="bi bi-database-check me-1"></i>MySQL 8.0</span>
+            </div>
+            <div class="d-flex align-items-baseline gap-2 mt-auto">
+              <span class="h4 fw-bold text-success mb-0 text-nowrap">SHA-256</span>
+              <small class="text-muted">WebCrypto</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tarjeta Dedicada: Generador Rápido de Link de Registro Oficial -->
+      <div id="sql-quick-invite-card" class="sql-quick-invite-card rounded-4 border p-3 p-lg-4 mb-4" style="display: none;">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div>
+            <h3 class="fw-bold mb-0 d-flex align-items-center gap-2 text-dark h6">
+              <i class="bi bi-link-45deg text-primary fs-5"></i>
+              <span>Generador Rápido de Enlace de Registro (Docentes y Coordinadores)</span>
+            </h3>
+            <small class="text-muted">Genera un enlace autorizado sin abrir ventanas adicionales y compártelo al instante.</small>
+          </div>
+          <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 text-nowrap" id="btnQuickOpenQR">
+            <i class="bi bi-qr-code-scan me-1"></i> Ver Código QR
+          </button>
+        </div>
+        <div class="row g-3 align-items-end">
+          <div class="col-12 col-md-4 col-lg-3">
+            <label for="quickInviteCareer" class="form-label small fw-semibold mb-1">Carrera / Programa:</label>
+            <select id="quickInviteCareer" class="form-select form-select-sm rounded-3">
+              <option value="" selected>🌐 Cualquier Carrera (General)</option>
+              <option value="Computación e Informática">💻 Computación e Informática</option>
+              <option value="Administración de Negocios Internacionales">🚢 Admin. Negocios Internacionales</option>
+              <option value="Contabilidad">📊 Contabilidad</option>
+              <option value="Desarrollo Pesquero y Acuícola">🐟 Desarrollo Pesquero y Acuícola</option>
+              <option value="Dirección y Secretaría General">🏛️ Dirección / Secretaría</option>
+            </select>
+          </div>
+          <div class="col-12 col-md-3 col-lg-2">
+            <label for="quickInviteRole" class="form-label small fw-semibold mb-1">Rol Asignado:</label>
+            <select id="quickInviteRole" class="form-select form-select-sm rounded-3">
+              <option value="Docente Evaluador" selected>👨‍🏫 Docente</option>
+              <option value="Administrador Institucional">🛡️ Administrador</option>
+              <option value="Director General IESTP Cárcamo">🏛️ Dirección</option>
+            </select>
+          </div>
+          <div class="col-12 col-md-5 col-lg-7">
+            <label for="quickInviteLink" class="form-label small fw-semibold mb-1">Enlace Oficial Generado (<code>register.html</code>):</label>
+            <div class="input-group input-group-sm">
+              <input type="text" id="quickInviteLink" class="form-control font-monospace" readonly placeholder="Generando enlace seguro...">
+              <button type="button" class="btn btn-primary fw-semibold px-3 text-nowrap" id="btnCopyQuickInvite" style="background:#13357b; border-color:#13357b;">
+                <i class="bi bi-clipboard-check me-1"></i> Copiar Link
+              </button>
+              <a href="#" id="btnQuickInviteWhatsApp" target="_blank" rel="noopener noreferrer" class="btn btn-success fw-semibold px-3 text-nowrap">
+                <i class="bi bi-whatsapp me-1"></i> WhatsApp
+              </a>
+            </div>
+          </div>
+          <div class="col-12 pt-2 border-top mt-2">
+            <label for="adminPrivateLoginLink" class="form-label small fw-semibold mb-1 text-dark">
+              <i class="bi bi-shield-lock-fill text-warning me-1"></i>Enlace Privado de Acceso Directo (Solo Encargado y Docentes Autorizados — Oculto del Chatbot Público):
+            </label>
+            <div class="input-group input-group-sm">
+              <input type="text" id="adminPrivateLoginLink" class="form-control font-monospace" readonly placeholder="Calculando enlace privado de acceso...">
+              <button type="button" class="btn btn-outline-primary fw-semibold px-3 text-nowrap" id="btnCopyPrivateLoginLink">
+                <i class="bi bi-clipboard-check me-1"></i> Copiar Acceso
+              </button>
+              <a href="#" id="btnWhatsAppPrivateLoginLink" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success fw-semibold px-3 text-nowrap">
+                <i class="bi bi-whatsapp me-1"></i> Enviar Link
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de Pestañas + Estado de Sesión Super-Admin en Una Sola Fila Balanceada -->
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <ul class="nav nav-pills mb-0" id="sqlPillsTab" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active rounded-pill px-3 py-2 small fw-semibold" id="tab-sql-users-btn" data-bs-toggle="pill" data-bs-target="#tab-sql-users" type="button" role="tab">
+              <i class="bi bi-people-fill me-1"></i> Usuarios Registrados
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link rounded-pill px-3 py-2 small fw-semibold" id="tab-sql-logs-btn" data-bs-toggle="pill" data-bs-target="#tab-sql-logs" type="button" role="tab">
+              <i class="bi bi-shield-shaded me-1"></i> Logs de Auditoría y Acceso
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link rounded-pill px-3 py-2 small fw-semibold" id="tab-sql-resets-btn" data-bs-toggle="pill" data-bs-target="#tab-sql-resets" type="button" role="tab">
+              <i class="bi bi-key-fill me-1"></i> Tokens de Recuperación (<span id="sql-tab-resets-count">0</span>)
+            </button>
+          </li>
+        </ul>
+        <div id="role-view-badge" class="small text-muted"></div>
+      </div>
+
+      <div class="tab-content" id="sqlPillsTabContent">
+        <!-- Pestaña: Tabla de Usuarios -->
+        <div class="tab-pane fade show active" id="tab-sql-users" role="tabpanel">
+          <!-- Barra de Búsqueda y Filtros en Tiempo Real -->
+          <div class="row g-3 mb-3 align-items-center">
+            <div class="col-12 col-lg-5">
+              <div class="input-group input-group-sm shadow-sm rounded-pill overflow-hidden border sql-search-box">
+                <span class="input-group-text border-0 ps-3 text-muted"><i class="bi bi-search"></i></span>
+                <input type="text" id="sqlUserSearchInput" class="form-control border-0" placeholder="Buscar por nombre, correo, usuario, DNI o celular...">
+                <button class="btn btn-outline-secondary border-0 px-2" type="button" id="btnClearUserSearch" style="display:none;" title="Limpiar búsqueda"><i class="bi bi-x-circle-fill"></i></button>
+              </div>
+            </div>
+            <div class="col-6 col-lg-3">
+              <select id="sqlUserCareerFilter" class="form-select form-select-sm rounded-pill shadow-sm">
+                <option value="" selected>🌐 Todas las Carreras</option>
+                <option value="Computación">💻 Computación e Informática</option>
+                <option value="Negocios">🚢 Negocios Internacionales</option>
+                <option value="Contabilidad">📊 Contabilidad</option>
+                <option value="Pesquero">🐟 Pesquería y Acuicultura</option>
+                <option value="Dirección">🏛️ Dirección y TI</option>
+              </select>
+            </div>
+            <div class="col-6 col-lg-2">
+              <select id="sqlUserRoleFilter" class="form-select form-select-sm rounded-pill shadow-sm">
+                <option value="" selected>👥 Todos los Roles</option>
+                <option value="admin">🛡️ Administradores</option>
+                <option value="docente">👨‍🏫 Docentes</option>
+              </select>
+            </div>
+            <div class="col-12 col-lg-2 text-lg-end">
+              <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 shadow-sm w-100 text-nowrap" id="btnExportUsersCSV" title="Descargar nómina de usuarios en formato Excel / CSV">
+                <i class="bi bi-file-earmark-excel-fill text-primary me-1"></i> Exportar CSV
+              </button>
+            </div>
+          </div>
+
+          <div class="table-responsive border rounded-4 shadow-sm">
+            <table class="table table-hover align-middle mb-0 w-100" style="font-size: 0.84rem; min-width: 1020px;">
+              <thead class="table-light">
+                <tr>
+                  <th style="width: 48px;" class="text-center">ID</th>
+                  <th style="width: 56px;" class="text-center">Foto</th>
+                  <th style="min-width: 210px;">Nombres y Cargo</th>
+                  <th style="min-width: 180px;">Usuario / Correo</th>
+                  <th style="min-width: 175px;">
+                    <div class="d-flex align-items-center justify-content-between">
+                      <span>Contraseña</span>
+                      <button type="button" class="btn btn-xs btn-link text-decoration-none p-0 text-primary fw-semibold" id="btnToggleAllTablePasswords" title="Mostrar u ocultar todas las contraseñas">
+                        <i class="bi bi-eye"></i> <span id="labelToggleAllPwd">Ver</span>
+                      </button>
+                    </div>
+                  </th>
+                  <th style="min-width: 145px;">Rol</th>
+                  <th style="width: 120px;" class="text-center">DNI / Celular</th>
+                  <th style="width: 90px;" class="text-center">Estado</th>
+                  <th style="width: 135px; white-space: nowrap;" class="text-end pe-2">Último Acceso</th>
+                  <th style="min-width: 155px; width: 155px;" class="text-center text-nowrap">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="sql-users-table-body">
+                <!-- Renderizado dinámicamente desde HercarSQL -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Pestaña: Tabla de Auditoría -->
+        <div class="tab-pane fade" id="tab-sql-logs" role="tabpanel">
+          <div class="table-responsive border rounded-3">
+            <table class="table table-hover align-middle mb-0 w-100" style="font-size: 0.82rem; table-layout: fixed;">
+              <thead class="table-light">
+                <tr>
+                  <th style="width: 55px;" class="text-center">ID</th>
+                  <th style="width: 140px;">Fecha y Hora</th>
+                  <th style="width: 170px;">Usuario</th>
+                  <th style="width: 140px;">Acción</th>
+                  <th>Detalles del Evento</th>
+                  <th style="width: 130px;" class="text-end pe-3">IP Origen</th>
+                </tr>
+              </thead>
+              <tbody id="sql-logs-table-body">
+                <!-- Renderizado dinámicamente desde HercarSQL -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Pestaña: Tabla password_resets -->
+        <div class="tab-pane fade" id="tab-sql-resets" role="tabpanel">
+          <div id="sql-resets-governance-bar" class="sql-resets-gov-bar d-flex justify-content-between align-items-center flex-wrap gap-2 p-2 px-3 mb-3 rounded-3 border">
+            <div id="sql-resets-governance-summary" class="small">
+              <span class="text-muted"><i class="bi bi-envelope-at-fill me-1"></i>Sincronizando gobernanza de correos con el Dashboard...</span>
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+              <button type="button" class="btn btn-xs btn-outline-primary rounded-pill px-3 py-1" id="btn-resets-config-jump">
+                <i class="bi bi-sliders me-1"></i>Reglas de Correo
+              </button>
+              <button type="button" class="btn btn-xs btn-outline-secondary rounded-pill px-3 py-1" id="btn-purge-inactive-resets">
+                <i class="bi bi-eraser-fill me-1"></i>Limpiar Inactivos
+              </button>
+            </div>
+          </div>
+          <div class="table-responsive border rounded-3">
+            <table class="table table-hover align-middle mb-0 w-100" style="font-size: 0.82rem;">
+              <thead class="table-light">
+                <tr>
+                  <th style="width: 55px;" class="text-center">ID</th>
+                  <th>Solicitante / Supervisor</th>
+                  <th style="width: 120px;" class="text-center">Token OTP</th>
+                  <th style="width: 140px;" class="text-center">Estado</th>
+                  <th style="width: 155px;">Fecha de Solicitud</th>
+                  <th style="width: 155px;">Expiración</th>
+                  <th style="width: 170px;" class="text-center">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="sql-resets-table-body">
+                <!-- Renderizado dinámicamente desde HercarSQL -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Bandeja Sincronizada en Nube (Cloud Firestore password_reset_requests) -->
+          <div id="cloud-resets-card" class="mt-4 p-3 rounded-4 border" style="background: rgba(37, 99, 235, 0.04); border-color: rgba(37, 99, 235, 0.22) !important;">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+              <div class="small fw-bold text-primary d-flex align-items-center gap-2">
+                <i class="bi bi-cloud-check-fill"></i>
+                <span>Solicitudes de Recuperación en Nube (Cloud Firestore)</span>
+              </div>
+              <span class="badge bg-primary-subtle text-primary border rounded-pill" id="cloud-resets-count">0 activas</span>
+            </div>
+            <div class="table-responsive border rounded-3 bg-white">
+              <table class="table table-sm table-hover align-middle mb-0" style="font-size: 0.80rem;">
+                <thead class="table-light">
+                  <tr>
+                    <th>Correo Solicitante</th>
+                    <th class="text-center">Estado Nube</th>
+                    <th>Fecha</th>
+                    <th class="text-center">Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="cloud-resets-table-body">
+                  <tr><td colspan="4" class="text-center py-3 text-muted">Sin solicitudes externas recientes en Cloud Firestore.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==========================================
+       MODAL PARA AGREGAR O EDITAR FAQ
+       ========================================== -->
+  <div class="modal fade" id="modalAddFaq" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg rounded-4">
+        <div class="modal-header bg-primary text-white" style="background:#13357b !important;">
+          <h2 class="modal-title fw-bold h5" id="modalFaqTitle"><i class="bi bi-plus-circle me-2"></i>Nueva Pregunta y Respuesta</h2>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="form-add-faq">
+          <input type="hidden" id="faq-id" value="">
+          <div class="modal-body p-4">
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Título / Pregunta Frecuente</label>
+              <input type="text" id="faq-titulo" class="form-control" placeholder="Ej: Costo del Certificado Modular" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Palabras Clave (Separadas por comas)</label>
+              <input type="text" id="faq-keywords" class="form-control" placeholder="Ej: certificado modular, costo certificado, pagar modulo" required>
+              <div class="form-text">Palabras o frases que activarán esta respuesta cuando el estudiante consulte.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Categoría</label>
+              <select id="faq-categoria" class="form-select">
+                <option value="tramites">Trámites y Documentos TUPA</option>
+                <option value="admision">Admisión y CEPRE</option>
+                <option value="pagos">Pagos y Vouchers</option>
+                <option value="carreras">Carreras Profesionales</option>
+                <option value="institucional">Institucional & Autoridades</option>
+                <option value="academico">Académico & Reglamento</option>
+                <option value="bienestar">Bienestar Estudiantil</option>
+                <option value="general">Información General</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Respuesta Completa del Asistente</label>
+              <textarea id="faq-respuesta" class="form-control" rows="4" placeholder="Escribe la respuesta detallada..." required></textarea>
+            </div>
+          </div>
+          <div class="modal-footer bg-light">
+            <button type="button" class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-primary rounded-pill px-4" id="btn-save-faq" style="background:#13357b; border-color:#13357b;">Guardar en Base de Conocimientos</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL PARA PUBLICAR / EDITAR COMUNICADO
+       ========================================== -->
+    <!-- ==========================================
+       MODAL PARA CREAR NUEVO USUARIO EN BASE DE DATOS SQL
+       ========================================== -->
+  <div class="modal fade" id="modalCreateUser" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg rounded-4">
+        <div class="modal-header bg-primary text-white" style="background:#13357b !important;">
+          <h2 class="modal-title fw-bold h5"><i class="bi bi-person-plus-fill me-2"></i>Registrar Nuevo Usuario en Base de Datos SQL</h2>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="form-create-user-sql">
+          <div class="modal-body p-4">
+            <div id="modal-create-user-alert" class="alert alert-danger py-2 small" style="display: none;"></div>
+
+            <!-- Foto de Perfil en Ventana Flotante -->
+            <div class="d-flex align-items-center gap-3 p-2 mb-3 rounded-3" style="background: rgba(19, 53, 123, 0.05); border: 1px dashed rgba(19, 53, 123, 0.25);">
+              <img id="admin-create-avatar-preview" src="https://ui-avatars.com/api/?name=Docente&background=0284c7&color=fff&bold=true" class="rounded-circle border border-2 border-primary shadow-sm" style="width: 52px; height: 52px; object-fit: cover;" alt="Avatar">
+              <div class="flex-grow-1">
+                <label class="form-label fw-semibold small mb-1 d-block">Foto de Perfil</label>
+                <div class="d-flex gap-1 align-items-center">
+                  <label for="admin-create-avatar-file" class="btn btn-xs btn-outline-primary rounded-pill px-2 py-0" style="cursor: pointer;">
+                    <i class="bi bi-upload me-1"></i> Subir Foto
+                  </label>
+                  <input type="file" id="admin-create-avatar-file" accept="image/*" class="d-none">
+                  <input type="hidden" id="admin-create-avatar-data" value="">
+                  <small class="text-muted" style="font-size: 0.72rem;">(Opcional, se autogenera si se deja vacío)</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">Nombres y Apellidos Completos</label>
+              <input type="text" id="new-user-fullname" class="form-control form-control-sm" placeholder="Ej: Lic. María Flores Vargas" required>
+            </div>
+
+            <div class="row g-2 mb-3">
+              <div class="col-sm-6">
+                <label class="form-label fw-semibold small">Nombre de Usuario</label>
+                <input type="text" id="new-user-username" class="form-control form-control-sm" placeholder="ej: mflores" required>
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label fw-semibold small">DNI</label>
+                <input type="text" id="new-user-dni" class="form-control form-control-sm" placeholder="8 dígitos" maxlength="8">
+              </div>
+            </div>
+
+            <div class="row g-2 mb-3">
+              <div class="col-sm-6">
+                <label class="form-label fw-semibold small">Correo Institucional</label>
+                <input type="email" id="new-user-email" class="form-control form-control-sm" placeholder="mflores@ieshercar.edu.pe" required>
+                <div id="new-user-email-hint" class="mt-1" style="font-size:0.71rem; display:none;"></div>
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label fw-semibold small">Celular / WhatsApp</label>
+                <input type="tel" id="new-user-phone" class="form-control form-control-sm" placeholder="9 dígitos" maxlength="9">
+              </div>
+            </div>
+
+            <div class="row g-2 mb-3">
+              <div class="col-sm-6">
+                <label class="form-label fw-semibold small">Rol Institucional</label>
+                <select id="new-user-role" class="form-select form-select-sm">
+                  <option value="Docente">Docente</option>
+                  <option value="Coordinador de Área">Coordinador de Área</option>
+                  <option value="Secretaría Académica">Secretaría Académica</option>
+                  <option value="Administrador Institucional">Administrador Institucional</option>
+                </select>
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label fw-semibold small">Programa de Estudios</label>
+                <select id="new-user-career" class="form-select form-select-sm">
+                  <option value="CI">Computación e Informática</option>
+                  <option value="Negocios Internacionales">Negocios Internacionales</option>
+                  <option value="Contabilidad">Contabilidad</option>
+                  <option value="Desarrollo Pesquero">Pesquería</option>
+                  <option value="Dirección General">Dirección General</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold small">Contraseña Temporal (Se guardará con hash SHA-256)</label>
+              <div class="input-group input-group-sm">
+                <input type="password" id="new-user-password" class="form-control" placeholder="Mínimo 6 caracteres" minlength="6" required>
+                <button type="button" class="btn btn-outline-secondary" id="btn-toggle-new-user-pwd" title="Ver contraseña">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer bg-light">
+            <button type="button" class="btn btn-secondary rounded-pill btn-sm px-3" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-primary rounded-pill btn-sm px-4" id="btn-save-new-user-sql" style="background:#13357b; border-color:#13357b;">
+              <i class="bi bi-save me-1"></i> Guardar en Tabla users
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+<div class="modal fade" id="modalAddAnnouncement" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg rounded-4">
+        <div class="modal-header bg-primary text-white" style="background:#13357b !important;">
+          <h2 class="modal-title fw-bold h5" id="modalAnnouncementTitle"><i class="bi bi-megaphone me-2"></i>Publicar Comunicado Oficial</h2>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="form-add-announcement">
+          <input type="hidden" id="announcement-id" value="">
+          <div class="modal-body p-4">
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Título del Comunicado</label>
+              <input type="text" id="announcement-title" class="form-control" placeholder="Ej: Convocatoria a Beca Continuidad 2026" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Resumen / Contenido Breve</label>
+              <textarea id="announcement-summary" class="form-control" rows="3" placeholder="Describe brevemente el anuncio para los alumnos..." required></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Indicaciones para el Alumno</label>
+              <input type="text" id="announcement-directions" class="form-control" placeholder="Ej: Presentar expediente en Secretaría antes del 15 de marzo.">
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Enlace a Google Drive o PDF</label>
+                <input type="url" id="announcement-drive" class="form-control" placeholder="https://drive.google.com/...">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Enlace a Plataforma Web</label>
+                <input type="url" id="announcement-url" class="form-control" placeholder="https://ieshercar.edu.pe/...">
+              </div>
+            </div>
+            <div class="form-check form-switch mt-3">
+              <input class="form-check-input" type="checkbox" id="announcement-important">
+              <label class="form-check-label fw-bold text-dark" for="announcement-important">
+                Marcar como Comunicado Urgente / Importante (Destacado)
+              </label>
+            </div>
+          </div>
+          <div class="modal-footer bg-light">
+            <button type="button" class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-primary rounded-pill px-4" style="background:#13357b; border-color:#13357b;">Publicar Comunicado</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL DE VISTA PREVIA DEL FUT (ADMIN)
+       ========================================== -->
+  <div class="modal fade" id="modalAdminFutView" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+        <div class="modal-header text-white" style="background: linear-gradient(135deg, #065f46 0%, #059669 100%);">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-file-earmark-pdf-fill fs-4 text-warning"></i>
+            <div>
+              <h2 class="modal-title fw-bold mb-0 h5" id="admin-fut-modal-title">Formato Único de Trámite (FUT) Oficial</h2>
+              <small class="text-white-50">IESTP "Hermanos Cárcamo" de Paita — Mesa de Partes</small>
+            </div>
+          </div>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4" id="admin-fut-modal-body">
+          <!-- Contenido del FUT para impresión o revisión -->
+        </div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Cerrar</button>
+          <button type="button" class="btn btn-primary rounded-pill px-4" id="btn-admin-fut-print" style="background:#13357b; border-color:#13357b;">
+            <i class="bi bi-printer me-1"></i> Imprimir / Guardar PDF
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL DE DETALLE DE EVALUACIÓN VOCACIONAL
+       ========================================== -->
+  <div class="modal fade" id="modalVocationalDetail" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+        <div class="modal-header text-white" style="background: linear-gradient(135deg, #13357b 0%, #1e40af 100%);">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-compass-fill fs-4 text-warning"></i>
+            <div>
+              <h2 class="modal-title fw-bold mb-0 h5">Detalle de Evaluación Vocacional</h2>
+              <small id="modal-voc-date" class="text-white-50"></small>
+            </div>
+          </div>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4" id="modal-voc-body">
+          <!-- Renderizado dinámicamente desde admin.js -->
+        </div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL DE CONFIRMACIÓN ESTILIZADO (SIN POPUPS NATIVOS)
+       ========================================== -->
+  <div class="modal fade" id="modalAdminConfirm" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm" style="max-width: 360px;">
+      <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+        <div class="modal-body p-4 text-center">
+          <div id="admin-confirm-icon-box" class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3" style="width: 58px; height: 58px; background: rgba(239, 68, 68, 0.12); color: #ef4444; font-size: 1.7rem;">
+            <i class="bi bi-exclamation-triangle-fill" id="admin-confirm-icon"></i>
+          </div>
+          <h2 class="fw-bold mb-2 text-dark h5" id="admin-confirm-title">¿Estás seguro?</h2>
+          <p class="small text-muted mb-4" id="admin-confirm-message">Esta acción no se puede deshacer.</p>
+          <div class="d-flex gap-2 justify-content-center">
+            <button type="button" class="btn btn-light rounded-pill px-3 py-2 flex-grow-1 border small fw-semibold" data-bs-dismiss="modal">Cancelar</button>
+            <button type="button" class="btn btn-danger rounded-pill px-3 py-2 flex-grow-1 small fw-semibold" id="admin-confirm-btn-action">Confirmar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenedor Global de Toasts Modernos del Admin -->
+  <div id="admin-toast-container" class="admin-toast-container" aria-live="polite"></div>
+
+  <!-- Bootstrap 5 & Chart.js JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Firebase Compat SDK + Cliente Nube (Cloud Firestore & Auth) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-cloud.js?v=20261207h"></script>
+
+  <!-- Scripts de la Base de Conocimiento y Lógica de Administración con Cache Buster -->
+  <script src="js/knowledge-base.js?v=20261207h"></script>
+  <script src="js/db-sql.js?v=20261207h"></script>
+  <script src="js/admin.js?v=20261207h"></script>
+
+  
+
+
+  <!-- =========================================================================
+       MODAL: GENERADOR DE ENLACE DE REGISTRO OFICIAL PARA DOCENTES
+       ========================================================================= -->
+  <div class="modal fade" id="modalInviteDocente" tabindex="-1" aria-labelledby="modalInviteDocenteLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 540px;">
+      <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+        <div class="modal-header border-0" style="background: linear-gradient(135deg, #0e2d6c 0%, #1d4ed8 100%); color: #ffffff; padding: 1.2rem 1.5rem;">
+          <div class="d-flex align-items-center gap-2">
+            <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center;">
+              <i class="bi bi-link-45deg fs-3 text-warning"></i>
+            </div>
+            <div>
+              <h2 class="modal-title fw-bold mb-0" id="modalInviteDocenteLabel" style="font-size: 1.1rem; color: #ffffff;">Generar Link de Registro Oficial</h2>
+              <small class="text-light opacity-75" style="font-size: 0.74rem;">Autorización Institucional del Administrador General</small>
+            </div>
+          </div>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+
+        <div class="modal-body p-4">
+          <p class="small text-muted mb-3" style="font-size: 0.84rem; line-height: 1.45;">
+            Genera un enlace oficial protegido para invitar a los docentes a registrarse. Los profesores podrán ingresar sus datos, DNI, celular y foto de perfil. Al registrarse, se guardará en el sistema y se redirigirán al Login institucional.
+          </p>
+
+          <div class="mb-3">
+            <label for="inviteFilterCareer" class="form-label small fw-bold text-dark">
+              <i class="bi bi-mortarboard text-primary me-1"></i> Preseleccionar Carrera / Programa:
+            </label>
+            <select id="inviteFilterCareer" class="form-select form-select-sm">
+              <option value="" selected>🌐 Todas las Carreras (Docente elige su área)</option>
+              <option value="Computación e Informática">💻 Computación e Informática</option>
+              <option value="Administración de Negocios Internacionales">🚢 Negocios Internacionales</option>
+              <option value="Contabilidad">📊 Contabilidad</option>
+              <option value="Desarrollo Pesquero y Acuícola">🐟 Pesquería y Acuicultura</option>
+              <option value="Dirección y Secretaría General">🏛️ Dirección / Secretaría</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label for="inviteFilterRole" class="form-label small fw-bold text-dark">
+              <i class="bi bi-person-gear text-primary me-1"></i> Rol a Asignar:
+            </label>
+            <select id="inviteFilterRole" class="form-select form-select-sm">
+              <option value="Docente Evaluador" selected>👨‍🏫 Docente Evaluador / Carrera</option>
+              <option value="Director General IESTP Cárcamo">🏛️ Dirección General</option>
+            </select>
+          </div>
+
+          <div class="mb-3 p-3 rounded-3" style="background: rgba(37, 99, 235, 0.05); border: 1.5px dashed rgba(37, 99, 235, 0.3);">
+            <label class="form-label small fw-bold text-dark mb-1 d-flex justify-content-between align-items-center">
+              <span><i class="bi bi-link-45deg text-primary me-1"></i>Enlace Generado (con Token Institucional):</span>
+              <span id="inviteCopyFeedback" class="badge bg-primary" style="display: none; font-size: 0.72rem;">¡Copiado!</span>
+            </label>
+            <div class="input-group">
+              <input type="text" id="inviteGeneratedLink" class="form-control form-control-sm font-monospace text-primary bg-white" readonly onclick="this.select();">
+              <button class="btn btn-sm btn-primary px-3 shadow-sm" type="button" id="btnCopyInviteLink" style="background:#0f3380; border-color:#0f3380;" title="Copiar enlace">
+                <i class="bi bi-clipboard-check me-1"></i> Copiar
+              </button>
+            </div>
+            <small class="text-muted d-block mt-1" style="font-size: 0.72rem;">
+              <i class="bi bi-shield-check text-primary me-1"></i>Enlace verificado para autorizar automáticamente el registro.
+            </small>
+          </div>
+
+          <!-- Código QR Generado Dinámicamente para Escaneo con Celular -->
+          <div class="text-center my-3 p-3 rounded-3 border d-flex flex-column align-items-center" style="background: rgba(14, 45, 108, 0.03);">
+            <div class="d-flex align-items-center justify-content-center bg-white p-2 rounded-3 shadow-sm border mb-2" style="width: 140px; height: 140px;">
+              <img id="inviteQrCodeImg" src="assets/img/logo-hercar.png" alt="Código QR de Registro Oficial" style="width: 124px; height: 124px; object-fit: contain;">
+            </div>
+            <small class="text-muted fw-semibold" style="font-size: 0.74rem;">
+              <i class="bi bi-qr-code-scan text-primary me-1"></i> Código QR Oficial: Los docentes pueden escanearlo con la cámara de su celular
+            </small>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2 pt-2 border-top">
+            <a href="#" id="btnShareInviteWhatsApp" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary rounded-pill px-3 flex-grow-1 d-flex align-items-center justify-content-center gap-1 shadow-sm">
+              <i class="bi bi-whatsapp"></i> Compartir por WhatsApp
+            </a>
+            <a href="#" id="btnTestInviteLink" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary rounded-pill px-3 flex-grow-1 d-flex align-items-center justify-content-center gap-1 shadow-sm" style="background:#0f3380; border-color:#0f3380;">
+              <i class="bi bi-box-arrow-up-right"></i> Probar Enlace
+            </a>
+          </div>
+        </div>
+
+        <div class="modal-footer border-0 pt-0">
+          <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-4 ms-auto" data-bs-dismiss="modal">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL: PERFIL OFICIAL DE USUARIO / DOCENTE (HercarSQL)
+       ========================================================================= -->
+  <div class="modal fade" id="modalUserProfile" tabindex="-1" aria-labelledby="modalUserProfileLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 860px;">
+      <div class="modal-content border-0 shadow-lg profile-modal-content" style="border-radius: 24px; overflow: hidden;">
+        <div class="profile-modal-grid">
+          <!-- Columna Izquierda Flotante: Identidad, Avatar Completo y Foto -->
+          <div class="profile-modal-aside">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <span class="badge bg-white bg-opacity-10 text-white border border-white border-opacity-25 rounded-pill px-3 py-1" style="font-size: 0.72rem;">
+                <i class="bi bi-shield-check text-warning me-1"></i>Perfil Oficial IESTP Cárcamo
+              </span>
+              <button type="button" class="btn-close btn-close-white d-md-none" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+
+            <div class="text-center mb-3">
+              <div class="position-relative d-inline-block">
+                <img id="modalProfileAvatar" src="assets/img/logo-hercar.png" onerror="this.src='https://ui-avatars.com/api/?name=User&background=0284c7&color=fff&bold=true'" class="rounded-circle shadow-lg profile-avatar-ring-lg" style="width: 104px; height: 104px; object-fit: cover;" alt="Foto de Perfil">
+                <span id="modalProfileStatusDot" class="position-absolute bottom-0 end-0 bg-success border border-2 border-white rounded-circle p-2" title="Estado de Cuenta"></span>
+              </div>
+              <h3 class="fw-bold text-white mt-3 mb-2 profile-aside-name h5" id="modalProfileFullName">Nombre de Usuario</h3>
+              <div class="d-flex justify-content-center align-items-center flex-wrap gap-2 mb-2">
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1 rounded-pill" id="modalProfileRole" style="font-size: 0.76rem;">Rol Institucional</span>
+                <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1 rounded-pill" id="modalProfileStatusBadge" style="font-size: 0.74rem;">ACTIVO</span>
+              </div>
+              <small class="d-block fw-medium profile-aside-career" id="modalProfileCareer">Área / Especialidad</small>
+            </div>
+
+            <!-- Fechas de Trazabilidad -->
+            <div class="profile-aside-meta rounded-3 p-2 mb-3 small">
+              <div class="d-flex justify-content-between align-items-center py-1 px-2">
+                <span class="profile-aside-meta-label"><i class="bi bi-calendar-check me-1"></i>Registro:</span>
+                <span class="font-monospace fw-semibold text-white" id="modalProfileCreated">-</span>
+              </div>
+              <div class="d-flex justify-content-between align-items-center py-1 px-2 border-top border-white border-opacity-10">
+                <span class="profile-aside-meta-label"><i class="bi bi-clock-history me-1"></i>Acceso:</span>
+                <span class="font-monospace fw-semibold text-white" id="modalProfileLastLogin">-</span>
+              </div>
+            </div>
+
+            <!-- Actualizar Foto de Perfil -->
+            <div id="boxEditProfilePhoto" class="profile-aside-photo-box rounded-3 p-3 mt-auto">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <label class="form-label small fw-bold text-white mb-0 d-flex align-items-center gap-1">
+                  <i class="bi bi-camera-fill text-warning"></i> Actualizar Foto
+                </label>
+                <span id="modalPhotoPreviewBadge" class="badge bg-warning text-dark rounded-pill" style="display:none; font-size:0.68rem;">Vista previa lista</span>
+              </div>
+              <input type="file" id="modalProfileFileInput" accept="image/*" class="form-control form-control-sm mb-2">
+              <button type="button" class="btn btn-sm btn-warning text-dark fw-bold rounded-pill w-100 shadow-sm text-nowrap" id="btnSaveProfilePhoto" style="font-size: 0.82rem;">
+                <i class="bi bi-upload me-1"></i> Guardar Foto
+              </button>
+              <small class="d-block mt-2 mb-0 profile-aside-hint" style="font-size: 0.7rem;">JPG, PNG, WebP o JFIF.</small>
+            </div>
+          </div>
+
+          <!-- Columna Derecha: Datos, Credenciales, Reset y Acciones -->
+          <div class="profile-modal-main">
+            <div class="d-flex justify-content-between align-items-center pb-3 mb-3 border-bottom">
+              <div>
+                <h2 class="modal-title fw-bold mb-0 text-dark" id="modalUserProfileLabel" style="font-size: 1.08rem;">Ficha Institucional de Usuario</h2>
+                <small class="text-muted">Datos verificados en el motor relacional HercarSQL</small>
+              </div>
+              <button type="button" class="btn-close d-none d-md-inline-block" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+
+            <div id="profileModalAlert" class="alert alert-success py-2 px-3 small mb-3" style="display: none; border-radius: 12px;"></div>
+
+            <!-- Grid 2x2 de Datos Personales -->
+            <div class="row g-3 mb-3 small">
+              <div class="col-12 col-sm-6">
+                <div class="profile-info-tile p-3 rounded-3 border h-100">
+                  <span class="text-muted d-block mb-1" style="font-size: 0.72rem;"><i class="bi bi-card-heading me-1 text-primary"></i>Número de DNI</span>
+                  <strong class="font-monospace text-dark fs-6" id="modalProfileDni">--------</strong>
+                </div>
+              </div>
+              <div class="col-12 col-sm-6">
+                <div class="profile-info-tile p-3 rounded-3 border h-100">
+                  <span class="text-muted d-block mb-1" style="font-size: 0.72rem;"><i class="bi bi-whatsapp me-1 text-success"></i>Celular / WhatsApp</span>
+                  <strong class="font-monospace text-dark fs-6" id="modalProfilePhone">--------</strong>
+                </div>
+              </div>
+              <div class="col-12 col-sm-6">
+                <div class="profile-info-tile p-3 rounded-3 border h-100">
+                  <span class="text-muted d-block mb-1" style="font-size: 0.72rem;"><i class="bi bi-person-fill me-1 text-primary"></i>Nombre de Usuario</span>
+                  <strong class="font-monospace text-primary" id="modalProfileUsername">@usuario</strong>
+                </div>
+              </div>
+              <div class="col-12 col-sm-6">
+                <div class="profile-info-tile p-3 rounded-3 border h-100">
+                  <span class="text-muted d-block mb-1" style="font-size: 0.72rem;"><i class="bi bi-envelope-at-fill me-1 text-primary"></i>Correo Institucional</span>
+                  <strong class="font-monospace text-dark text-truncate d-block" id="modalProfileEmail">correo@ieshercar.edu.pe</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bloque de Credenciales -->
+            <div class="profile-info-tile p-3 rounded-3 border mb-3">
+              <span class="text-muted d-block mb-2" style="font-size: 0.74rem;"><i class="bi bi-key-fill me-1 text-primary"></i>Contraseña Registrada</span>
+              <div class="d-flex align-items-center flex-wrap gap-2">
+                <span class="font-monospace fw-bold text-dark py-1 px-3 rounded border bg-white profile-pwd-box" id="modalProfilePassword" data-shown="false" data-raw="" style="letter-spacing: 2px; font-size: 0.92rem; min-width: 150px; display: inline-block;">••••••••</span>
+                <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1 fw-semibold" id="btnToggleModalPassword" title="Mostrar u ocultar contraseña">
+                  <i class="bi bi-eye me-1"></i> <span id="labelModalTogglePwd">Ver Clave</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1" id="btnCopyModalPassword" title="Copiar contraseña">
+                  <i class="bi bi-clipboard me-1"></i> Copiar
+                </button>
+              </div>
+            </div>
+
+            <!-- Restablecimiento Directo de Contraseña por el Administrador -->
+            <div id="boxAdminResetPassword" class="profile-info-tile p-3 rounded-3 border mb-3" style="display: none;">
+              <label class="form-label small fw-bold text-dark mb-1 d-flex align-items-center gap-1">
+                <i class="bi bi-key-fill text-warning"></i> Restablecer Contraseña Directamente
+              </label>
+              <div class="input-group input-group-sm mt-1">
+                <input type="text" id="adminNewUserPasswordInput" class="form-control font-monospace" placeholder="Nueva contraseña (mínimo 6 caracteres)">
+                <button type="button" class="btn btn-warning fw-semibold px-3 text-nowrap" id="btnAdminApplyPasswordReset">
+                  <i class="bi bi-arrow-repeat me-1"></i> Guardar Clave
+                </button>
+              </div>
+              <small class="text-muted d-block mt-1 mb-0" style="font-size:0.71rem;">Permite asignar una nueva contraseña al docente si la olvidó.</small>
+            </div>
+
+            <!-- Barra Inferior de Acciones -->
+            <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center flex-wrap gap-2">
+              <div class="d-flex align-items-center flex-wrap gap-2">
+                <button type="button" class="btn btn-sm btn-outline-warning rounded-pill px-3 shadow-sm text-nowrap" id="btnToggleUserStatus">
+                  <i class="bi bi-pause-circle me-1"></i> Suspender
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 shadow-sm text-nowrap" id="btnDeleteModalProfile" title="Eliminar este perfil de usuario">
+                  <i class="bi bi-trash3-fill me-1"></i> Borrar Perfil
+                </button>
+              </div>
+              <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

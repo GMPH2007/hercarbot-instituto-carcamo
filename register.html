@@ -1,0 +1,1890 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <title>Registro Institucional Docente — HercarBot IA | IESTP "Hermanos Cárcamo" - Paita</title>
+  <meta name="description" content="Registro oficial docente y administrativo del IESTP Hermanos Cárcamo de Paita.">
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="canonical" href="https://hc-student-hub.web.app/register.html">
+  
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="shortcut icon" type="image/x-icon" href="favicon.ico">
+  <link rel="icon" type="image/png" sizes="48x48" href="favicon-48x48.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="favicon-192x192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="favicon-512x512.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/auth-gallery.css?v=20261207h">
+
+  <style>
+    :root {
+      --primary: #0f3380;
+      --accent: #2563eb;
+      --gold: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    /* ------------------------------------------------------------------------
+       TEMA CLARO (Sincronizado con index.html)
+       ------------------------------------------------------------------------ */
+    body.light-theme {
+      background:
+        radial-gradient(circle at 85% 15%, rgba(37, 99, 235, 0.16), transparent 45%),
+        radial-gradient(circle at 15% 85%, rgba(14, 165, 233, 0.14), transparent 45%),
+        linear-gradient(135deg, rgba(240, 244, 248, 0.88) 0%, rgba(226, 232, 240, 0.82) 50%, rgba(219, 234, 254, 0.88) 100%),
+        url('assets/img/fachada-2026.webp') center center / cover no-repeat fixed;
+      color: #0f172a;
+    }
+    body.light-theme .register-card {
+      background: rgba(255, 255, 255, 0.98);
+      border: 1.5px solid #cbd5e1;
+      box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.15), 0 0 0 1px rgba(226, 232, 240, 0.9);
+      color: #0f172a;
+    }
+    body.light-theme .auth-title { color: #0f172a; }
+    body.light-theme .auth-subtitle { color: #475569; }
+    body.light-theme .form-label { color: #1e293b; font-weight: 700; }
+    body.light-theme .form-control, 
+    body.light-theme .form-select {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      color: #0f172a;
+      font-weight: 600;
+    }
+    body.light-theme .form-control::placeholder {
+      color: #64748b;
+      opacity: 1;
+      font-weight: 500;
+    }
+    body.light-theme .form-control:focus,
+    body.light-theme .form-select:focus {
+      background: #ffffff;
+      border-color: #2563eb;
+      color: #0f172a;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+    }
+    body.light-theme .input-group-text {
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      border-left: none;
+      color: #334155;
+    }
+    body.light-theme .form-select option {
+      background: #ffffff;
+      color: #0f172a;
+    }
+    body.light-theme .stat-box {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+    }
+    body.light-theme .auth-theme-btn {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #1e293b;
+    }
+    body.light-theme .auth-theme-btn:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+    body.light-theme .initial-admin-alert {
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
+      color: #1e40af;
+    }
+    body.light-theme .auth-links-border {
+      border-top: 1px solid #e2e8f0;
+    }
+    body.light-theme .auth-subtext {
+      color: #475569;
+    }
+
+    /* ------------------------------------------------------------------------
+       TEMA OSCURO (Sincronizado con index.html)
+       ------------------------------------------------------------------------ */
+    body.dark-theme {
+      background:
+        radial-gradient(circle at 80% 20%, rgba(37, 99, 235, 0.32), transparent 45%),
+        radial-gradient(circle at 20% 80%, rgba(245, 158, 11, 0.18), transparent 45%),
+        linear-gradient(135deg, rgba(6, 11, 22, 0.90) 0%, rgba(12, 24, 48, 0.85) 50%, rgba(15, 23, 42, 0.92) 100%),
+        url('assets/img/fachada-2026.webp') center center / cover no-repeat fixed;
+      color: #f8fafc;
+    }
+    body.dark-theme .register-card {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+    }
+    body.dark-theme .auth-title { color: #ffffff; }
+    body.dark-theme .auth-subtitle { color: #cbd5e1; }
+    body.dark-theme .form-label { color: #f8fafc; font-weight: 600; }
+    body.dark-theme .form-control,
+    body.dark-theme .form-select {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1.5px solid rgba(148, 163, 184, 0.45);
+      color: #ffffff;
+      font-weight: 500;
+    }
+    body.dark-theme .form-control::placeholder {
+      color: rgba(226, 232, 240, 0.75);
+      opacity: 1;
+      font-weight: 400;
+    }
+    body.dark-theme .form-control:focus,
+    body.dark-theme .form-select:focus {
+      background: rgba(30, 41, 59, 0.98);
+      border-color: #60a5fa;
+      color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.35);
+    }
+    body.dark-theme .input-group-text {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1.5px solid rgba(148, 163, 184, 0.45);
+      border-left: none;
+      color: #e2e8f0;
+    }
+    body.dark-theme .form-select option {
+      background: #0f172a;
+      color: #ffffff;
+    }
+    body.dark-theme .stat-box {
+      background: rgba(30, 41, 59, 0.65);
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+    }
+    body.dark-theme .auth-theme-btn {
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #fbbf24;
+    }
+    body.dark-theme .auth-theme-btn:hover {
+      background: rgba(51, 65, 85, 0.9);
+      color: #fef08a;
+    }
+    body.dark-theme .initial-admin-alert {
+      background: rgba(30, 58, 138, 0.3);
+      border: 1.5px solid rgba(96, 165, 250, 0.45);
+      color: #bfdbfe;
+    }
+    body.dark-theme .auth-links-border {
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    body.dark-theme .auth-subtext {
+      color: #cbd5e1;
+    }
+
+    /* ------------------------------------------------------------------------
+       ESTRUCTURA GENERAL
+       ------------------------------------------------------------------------ */
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      transition: background 0.3s ease, color 0.3s ease;
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+    }
+
+    .auth-shell {
+      width: 100%;
+      max-width: 1080px;
+      border-radius: 28px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 0.92fr 1.18fr;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      animation: fadeIn 0.35s ease-out;
+      position: relative;
+    }
+
+    body.light-theme .auth-shell {
+      background: rgba(255, 255, 255, 0.98);
+      border: 1.5px solid #cbd5e1;
+      box-shadow: 0 24px 54px -12px rgba(2, 6, 23, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.45);
+      color: #0f172a;
+    }
+
+    body.dark-theme .auth-shell {
+      background: rgba(15, 23, 42, 0.94);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 28px 60px -12px rgba(0, 0, 0, 0.82), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+    }
+
+    .auth-mobile-banner {
+      display: none;
+    }
+
+    @media (max-width: 960px) {
+      .auth-shell {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 640px;
+      }
+      .auth-showcase {
+        display: none !important;
+      }
+      .register-card,
+      .auth-mobile-banner {
+        min-width: 0;
+        max-width: 100%;
+        width: 100%;
+        box-sizing: border-box;
+      }
+      .auth-mobile-banner {
+        display: flex !important;
+        align-items: center;
+        gap: 10px;
+        padding: 13px 16px;
+        color: #ffffff;
+        background:
+          linear-gradient(135deg, rgba(10, 31, 77, 0.94) 0%, rgba(15, 51, 128, 0.90) 60%, rgba(2, 132, 199, 0.86) 100%),
+          url('assets/img/patio-2026.webp') center/cover no-repeat;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      }
+    }
+
+    @media (max-width: 576px) {
+      body {
+        padding: 12px 10px 76px !important;
+      }
+      .auth-shell {
+        border-radius: 20px !important;
+        margin: 4px auto !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-shadow: 0 16px 36px -8px rgba(2, 6, 23, 0.28) !important;
+      }
+      .register-card {
+        padding: 18px 13px !important;
+      }
+      .auth-top-actions {
+        gap: 8px !important;
+        margin-bottom: 14px !important;
+      }
+      .auth-logo-box {
+        min-width: 0 !important;
+        flex: 1 1 auto !important;
+        gap: 10px !important;
+      }
+      .auth-logo-box > div {
+        min-width: 0 !important;
+        flex: 1 1 auto !important;
+      }
+      .auth-logo {
+        width: 42px !important;
+        height: 42px !important;
+        flex-shrink: 0 !important;
+      }
+      .auth-theme-btn {
+        flex-shrink: 0 !important;
+        width: 34px !important;
+        height: 34px !important;
+      }
+      .auth-title {
+        font-size: 1.24rem !important;
+        line-height: 1.25 !important;
+      }
+      .auth-subtitle {
+        font-size: 0.81rem !important;
+      }
+      .register-card .form-control,
+      .register-card .form-select,
+      .auth-field {
+        font-size: 16px !important;
+        min-height: 44px !important;
+        max-width: 100% !important;
+      }
+      .register-card .input-group {
+        max-width: 100% !important;
+      }
+      .register-card .input-group > .form-control {
+        min-width: 0 !important;
+      }
+      .register-card .input-group-text {
+        padding: 0 10px !important;
+      }
+      #btnConsultarDni {
+        padding: 0 10px !important;
+        font-size: 0.78rem !important;
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
+      }
+      #selectPadronDocente {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        font-size: 0.8rem !important;
+      }
+      #inviteBanner,
+      .initial-admin-alert {
+        max-width: 100% !important;
+        overflow-wrap: anywhere !important;
+        word-break: break-word !important;
+      }
+      .btn-auth-primary {
+        min-height: 48px !important;
+        font-size: 0.95rem !important;
+      }
+      .avatar-upload-box {
+        margin-bottom: 12px !important;
+      }
+    }
+
+    .auth-showcase {
+      position: relative;
+      padding: 40px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #ffffff;
+      background:
+        linear-gradient(155deg, rgba(10, 31, 77, 0.92) 0%, rgba(15, 51, 128, 0.86) 55%, rgba(2, 132, 199, 0.82) 100%),
+        url('assets/img/patio-2026.webp') center/cover no-repeat;
+      min-height: 620px;
+    }
+
+    .auth-showcase-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      width: fit-content;
+    }
+
+    .auth-showcase-title {
+      font-family: 'Jost', sans-serif;
+      font-size: 1.72rem;
+      font-weight: 800;
+      line-height: 1.18;
+      margin: 18px 0 10px;
+      letter-spacing: -0.02em;
+    }
+
+    .auth-showcase-desc {
+      font-size: 0.89rem;
+      color: rgba(226, 232, 240, 0.92);
+      line-height: 1.55;
+      margin-bottom: 22px;
+    }
+
+    .reg-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .reg-stat-tile {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.36);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .reg-stat-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: rgba(203, 213, 225, 0.88);
+      font-weight: 600;
+    }
+
+    .reg-stat-val {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.2;
+      margin-top: 2px;
+    }
+
+    .auth-feature-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .auth-feature-pill {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.32);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 0.81rem;
+    }
+
+    .auth-feature-pill i {
+      font-size: 1.05rem;
+      color: #fbbf24;
+      flex-shrink: 0;
+    }
+
+    .register-card {
+      width: 100%;
+      padding: 36px 34px;
+      position: relative;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+
+    .access-denied-box {
+      background: #ffffff;
+      color: #0f172a;
+    }
+
+    body.dark-theme .access-denied-box {
+      background: rgba(30, 41, 59, 0.78) !important;
+      border-color: rgba(255, 255, 255, 0.14) !important;
+      color: #f1f5f9 !important;
+    }
+
+    body.dark-theme .access-denied-box .text-muted {
+      color: #cbd5e1 !important;
+    }
+
+    body.dark-theme .access-denied-box .text-dark {
+      color: #ffffff !important;
+    }
+
+    body.dark-theme .access-denied-box .btn-outline-secondary {
+      color: #e2e8f0 !important;
+      border-color: rgba(226, 232, 240, 0.36) !important;
+    }
+
+    body.dark-theme .access-denied-box .border-top {
+      border-color: rgba(255, 255, 255, 0.14) !important;
+    }
+
+    body.dark-theme .modal-content {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .auth-top-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .auth-theme-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .auth-logo-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .auth-logo {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.2));
+    }
+
+    .auth-title {
+      font-family: 'Jost', sans-serif;
+      font-weight: 700;
+      font-size: 1.35rem;
+      text-align: center;
+      letter-spacing: -0.3px;
+    }
+
+    .auth-subtitle {
+      font-size: 0.85rem;
+      text-align: center;
+      margin-top: 4px;
+      margin-bottom: 20px;
+      line-height: 1.45;
+    }
+
+    /* ------------------------------------------------------------------------
+       MÉTRICAS "QUE TODO ESTÉ CONTADO"
+       ------------------------------------------------------------------------ */
+    .stat-dashboard {
+      margin-bottom: 20px;
+    }
+    .stat-box {
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+    .stat-box .stat-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .stat-box .stat-num {
+      font-size: 1.25rem;
+      font-weight: 800;
+      line-height: 1;
+      display: block;
+      font-family: 'Jost', sans-serif;
+    }
+    .stat-box .stat-sub {
+      font-size: 0.72rem;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .form-label {
+      font-size: 0.8rem;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+    }
+
+    .form-control, .form-select {
+      border-radius: 11px;
+      padding: 9px 13px;
+      font-size: 0.88rem;
+      transition: all 0.2s ease;
+    }
+
+    .input-group-text {
+      border-radius: 0 11px 11px 0;
+      cursor: pointer;
+      padding: 0 12px;
+    }
+
+    .btn-auth-primary {
+      background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+      color: #ffffff;
+      border: none;
+      padding: 13px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      border-radius: 12px;
+      width: 100%;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      transition: all 0.25s ease;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 8px;
+    }
+
+    .btn-auth-primary:hover {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.26);
+      color: #ffffff;
+    }
+
+    .btn-auth-primary:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .auth-alert {
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      display: none;
+      margin-bottom: 18px;
+      font-weight: 500;
+    }
+    .auth-alert.danger {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1.5px solid #ef4444;
+      color: #b91c1c;
+    }
+    body.dark-theme .auth-alert.danger {
+      color: #fca5a5;
+    }
+    .auth-alert.success {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1.5px solid #10b981;
+      color: #047857;
+    }
+    body.dark-theme .auth-alert.success {
+      color: #6ee7b7;
+    }
+
+    .initial-admin-alert {
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+    }
+
+    .auth-links {
+      text-align: center;
+      margin-top: 20px;
+      padding-top: 16px;
+      font-size: 0.84rem;
+    }
+
+    .auth-links a {
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: 700;
+    }
+    body.dark-theme .auth-links a {
+      color: #60a5fa;
+    }
+    .auth-links a:hover {
+      text-decoration: underline;
+    }
+
+    .badge-sql-mode {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-weight: 700;
+    }
+  
+
+/* Widget Flotante HercarBot IA */
+.hercar-floating-widget {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 1050;
+  background: linear-gradient(135deg, #0b2459 0%, #1646b0 100%);
+  color: #ffffff !important;
+  text-decoration: none !important;
+  padding: 8px 16px 8px 10px;
+  border-radius: 50px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 10px 26px -4px rgba(2, 6, 23, 0.42);
+  border: 1.5px solid rgba(255, 255, 255, 0.24);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+  backdrop-filter: blur(10px);
+}
+.hercar-floating-widget:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 34px -4px rgba(2, 6, 23, 0.52);
+  border-color: rgba(255, 255, 255, 0.55);
+  color: #ffffff !important;
+}
+.hercar-widget-avatar {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  flex-shrink: 0;
+}
+.hercar-widget-avatar img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+.hercar-widget-dot {
+  position: absolute;
+  bottom: -1px;
+  right: -1px;
+  width: 11px;
+  height: 11px;
+  background: #16a34a;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.28);
+}
+.hercar-widget-info {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+.hercar-widget-title {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 0.2px;
+}
+.hercar-widget-status {
+  font-size: 0.72rem;
+  color: #f1f5f9;
+  font-weight: 600;
+}
+.hercar-widget-icon {
+  font-size: 1.15rem;
+  color: #facc15;
+}
+@media (max-width: 576px) {
+  .hercar-floating-widget {
+    bottom: 16px;
+    right: 16px;
+    padding: 6px 12px 6px 8px;
+  }
+  .hercar-widget-status {
+    display: none;
+  }
+}
+
+</style>
+</head>
+<body class="light-theme">
+
+  <div class="auth-shell">
+    <!-- Columna Izquierda: Identidad + Galería Rotativa + Estado SQL en Tiempo Real -->
+    <div class="auth-showcase" data-gallery-showcase="1">
+      <div>
+        <div class="auth-showcase-badge">
+          <i class="bi bi-shield-lock-fill text-warning"></i>
+          <span>Registro Autorizado IESTP Cárcamo</span>
+        </div>
+        <h1 class="auth-showcase-title">Alta Institucional de Plana Docente</h1>
+        <p class="auth-showcase-desc">
+          Habilitación controlada por enlace oficial o clave maestra para las 4 carreras técnicas del instituto.
+        </p>
+
+        <!-- Visor Fotográfico Rotativo del Campus (6 fotografías reales 100% despejadas) -->
+        <div id="authCampusGallerySlot"></div>
+
+        <div class="reg-stats-grid reg-stats-grid--compact" aria-label="Resumen SQL del Sistema">
+          <div class="reg-stat-tile">
+            <div class="reg-stat-label">Cuentas</div>
+            <div class="reg-stat-val" id="cntTotalUsers">—</div>
+          </div>
+          <div class="reg-stat-tile">
+            <div class="reg-stat-label">Admins</div>
+            <div class="reg-stat-val" id="cntAdmins">—</div>
+          </div>
+          <div class="reg-stat-tile">
+            <div class="reg-stat-label">Docentes</div>
+            <div class="reg-stat-val" id="cntTeachers">—</div>
+          </div>
+          <div class="reg-stat-tile">
+            <div class="reg-stat-label">Auditoría</div>
+            <div class="reg-stat-val" id="cntAuditLogs">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-2 border-top border-white border-opacity-10 d-flex justify-content-between align-items-center flex-wrap gap-2 small text-white-50">
+        <span><i class="bi bi-geo-alt-fill text-warning me-1"></i> Av. Miguel Grau Mz. A Lt. 01 • Paita (073) 640152</span>
+        <span class="badge rounded-pill" style="background:rgba(37,99,235,0.28); color:#dbeafe; border:1px solid rgba(147,197,253,0.4);">4 Carreras Públicas</span>
+      </div>
+    </div>
+
+    <!-- Visor Fotográfico Compacto para Celular y Tablet -->
+    <div class="auth-mobile-banner" data-gallery-mobile="1" id="authMobileBannerSlot">
+      <div class="d-flex align-items-center gap-2 p-3 text-white w-100">
+        <img src="assets/img/logo-hercar.png" onerror="this.src='https://ieshercar.edu.pe/public/assets/img/Logo-Hercar.png'" alt="Escudo IESTP Hermanos Cárcamo" style="width: 38px; height: 38px; object-fit: contain; background: rgba(255,255,255,0.95); padding: 4px; border-radius: 10px; flex-shrink: 0;">
+        <div class="min-w-0 flex-grow-1">
+          <div class="fw-bold text-truncate" style="font-size: 0.9rem;">Alta Oficial de Plana Docente</div>
+          <div class="small text-truncate" style="font-size: 0.75rem; color: #dbeafe;">IESTP Hermanos Cárcamo • Paita (073) 640152</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="register-card">
+    <!-- Barra Superior -->
+    <div class="auth-top-actions">
+      <div class="auth-logo-box">
+        <img src="assets/img/logo-hercar.png" onerror="this.src='https://ieshercar.edu.pe/public/assets/img/Logo-Hercar.png'" alt="Logo IESTP Hermanos Cárcamo" class="auth-logo">
+        <div class="text-start">
+          <div class="mb-0 fw-bold" style="font-size: 1.08rem;">HercarBot IA</div>
+          <small class="fw-semibold" style="font-size: 0.78rem; color: #b45309;">
+            <i class="bi bi-shield-check me-1"></i>Portal de Registro de Profesores y Docentes
+          </small>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <a href="index.html" class="btn btn-sm btn-outline-primary rounded-pill px-2 py-1 d-inline-flex align-items-center gap-1 fw-semibold" style="font-size: 0.74rem;" title="Ir al Asistente HercarBot IA">
+          <i class="bi bi-chat-dots-fill"></i><span class="d-none d-sm-inline">Asistente</span>
+        </a>
+        <!-- Botón de Conmutación de Modo Claro / Oscuro -->
+        <button type="button" id="btnThemeToggle" class="auth-theme-btn" title="Cambiar Tema (Claro / Oscuro)">
+          <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
+        </button>
+      </div>
+    </div>
+
+    <h2 class="auth-title" id="pageMainTitle">Registro Oficial de Profesores y Docentes</h2>
+    <p class="auth-subtitle">Crea tu cuenta oficial como docente del IESTP Hermanos Cárcamo para acceder al sistema institucional.</p>
+
+    <!-- BANNER DINÁMICO CUANDO ES EL PRIMER REGISTRO (DESDE CERO) -->
+    <div id="firstAdminBanner" class="initial-admin-alert" style="display: none;">
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <i class="bi bi-star-fill text-warning fs-5"></i>
+        <strong style="font-size: 0.88rem;">Primer Registro del Sistema: Super-Administrador Institucional</strong>
+      </div>
+      <p class="small mb-0" style="line-height: 1.4;">
+        La base de datos está limpia desde <strong>CERO (0)</strong>. Esta cuenta se convertirá en el <strong>Administrador General</strong> con acceso maestro y correo oficial <span class="fw-bold reg-allowed-domains-text">@ieshercar.edu.pe</span>.
+      </p>
+    </div>
+
+    <!-- Alertas Dinámicas -->
+    <!-- Tarjeta de Bloqueo cuando no hay Invitación Oficial del Administrador -->
+    <div id="accessDeniedCard" class="access-denied-box text-center p-4 my-2 rounded-4 border shadow-sm" style="display: none;">
+      <div class="mb-3">
+        <span class="d-inline-flex align-items-center justify-content-center rounded-circle" style="width: 76px; height: 76px; background: rgba(220, 38, 38, 0.08); color: #dc2626; border: 1.5px solid rgba(220, 38, 38, 0.2);">
+          <i class="bi bi-shield-lock-fill" style="font-size: 2.3rem;"></i>
+        </span>
+      </div>
+      <h3 class="fw-bold text-dark mb-2" style="font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif; font-size: 1.25rem;">Registro Privado e Institucional</h3>
+      <p class="text-muted small mb-4" style="line-height: 1.6; max-width: 440px; margin: 0 auto; font-size: 0.86rem;">
+        El registro de docentes y personal del <strong>IESTP Hermanos Cárcamo</strong> es estrictamente confidencial. 
+        Solo puedes crear tu cuenta con correo institucional (<span class="fw-semibold reg-allowed-domains-text">@ieshercar.edu.pe</span>) y un <strong>Enlace de Invitación Oficial</strong> emitido por el Administrador General.
+      </p>
+      <div class="d-flex flex-column flex-sm-row justify-content-center gap-2 mb-3">
+        <a href="login.html" class="btn btn-primary rounded-pill px-4 shadow-sm fw-semibold" style="font-size: 0.88rem;">
+          <i class="bi bi-box-arrow-in-right me-1"></i> Iniciar Sesión en mi Cuenta
+        </a>
+        <a href="index.html" class="btn btn-outline-secondary rounded-pill px-4 fw-semibold" style="font-size: 0.88rem;">
+          <i class="bi bi-house-door me-1"></i> Volver al Asistente HercarBot
+        </a>
+      </div>
+      <div class="pt-3 border-top">
+        <small class="text-muted d-block" style="font-size: 0.78rem;">
+          <i class="bi bi-info-circle me-1 text-primary"></i> Si eres docente de la institución, solicita tu enlace directo al Administrador conectado (<strong class="reg-admin-email-text">admin@ieshercar.edu.pe</strong>).
+        </small>
+      </div>
+    </div>
+
+    <!-- Banner Dinámico de Invitación Oficial Autorizada por el Administrador -->
+    <div id="inviteBanner" class="alert alert-success py-3 px-3 small align-items-center gap-2 mb-3 shadow-sm" style="display: none; border-radius: 14px; background: #ecfdf5; border: 1.5px solid #10b981; color: #065f46;">
+      <i class="bi bi-patch-check-fill fs-4 text-success flex-shrink-0"></i>
+      <div>
+        <strong style="font-size: 0.86rem;"><i class="bi bi-shield-check me-1"></i>Enlace Oficial de Registro Institucional</strong>
+        <div id="inviteBannerSub" style="font-size: 0.78rem;">Solo se admiten correos institucionales (<strong class="reg-allowed-domains-text">@ieshercar.edu.pe</strong>) &bull; Supervisado por <strong class="reg-admin-email-text">admin@ieshercar.edu.pe</strong>.</div>
+      </div>
+    </div>
+
+    <div id="registerAlert" class="auth-alert mb-3" style="display: none;"></div>
+
+    <!-- Formulario Oficial de Registro (Ordenado en Bloques Limpios y Espaciados) -->
+    <form id="registerForm" autocomplete="off">
+      <!-- Bloque Compacto 0: Foto de Perfil en Fila Limpia -->
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 p-3 mb-3 rounded-4 border avatar-upload-box" style="background: rgba(2, 132, 199, 0.04); border-color: rgba(2, 132, 199, 0.22) !important;">
+        <div class="d-flex align-items-center gap-2 min-w-0 flex-grow-1">
+          <div class="position-relative flex-shrink-0">
+            <img id="avatarPreview" src="https://ui-avatars.com/api/?name=Docente&background=0284c7&color=fff&bold=true" class="rounded-circle border border-2 border-primary shadow-xs" style="width: 48px; height: 48px; object-fit: cover;" alt="Foto de Perfil">
+            <button type="button" class="btn btn-primary position-absolute bottom-0 end-0 rounded-circle p-0 d-flex align-items-center justify-content-center shadow-xs" id="btnTriggerAvatarModal" style="width: 20px; height: 20px; border: 1.5px solid #ffffff;" title="Elegir o subir foto de perfil">
+              <i class="bi bi-camera-fill" style="font-size: 0.6rem;"></i>
+            </button>
+          </div>
+          <div class="min-w-0 flex-grow-1">
+            <div class="fw-bold small text-truncate">Foto de Perfil Docente</div>
+            <div class="text-muted text-truncate" style="font-size: 0.78rem;">Opcional &bull; Avatar o foto</div>
+          </div>
+        </div>
+        <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold flex-shrink-0 ms-auto" id="btnOpenAvatarModalLink" style="font-size: 0.74rem; white-space: nowrap;">
+          <i class="bi bi-image me-1"></i> Cambiar Foto
+        </button>
+        <input type="hidden" id="regAvatarData" value="">
+      </div>
+
+      <!-- Bloque 1: Búsqueda por DNI o Padrón Docente Oficial -->
+      <div class="p-3 mb-3 rounded-4 border" style="background: rgba(19, 53, 123, 0.04); border-color: rgba(19, 53, 123, 0.16) !important;">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+          <label for="regDni" class="form-label mb-0 fw-bold" style="font-size: 0.84rem;">
+            <i class="bi bi-person-vcard text-primary me-1"></i> 1. Identificación por DNI (8 dígitos):
+          </label>
+          <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-2 py-1" style="font-size: 0.75rem; font-weight: 700;">
+            <i class="bi bi-patch-check-fill me-1"></i>Padrón Oficial
+          </span>
+        </div>
+        <div class="input-group mb-2">
+          <span class="input-group-text"><i class="bi bi-card-heading text-primary"></i></span>
+          <input type="text" id="regDni" class="form-control" placeholder="Ingresa 8 dígitos del DNI" maxlength="8" pattern="[0-9]{8}" required autofocus>
+          <button type="button" class="btn btn-primary fw-semibold px-3" id="btnConsultarDni" title="Consultar DNI en Padrón">
+            <i class="bi bi-search me-1"></i> Consultar DNI
+          </button>
+        </div>
+        <div id="dniStatusBadge" class="mb-2" style="font-size:0.75rem; display:none;"></div>
+
+        <div>
+          <select id="selectPadronDocente" class="form-select form-select-sm w-100" style="font-size: 0.78rem;">
+            <option value="">⚡ O elige directamente al docente desde el Padrón Oficial...</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Bloque 2: Datos Personales y Acceso -->
+      <div class="row g-3 mb-3">
+        <div class="col-12">
+          <label for="regName" class="form-label">
+            <i class="bi bi-person-fill text-primary me-1"></i> 2. Nombres y Apellidos Completos:
+          </label>
+          <input type="text" id="regName" class="form-control" placeholder="Ej: Nombres y Apellidos Completos" required>
+        </div>
+
+        <div class="col-12 col-sm-6">
+          <label for="regEmail" class="form-label">
+            <i class="bi bi-envelope-at-fill text-primary me-1"></i> Correo (@ieshercar.edu.pe):
+          </label>
+          <input type="email" id="regEmail" class="form-control" placeholder="docente@ieshercar.edu.pe" required>
+          <div id="emailStatusBadge" class="mt-1" style="font-size:0.72rem; display:none;"></div>
+        </div>
+        <div class="col-12 col-sm-6">
+          <label for="regPhone" class="form-label">
+            <i class="bi bi-whatsapp text-success me-1"></i> Celular / WhatsApp:
+          </label>
+          <input type="tel" id="regPhone" class="form-control" placeholder="9 dígitos (ej: 968184783)" maxlength="9" pattern="[0-9]{9}" required>
+          <div id="phoneStatusBadge" class="mt-1" style="font-size:0.72rem; display:none;"></div>
+        </div>
+
+        <div class="col-12 col-sm-6">
+          <label for="regUsername" class="form-label">
+            <i class="bi bi-person-badge text-primary me-1"></i> Nombre de Usuario:
+          </label>
+          <input type="text" id="regUsername" class="form-control" placeholder="ej: usuario_docente" required>
+        </div>
+        <div class="col-12 col-sm-6">
+          <label for="regCareer" class="form-label">
+            <i class="bi bi-mortarboard text-primary me-1"></i> Programa / Área:
+          </label>
+          <select id="regCareer" class="form-select" required>
+            <option value="Computación e Informática">💻 Computación e Informática</option>
+            <option value="Administración de Negocios Internacionales">🚢 Negocios Internacionales</option>
+            <option value="Contabilidad">📊 Contabilidad</option>
+            <option value="Desarrollo Pesquero y Acuícola">🐟 Pesquería y Acuicultura</option>
+            <option value="Dirección y Secretaría General">🏛️ Dirección / Secretaría</option>
+          </select>
+        </div>
+
+        <div class="col-12">
+          <label for="regRole" class="form-label">
+            <i class="bi bi-person-gear text-primary me-1"></i> Rol Institucional:
+          </label>
+          <select id="regRole" class="form-select" required>
+            <option value="Docente Evaluador" selected>👨‍🏫 Docente Evaluador / Carrera</option>
+            <option value="Administrador Institucional">🛡️ Administrador de TI / Sistema</option>
+            <option value="Director General IESTP Cárcamo">🏛️ Dirección General</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Clave de Autorización Administrativa (Oculta y verificada por el enlace del Admin) -->
+      <div class="mb-3" id="boxMasterKey" style="display: none;">
+        <label for="regToken" class="form-label">
+          <i class="bi bi-key-fill text-warning me-1"></i> Código de Autorización Administrativa:
+        </label>
+        <input type="password" id="regToken" class="form-control" placeholder="Ingresa el código entregado por Dirección General" required>
+        <small class="text-muted d-block mt-1" style="font-size: 0.78rem;" id="tokenHint">
+          <i class="bi bi-shield-check me-1"></i> Autorizado por el Administrador General.
+        </small>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-12 col-sm-6">
+          <label for="regPassword" class="form-label">
+            <i class="bi bi-shield-lock-fill text-primary me-1"></i> Contraseña:
+          </label>
+          <div class="input-group">
+            <input type="password" id="regPassword" class="form-control" placeholder="Mínimo 6 caracteres" minlength="6" required>
+            <span class="input-group-text" id="toggleRegPwd1">
+              <i class="bi bi-eye-fill"></i>
+            </span>
+          </div>
+          <div class="mt-2">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <small class="text-muted" style="font-size: 0.72rem;">Seguridad:</small>
+              <small id="pwdStrengthLabel" class="fw-bold text-muted" style="font-size: 0.72rem;">Mínimo 6 car.</small>
+            </div>
+            <div class="progress" style="height: 4px; border-radius: 2px;">
+              <div id="pwdStrengthBar" class="progress-bar bg-danger" role="progressbar" style="width: 0%; transition: width 0.3s ease;"></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-sm-6">
+          <label for="regPasswordConfirm" class="form-label">
+            <i class="bi bi-shield-check text-primary me-1"></i> Confirmar Contraseña:
+          </label>
+          <div class="input-group">
+            <input type="password" id="regPasswordConfirm" class="form-control" placeholder="Repite la contraseña" minlength="6" required>
+            <span class="input-group-text" id="toggleRegPwd2">
+              <i class="bi bi-eye-fill"></i>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-auth-primary" id="btnRegisterSubmit">
+        <i class="bi bi-check-circle-fill me-2 fs-6"></i> Registrar Cuenta Institucional
+      </button>
+    </form>
+
+    <!-- Opciones de Reinicio y Enlaces -->
+    <div class="auth-links auth-links-border">
+      <div class="mb-2 auth-subtext">
+        <span>¿Ya tienes una cuenta institucional?</span>
+        <a href="login.html" class="fw-bold ms-1">
+          <i class="bi bi-box-arrow-in-right me-1"></i> Iniciar Sesión aquí
+        </a>
+      </div>
+
+      <div class="mt-3 pt-2 text-center border-top">
+        <a href="index.html" class="auth-subtext small">
+          <i class="bi bi-arrow-left me-1"></i> Volver al Asistente HercarBot
+        </a>
+      </div>
+    </div>
+  </div>
+  </div><!-- /.auth-shell -->
+
+  <!-- Bootstrap 5 Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Firebase Compat SDK + Cliente Nube -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-cloud.js?v=20261207h"></script>
+
+  <!-- Motor de Base de Datos Relacional SQL Institucional y Galería Rotativa -->
+  <script src="js/db-sql.js?v=20261207h"></script>
+  <script src="js/campus-gallery.js?v=20261207h"></script>
+
+  <script>
+    // ------------------------------------------------------------------------
+    // Sincronización Dinámica de Tema (Claro / Oscuro) con index.html
+    // ------------------------------------------------------------------------
+    const STORAGE_THEME_KEY = 'hercarbot_theme';
+
+    function initTheme() {
+      const saved = localStorage.getItem(STORAGE_THEME_KEY) || 'light';
+      applyTheme(saved);
+    }
+
+    function applyTheme(theme) {
+      const isDark = theme === 'dark';
+      document.body.classList.toggle('dark-theme', isDark);
+      document.body.classList.toggle('light-theme', !isDark);
+      document.documentElement.setAttribute('data-bs-theme', isDark ? 'dark' : 'light');
+
+      const icon = document.getElementById('themeIcon');
+      if (icon) {
+        icon.className = isDark ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
+        icon.style.color = isDark ? '#fbbf24' : '#1e293b';
+      }
+      localStorage.setItem(STORAGE_THEME_KEY, theme);
+    }
+
+    const btnThemeToggle = document.getElementById('btnThemeToggle');
+    if (btnThemeToggle) {
+      btnThemeToggle.addEventListener('click', () => {
+        const isCurrentlyDark = document.body.classList.contains('dark-theme');
+        applyTheme(isCurrentlyDark ? 'light' : 'dark');
+      });
+    }
+
+    initTheme();
+
+    // ------------------------------------------------------------------------
+    // Contadores en Tiempo Real ("que todo esté contado")
+    // ------------------------------------------------------------------------
+    let isCleanInitialState = false;
+    let currentInviteToken = '';
+
+    function syncRegisterEmailGovernance() {
+      if (typeof HercarSQL === 'undefined' || typeof HercarSQL.getEmailGovernanceConfig !== 'function') return;
+      const gov = HercarSQL.getEmailGovernanceConfig();
+      const domainsText = (gov.allowedEmailDomains || ['ieshercar.edu.pe']).map(d => '@' + d).join(', ');
+      document.querySelectorAll('.reg-allowed-domains-text').forEach(el => {
+        el.textContent = domainsText;
+      });
+      document.querySelectorAll('.reg-admin-email-text').forEach(el => {
+        el.textContent = gov.adminEmail || 'admin@ieshercar.edu.pe';
+      });
+      const regEmailEl = document.getElementById('regEmail');
+      if (regEmailEl && gov.officialDomain) {
+        regEmailEl.placeholder = `ejemplo: docente@${gov.officialDomain}`;
+      }
+    }
+
+    function validateRegisterEmailField() {
+      const regEmailEl = document.getElementById('regEmail');
+      const badgeEl = document.getElementById('emailStatusBadge');
+      if (!regEmailEl || !badgeEl || typeof HercarSQL === 'undefined' || typeof HercarSQL.validateInstitutionalEmail !== 'function') {
+        return { valid: true };
+      }
+      const val = regEmailEl.value.trim();
+      if (!val) {
+        badgeEl.style.display = 'none';
+        badgeEl.innerHTML = '';
+        return { valid: false, reason: 'EMPTY', message: 'Ingresa tu correo institucional.' };
+      }
+      const res = HercarSQL.validateInstitutionalEmail(val);
+      badgeEl.style.display = 'block';
+      if (res.valid) {
+        badgeEl.innerHTML = `<span class="text-success fw-bold"><i class="bi bi-patch-check-fill me-1"></i>${escapeHtml(res.message)}</span>`;
+      } else {
+        badgeEl.innerHTML = `<span class="text-danger fw-bold"><i class="bi bi-x-octagon-fill me-1"></i>${escapeHtml(String(res.message || '').replace(/^⛔\s*/, ''))}</span>`;
+      }
+      return res;
+    }
+
+    async function refreshCountersAndState() {
+      await HercarSQL.init();
+      populatePadronSelect();
+      syncRegisterEmailGovernance();
+      const stats = HercarSQL.getStats();
+
+      const statsMap = {
+        cntTotalUsers: stats.totalUsers,
+        cntAdmins: stats.adminsCount,
+        cntTeachers: stats.teachersCount,
+        cntAuditLogs: stats.totalLogs
+      };
+      Object.entries(statsMap).forEach(([id, value]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = value;
+      });
+
+      isCleanInitialState = (stats.totalUsers === 0);
+
+      // Parámetros de enlace de invitación oficial generado por el Administrador
+      const urlParams = new URLSearchParams(window.location.search);
+      const inviteToken = urlParams.get('invite') || urlParams.get('token');
+      currentInviteToken = inviteToken || '';
+      const inviteCareer = urlParams.get('career');
+      const inviteRole = urlParams.get('role');
+
+      const inviteBanner = document.getElementById('inviteBanner');
+      if (inviteBanner) {
+        inviteBanner.style.setProperty('display', 'none', 'important');
+      }
+      if (inviteCareer) {
+        const carEl = document.getElementById('regCareer');
+        if (carEl) {
+          for (let opt of carEl.options) {
+            if (opt.value.toLowerCase().includes(inviteCareer.toLowerCase())) {
+              carEl.value = opt.value;
+              break;
+            }
+          }
+        }
+      }
+      const roleElLocked = document.getElementById('regRole');
+      if (roleElLocked) {
+        const requestedRole = (inviteRole || '').trim();
+        const isExplicitAdminInvite = /administrador|director/i.test(requestedRole);
+        if (!isExplicitAdminInvite) {
+          // Si el link de invitación no es explícitamente administrativo, fija rol Docente sin escalación
+          Array.from(roleElLocked.options).forEach(opt => {
+            if (/administrador|director/i.test(opt.value)) {
+              opt.disabled = true;
+              opt.hidden = true;
+            } else {
+              opt.disabled = false;
+              opt.hidden = false;
+            }
+          });
+          roleElLocked.value = 'Docente Evaluador';
+        } else {
+          Array.from(roleElLocked.options).forEach(opt => {
+            opt.disabled = false;
+            opt.hidden = false;
+            if (opt.value.toLowerCase().includes(requestedRole.toLowerCase())) {
+              roleElLocked.value = opt.value;
+            }
+          });
+        }
+      }
+
+      const banner = document.getElementById('firstAdminBanner');
+      const boxMasterKey = document.getElementById('boxMasterKey');
+      const tokenInput = document.getElementById('regToken');
+      const tokenHint = document.getElementById('tokenHint');
+      const roleSelect = document.getElementById('regRole');
+      const title = document.getElementById('pageMainTitle');
+      const regForm = document.getElementById('registerForm');
+      const accessCard = document.getElementById('accessDeniedCard');
+
+      if (isCleanInitialState) {
+        // Base de datos limpia desde cero: Registro del Super-Admin inicial
+        if (regForm) regForm.style.display = 'block';
+        if (accessCard) accessCard.style.display = 'none';
+        if (banner) banner.style.display = 'block';
+        if (title) title.textContent = 'Registro del Super-Administrador';
+        if (roleSelect) {
+          Array.from(roleSelect.options).forEach(opt => { opt.disabled = false; opt.hidden = false; });
+          roleSelect.value = 'Administrador Institucional';
+        }
+        if (tokenInput) {
+          tokenInput.value = 'DESBLOQUEADO';
+          tokenInput.disabled = true;
+          tokenInput.required = false;
+        }
+        if (tokenHint) {
+          tokenHint.innerHTML = '<span class="text-success fw-bold"><i class="bi bi-unlock-fill me-1"></i> Acceso maestro habilitado para el primer registro inicial.</span>';
+        }
+      } else {
+        // La base de datos ya tiene usuarios: El registro es 100% PRIVADO por Enlace del Admin
+        if (banner) banner.style.display = 'none';
+
+        const isAuthorizedInvite = (inviteToken && inviteToken.toUpperCase() === 'HERCAR2026');
+
+        if (isAuthorizedInvite) {
+          // Usuario ingresó con el Enlace de Invitación generado por el Administrador
+          if (regForm) regForm.style.display = 'block';
+          if (accessCard) accessCard.style.display = 'none';
+          if (inviteBanner) inviteBanner.style.setProperty('display', 'flex', 'important');
+          if (title) title.textContent = 'Registro Oficial de Profesores y Docentes';
+          if (boxMasterKey) boxMasterKey.style.display = 'none';
+          if (tokenInput) {
+            tokenInput.value = inviteToken.toUpperCase();
+            tokenInput.disabled = false;
+            tokenInput.required = true;
+          }
+        } else {
+          // Usuario intentó entrar a register.html sin enlace de invitación
+          if (regForm) regForm.style.display = 'none';
+          if (accessCard) accessCard.style.display = 'block';
+          if (inviteBanner) inviteBanner.style.setProperty('display', 'none', 'important');
+          if (title) title.textContent = 'Registro Privado e Institucional';
+        }
+      }
+    }
+
+    // Sugerir usuario a partir del correo y validar dominio institucional en vivo
+    const emailInput = document.getElementById('regEmail');
+    const userInput = document.getElementById('regUsername');
+    if (emailInput && userInput) {
+      emailInput.addEventListener('input', () => {
+        if (!userInput.dataset.manual) {
+          const val = emailInput.value.trim().toLowerCase();
+          if (val.includes('@')) {
+            userInput.value = val.split('@')[0].replace(/[^a-z0-9_]/g, '');
+          }
+        }
+        validateRegisterEmailField();
+      });
+      userInput.addEventListener('input', () => {
+        userInput.dataset.manual = 'true';
+      });
+    }
+
+    // Toggle de contraseñas
+    function setupPasswordToggle(btnId, inputId) {
+      const btn = document.getElementById(btnId);
+      const inp = document.getElementById(inputId);
+      if (btn && inp) {
+        btn.addEventListener('click', () => {
+          const isPassword = inp.type === 'password';
+          inp.type = isPassword ? 'text' : 'password';
+          const icon = btn.querySelector('i');
+          if (icon) {
+            icon.className = isPassword ? 'bi bi-eye-slash-fill' : 'bi bi-eye-fill';
+          }
+        });
+      }
+    }
+    setupPasswordToggle('toggleRegPwd1', 'regPassword');
+    setupPasswordToggle('toggleRegPwd2', 'regPasswordConfirm');
+
+    function showAlert(msg, type = 'danger') {
+      const alertBox = document.getElementById('registerAlert');
+      if (!alertBox) return;
+      alertBox.textContent = msg;
+      alertBox.className = `auth-alert ${type}`;
+      alertBox.style.display = 'block';
+    }
+
+    // ------------------------------------------------------------------------
+    // Procesar Registro en SQL
+    // ------------------------------------------------------------------------
+    
+    // =========================================================================
+    // VENTANA FLOTANTE (MODAL): SELECCIONAR FOTO DE PERFIL
+    // =========================================================================
+    const modalAvatarPickerEl = document.getElementById('modalAvatarPicker');
+    let avatarPickerModalInstance = null;
+    let tempSelectedAvatar = '';
+
+    function getAvatarPickerModal() {
+      if (!avatarPickerModalInstance && window.bootstrap && modalAvatarPickerEl) {
+        avatarPickerModalInstance = new bootstrap.Modal(modalAvatarPickerEl);
+      }
+      return avatarPickerModalInstance;
+    }
+
+    const btnTrigger = document.getElementById('btnTriggerAvatarModal');
+    const btnLink = document.getElementById('btnOpenAvatarModalLink');
+    const mainAvatarImg = document.getElementById('avatarPreview');
+    const modalAvatarImg = document.getElementById('modalAvatarPreview');
+    const hiddenAvatarInput = document.getElementById('regAvatarData');
+    const modalFileInput = document.getElementById('modalFileInput');
+
+    function openAvatarModal() {
+      tempSelectedAvatar = hiddenAvatarInput.value || mainAvatarImg.src;
+      modalAvatarImg.src = tempSelectedAvatar;
+      const modal = getAvatarPickerModal();
+      if (modal) modal.show();
+    }
+
+    if (btnTrigger) btnTrigger.addEventListener('click', openAvatarModal);
+    if (btnLink) btnLink.addEventListener('click', (e) => { e.preventDefault(); openAvatarModal(); });
+
+    // Clic en avatares predeterminados dentro de la ventana flotante
+    document.querySelectorAll('.btn-modal-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const src = btn.dataset.src;
+        if (src) {
+          tempSelectedAvatar = src;
+          modalAvatarImg.src = src;
+          document.querySelectorAll('.btn-modal-preset').forEach(b => b.classList.remove('btn-primary', 'text-white'));
+          btn.classList.add('btn-primary', 'text-white');
+        }
+      });
+    });
+
+    // Subir archivo desde dispositivo en la ventana flotante
+    if (modalFileInput) {
+      modalFileInput.addEventListener('change', () => {
+        if (modalFileInput.files && modalFileInput.files[0]) {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            tempSelectedAvatar = e.target.result;
+            modalAvatarImg.src = e.target.result;
+          };
+          reader.readAsDataURL(modalFileInput.files[0]);
+        }
+      });
+    }
+
+    // Botón Confirmar en la ventana flotante
+    const btnApply = document.getElementById('btnApplyModalAvatar');
+    if (btnApply) {
+      btnApply.addEventListener('click', () => {
+        if (tempSelectedAvatar) {
+          mainAvatarImg.src = tempSelectedAvatar;
+          hiddenAvatarInput.value = tempSelectedAvatar;
+        }
+        const modal = getAvatarPickerModal();
+        if (modal) modal.hide();
+      });
+    }
+
+    // Actualizar iniciales de avatar en vivo si el usuario escribe su nombre y no ha subido foto
+    const regNameInput = document.getElementById('regName');
+    if (regNameInput) {
+      regNameInput.addEventListener('input', () => {
+        if (!hiddenAvatarInput.value) {
+          const val = regNameInput.value.trim() || 'Docente';
+          const autoUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(val)}&background=0284c7&color=fff&bold=true`;
+          mainAvatarImg.src = autoUrl;
+          modalAvatarImg.src = autoUrl;
+        }
+      });
+    }
+
+    const regForm = document.getElementById('registerForm');
+    regForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById('regName').value.trim();
+      const dni = document.getElementById('regDni').value.trim();
+      const phone = document.getElementById('regPhone') ? document.getElementById('regPhone').value.trim() : '';
+      const email = document.getElementById('regEmail').value.trim().toLowerCase();
+      const username = document.getElementById('regUsername').value.trim().toLowerCase();
+      const career = document.getElementById('regCareer').value;
+      const role = document.getElementById('regRole').value;
+      const pass = document.getElementById('regPassword').value;
+      const passConfirm = document.getElementById('regPasswordConfirm').value;
+      const urlInvite = new URLSearchParams(window.location.search).get('invite') || new URLSearchParams(window.location.search).get('token') || currentInviteToken;
+      const token = isCleanInitialState ? 'HERCAR2026' : (urlInvite ? urlInvite.toUpperCase() : document.getElementById('regToken').value.trim().toUpperCase());
+
+      if (!isCleanInitialState && token !== 'HERCAR2026') {
+        showAlert('Acceso no autorizado: Se requiere un Enlace Oficial de Invitación emitido por el Administrador.', 'danger');
+        return;
+      }
+
+      const emailCheck = validateRegisterEmailField();
+      if (!emailCheck.valid) {
+        showAlert(emailCheck.message, 'danger');
+        document.getElementById('regEmail')?.focus();
+        return;
+      }
+
+      if (pass !== passConfirm) {
+        showAlert('Las contraseñas no coinciden. Por favor verifícalas.', 'danger');
+        return;
+      }
+
+      if (pass.length < 6) {
+        showAlert('La contraseña debe tener un mínimo de 6 caracteres.', 'danger');
+        return;
+      }
+
+      if (dni.length !== 8 || !/^[0-9]{8}$/.test(dni)) {
+        showAlert('El número de DNI debe contener exactamente 8 dígitos numéricos.', 'danger');
+        return;
+      }
+
+      if (phone && (!/^[0-9]{9}$/.test(phone))) {
+        showAlert('El número de Celular / WhatsApp debe contener 9 dígitos numéricos (ej: 968184783).', 'danger');
+        return;
+      }
+
+      const btnSubmit = document.getElementById('btnRegisterSubmit');
+      btnSubmit.disabled = true;
+      btnSubmit.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Registrando cuenta institucional...';
+
+      try {
+        const isLocalTestHost = location.hostname === 'localhost' || location.hostname === '127.0.0.1' || location.protocol === 'file:';
+        const userPayload = {
+          username: username || email.split('@')[0],
+          email: email,
+          phone: phone,
+          avatar: regAvatarData.value || `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=0284c7&color=fff&bold=true`,
+          password: pass,
+          fullName: name,
+          full_name: name,
+          dni: dni,
+          career: career,
+          role: role,
+          masterKey: token
+        };
+
+        let res = null;
+        if (!isLocalTestHost && typeof HercarCloud !== 'undefined') {
+          res = await HercarCloud.registerStaffAccount(userPayload);
+        }
+        if (!res || res.cloudUnavailable) {
+          res = await HercarSQL.registerUser(userPayload);
+        } else if (res.success) {
+          await HercarSQL.registerUser(userPayload).catch(() => {});
+        }
+
+        if (res.success) {
+          showAlert(`¡Cuenta institucional registrada exitosamente (${res.user.role})! Redirigiendo al Login...`, 'success');
+          sessionStorage.setItem('last_registered_email', email);
+          refreshCountersAndState();
+          setTimeout(() => {
+            window.location.href = `login.html?registered=${encodeURIComponent(email)}`;
+          }, 1100);
+        } else {
+          showAlert(res.message, 'danger');
+          btnSubmit.disabled = false;
+          btnSubmit.innerHTML = '<i class="bi bi-check-circle-fill me-2 fs-6"></i> Registrar Cuenta Institucional';
+        }
+      } catch (err) {
+        console.error(err);
+        showAlert('Error al procesar el registro institucional.', 'danger');
+        btnSubmit.disabled = false;
+        btnSubmit.innerHTML = '<i class="bi bi-check-circle-fill me-2 fs-6"></i> Registrar Cuenta Institucional';
+      }
+    });
+
+    // ------------------------------------------------------------------------
+    // Módulo Inteligente de Lectura y Autocompletado de Datos por DNI (Padrón Docente)
+    // ------------------------------------------------------------------------
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function populatePadronSelect() {
+      const select = document.getElementById('selectPadronDocente');
+      if (!select || !window.HercarSQL || typeof HercarSQL.obtenerPadronDocentes !== 'function') return;
+      const padron = HercarSQL.obtenerPadronDocentes();
+      select.innerHTML = '<option value="">⚡ Selecciona tu nombre del Padrón Docente...</option>';
+
+      const carreras = [
+        'Computación e Informática',
+        'Administración de Negocios Internacionales',
+        'Contabilidad',
+        'Desarrollo Pesquero y Acuícola',
+        'Dirección General y TI'
+      ];
+
+      carreras.forEach(carrera => {
+        const docs = padron.filter(d => d.carrera === carrera);
+        if (docs.length > 0) {
+          const optgroup = document.createElement('optgroup');
+          optgroup.label = carrera;
+          docs.forEach(doc => {
+            const opt = document.createElement('option');
+            opt.value = doc.dni;
+            opt.textContent = `${doc.nombre} (${doc.dni})`;
+            optgroup.appendChild(opt);
+          });
+          select.appendChild(optgroup);
+        }
+      });
+    }
+
+    function speakDniVerification(text) {
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = 'es-PE';
+          utterance.rate = 1.05;
+          utterance.pitch = 1.05;
+          window.speechSynthesis.speak(utterance);
+        }
+      } catch (e) {}
+    }
+
+    async function ejecutarConsultaDni(rawDni) {
+      const dni = String(rawDni || '').trim().replace(/[^0-9]/g, '');
+      const badge = document.getElementById('dniStatusBadge');
+      if (!badge) return;
+
+      if (dni.length !== 8) {
+        badge.style.display = 'block';
+        badge.innerHTML = `<div class="text-warning py-1 small fw-semibold"><i class="bi bi-info-circle me-1"></i> El DNI debe tener exactamente 8 dígitos (faltan ${8 - dni.length}).</div>`;
+        return;
+      }
+
+      badge.style.display = 'block';
+      badge.innerHTML = `<div class="text-primary py-1 small"><span class="spinner-border spinner-border-sm me-1"></span> Consultando padrón institucional de docentes...</div>`;
+
+      try {
+        await HercarSQL.init();
+        const res = HercarSQL.consultarDni(dni);
+
+        if (res.registrado) {
+          badge.innerHTML = `
+            <div class="alert alert-warning py-2 px-3 mb-0 rounded-3 shadow-sm border border-warning d-flex align-items-center justify-content-between flex-wrap gap-2">
+              <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-exclamation-triangle-fill text-warning fs-5"></i>
+                <div>
+                  <strong>Este DNI ya está registrado en el sistema:</strong>
+                  <div class="small text-muted">${escapeHtml(res.usuario.full_name)} • ${escapeHtml(res.usuario.career || 'IESTP Cárcamo')}</div>
+                </div>
+              </div>
+              <a href="login.html" class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold">Iniciar Sesión</a>
+            </div>
+          `;
+          speakDniVerification(`El DNI ${dni} ya se encuentra registrado a nombre de ${res.usuario.full_name}.`);
+          return;
+        }
+
+        if (res.enPadron && res.docente) {
+          const doc = res.docente;
+          document.getElementById('regName').value = doc.nombre;
+          
+          const carEl = document.getElementById('regCareer');
+          if (carEl) {
+            for (let opt of carEl.options) {
+              if (opt.value.toLowerCase().includes(doc.carrera.toLowerCase()) || doc.carrera.toLowerCase().includes(opt.value.toLowerCase())) {
+                carEl.value = opt.value;
+                break;
+              }
+            }
+          }
+
+          document.getElementById('regEmail').value = doc.email;
+          document.getElementById('regUsername').value = doc.email.split('@')[0];
+          validateRegisterEmailField();
+          
+          if (document.getElementById('regPhone')) {
+            document.getElementById('regPhone').value = doc.phone;
+            const phoneBadge = document.getElementById('phoneStatusBadge');
+            if (phoneBadge) {
+              phoneBadge.style.display = 'block';
+              phoneBadge.innerHTML = '<span class="text-success fw-bold"><i class="bi bi-whatsapp me-1"></i> Celular institucional verificado</span>';
+            }
+          }
+
+          if (document.getElementById('regRole')) {
+            document.getElementById('regRole').value = doc.carreraId === 'admin' ? 'Administrador Institucional' : 'Docente Evaluador';
+          }
+
+          const autoAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(doc.nombre)}&background=0284c7&color=fff&bold=true`;
+          const avatarPrev = document.getElementById('avatarPreview');
+          if (avatarPrev) avatarPrev.src = autoAvatar;
+          const regAvatarInput = document.getElementById('regAvatarData');
+          if (regAvatarInput) regAvatarInput.value = autoAvatar;
+
+          badge.innerHTML = `
+            <div class="alert alert-success py-2 px-3 mb-0 rounded-3 shadow-sm border border-success d-flex align-items-center gap-2">
+              <i class="bi bi-patch-check-fill text-success fs-4"></i>
+              <div>
+                <strong class="d-block text-success">✅ Docente Oficial Identificado en Padrón IESTP Cárcamo</strong>
+                <div class="small text-dark"><strong>${escapeHtml(doc.nombre)}</strong> • ${escapeHtml(doc.carrera)}</div>
+                <div class="small text-muted" style="font-size:0.72rem;">Perfil: ${escapeHtml(doc.perfil)}</div>
+              </div>
+            </div>
+          `;
+
+          speakDniVerification(`Docente identificado: ${doc.nombre}, programa de estudios ${doc.carrera}. Datos vinculados.`);
+
+          const pwdInput = document.getElementById('regPassword');
+          if (pwdInput) pwdInput.focus();
+          return;
+        }
+
+        // DNI 8 dígitos nuevo no registrado
+        badge.innerHTML = `
+          <div class="alert alert-info py-2 px-3 mb-0 rounded-3 shadow-sm border border-info d-flex align-items-center gap-2">
+            <i class="bi bi-info-circle-fill text-info fs-5"></i>
+            <div>
+              <strong>DNI validado (${dni})</strong>
+              <div class="small text-muted">DNI de 8 dígitos listo. Completa tus nombres completos y especialidad docente para continuar.</div>
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        console.error('Error al consultar DNI:', err);
+        badge.innerHTML = `<div class="text-muted small">DNI de 8 dígitos verificado.</div>`;
+      }
+    }
+
+    const dniInput = document.getElementById('regDni');
+    const dniBadge = document.getElementById('dniStatusBadge');
+    const btnConsultarDni = document.getElementById('btnConsultarDni');
+    const selectPadronDocente = document.getElementById('selectPadronDocente');
+
+    if (dniInput) {
+      dniInput.addEventListener('input', () => {
+        dniInput.value = dniInput.value.replace(/[^0-9]/g, '');
+        if (dniInput.value.length === 8) {
+          ejecutarConsultaDni(dniInput.value);
+        } else if (dniInput.value.length > 0) {
+          if (dniBadge) {
+            dniBadge.style.display = 'block';
+            dniBadge.innerHTML = `<span class="text-muted small"><i class="bi bi-info-circle me-1"></i> Faltan ${8 - dniInput.value.length} dígito(s) para completar tu DNI</span>`;
+          }
+        } else {
+          if (dniBadge) dniBadge.style.display = 'none';
+        }
+      });
+
+      dniInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          ejecutarConsultaDni(dniInput.value);
+        }
+      });
+    }
+
+    if (btnConsultarDni) {
+      btnConsultarDni.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (dniInput) ejecutarConsultaDni(dniInput.value);
+      });
+    }
+
+    if (selectPadronDocente) {
+      selectPadronDocente.addEventListener('change', () => {
+        const selectedDni = selectPadronDocente.value;
+        if (selectedDni && dniInput) {
+          dniInput.value = selectedDni;
+          ejecutarConsultaDni(selectedDni);
+        }
+      });
+    }
+
+    const phoneInput = document.getElementById('regPhone');
+    const phoneBadge = document.getElementById('phoneStatusBadge');
+    if (phoneInput && phoneBadge) {
+      phoneInput.addEventListener('input', () => {
+        phoneInput.value = phoneInput.value.replace(/[^0-9]/g, '');
+        if (phoneInput.value.length === 9) {
+          phoneBadge.style.display = 'block';
+          phoneBadge.innerHTML = '<span class="text-success fw-bold"><i class="bi bi-whatsapp me-1"></i> Celular / WhatsApp válido (Perú +51)</span>';
+        } else if (phoneInput.value.length > 0) {
+          phoneBadge.style.display = 'block';
+          phoneBadge.innerHTML = `<span class="text-muted"><i class="bi bi-info-circle me-1"></i> Faltan ${9 - phoneInput.value.length} dígito(s)</span>`;
+        } else {
+          phoneBadge.style.display = 'none';
+        }
+      });
+    }
+
+    const pwdRegInput = document.getElementById('regPassword');
+    const strBar = document.getElementById('pwdStrengthBar');
+    const strLabel = document.getElementById('pwdStrengthLabel');
+
+    if (pwdRegInput) {
+      pwdRegInput.addEventListener('input', () => {
+        const val = pwdRegInput.value;
+        if (!strBar || !strLabel) return;
+        if (val.length === 0) {
+          strBar.style.width = '0%';
+          strBar.className = 'progress-bar bg-danger';
+          strLabel.textContent = 'Mínimo 6 car.';
+          strLabel.className = 'fw-bold text-muted';
+        } else if (val.length < 6) {
+          strBar.style.width = '25%';
+          strBar.className = 'progress-bar bg-danger';
+          strLabel.textContent = 'Débil (< 6 car.)';
+          strLabel.className = 'fw-bold text-danger';
+        } else if (val.length < 8 || !/[0-9]/.test(val) || !/[A-Za-z]/.test(val)) {
+          strBar.style.width = '60%';
+          strBar.className = 'progress-bar bg-warning';
+          strLabel.textContent = 'Media (Aceptable)';
+          strLabel.className = 'fw-bold text-warning';
+        } else {
+          strBar.style.width = '100%';
+          strBar.className = 'progress-bar bg-success';
+          strLabel.textContent = 'Fuerte y Segura';
+          strLabel.className = 'fw-bold text-success';
+        }
+      });
+    }
+
+    // Sincronizar política institucional desde el Dashboard en vivo
+    window.addEventListener('storage', (ev) => {
+      if (!ev || !ev.key) return;
+      if (ev.key === 'hercar_security_policy_v1' || ev.key === 'hercarsql_table_users') {
+        syncRegisterEmailGovernance();
+        validateRegisterEmailField();
+        refreshCountersAndState();
+      }
+    });
+
+    // ------------------------------------------------------------------------
+    // Inicializar galería fotográfica rotativa del campus y contadores
+    if (window.HercarAuthGallery && typeof window.HercarAuthGallery.init === 'function') {
+      window.HercarAuthGallery.init({
+        mobileTitle: 'Alta Oficial de Plana Docente',
+        mobileSubtitle: 'Paita (073) 640152',
+        initialIdx: 1
+      });
+    }
+    refreshCountersAndState();
+  </script>
+
+  <!-- Acceso limpio al Asistente integrado en cabecera/pie para no tapar el formulario -->
+
+
+  <!-- =========================================================================
+       VENTANA FLOTANTE (MODAL): ELECCIÓN Y SUBIDA DE FOTO DE PERFIL
+       ========================================================================= -->
+  <div class="modal fade" id="modalAvatarPicker" tabindex="-1" aria-labelledby="modalAvatarPickerLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg" style="border-radius: 22px; overflow: hidden;">
+        <div class="modal-header border-0 pb-0" style="background: linear-gradient(135deg, #0e2d6c 0%, #0369a1 100%); color: #ffffff; padding: 1.1rem 1.4rem;">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-person-bounding-box fs-5 text-warning"></i>
+            <div>
+              <h3 class="modal-title fw-bold mb-0" id="modalAvatarPickerLabel" style="font-size: 1.05rem; color: #ffffff;">Foto de Perfil Institucional</h3>
+              <small style="font-size: 0.78rem; color: #dbeafe;">Selecciona un avatar oficial o sube tu propia foto</small>
+            </div>
+          </div>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+
+        <div class="modal-body p-4 text-center">
+          <!-- Vista previa de foto en la ventana flotante -->
+          <div class="mb-3">
+            <img id="modalAvatarPreview" src="https://ui-avatars.com/api/?name=Docente&background=0284c7&color=fff&bold=true" class="rounded-circle border border-3 border-primary shadow" style="width: 86px; height: 86px; object-fit: cover;" alt="Vista Previa">
+            <small class="text-muted d-block mt-1" style="font-size: 0.75rem;">Vista previa de cómo se verá tu cuenta en el sistema</small>
+          </div>
+
+          <!-- Pestañas para elegir: Subir Imagen o Avatares -->
+          <ul class="nav nav-pills justify-content-center mb-3" id="pillsAvatarTab" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button class="nav-link active rounded-pill px-3 py-1 small fw-semibold" id="tab-preset-avatars-btn" data-bs-toggle="pill" data-bs-target="#tab-preset-avatars" type="button" role="tab">
+                <i class="bi bi-emoji-smile me-1"></i> Avatares Oficiales
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link rounded-pill px-3 py-1 small fw-semibold" id="tab-upload-photo-btn" data-bs-toggle="pill" data-bs-target="#tab-upload-photo" type="button" role="tab">
+                <i class="bi bi-upload me-1"></i> Subir Mi Foto
+              </button>
+            </li>
+          </ul>
+
+          <div class="tab-content" id="pillsAvatarTabContent">
+            <!-- Pestaña 1: Avatares Oficiales -->
+            <div class="tab-pane fade show active" id="tab-preset-avatars" role="tabpanel">
+              <p class="small text-muted mb-2" style="font-size: 0.78rem;">Haz clic sobre cualquiera de los avatares para seleccionarlo:</p>
+              <div class="d-flex flex-wrap justify-content-center gap-2">
+                <button type="button" class="btn btn-outline-secondary rounded-pill px-3 py-1 small btn-modal-preset" data-src="https://ui-avatars.com/api/?name=Docente+Var%C3%B3n&background=0284c7&color=fff&bold=true">
+                  👨‍🏫 Docente Varón
+                </button>
+                <button type="button" class="btn btn-outline-secondary rounded-pill px-3 py-1 small btn-modal-preset" data-src="https://ui-avatars.com/api/?name=Docente+Mujer&background=e11d48&color=fff&bold=true">
+                  👩‍🏫 Docente Mujer
+                </button>
+                <button type="button" class="btn btn-outline-secondary rounded-pill px-3 py-1 small btn-modal-preset" data-src="https://ui-avatars.com/api/?name=Ingeniero+TI&background=0f2d6c&color=fff&bold=true">
+                  🧑‍💻 Ingeniero TI
+                </button>
+                <button type="button" class="btn btn-outline-secondary rounded-pill px-3 py-1 small btn-modal-preset" data-src="https://ui-avatars.com/api/?name=Director+IESTP&background=d97706&color=fff&bold=true">
+                  👨‍💼 Dirección
+                </button>
+                <button type="button" class="btn btn-outline-secondary rounded-pill px-3 py-1 small btn-modal-preset" data-src="https://ui-avatars.com/api/?name=Secretar%C3%ADa+Acad%C3%A9mica&background=1646b0&color=fff&bold=true">
+                  👩‍💼 Secretaría
+                </button>
+                <button type="button" class="btn btn-outline-secondary rounded-pill px-3 py-1 small btn-modal-preset" data-src="https://ui-avatars.com/api/?name=Investigador+Carcamo&background=059669&color=fff&bold=true">
+                  🎓 Investigador
+                </button>
+              </div>
+            </div>
+
+            <!-- Pestaña 2: Subir Foto Propia -->
+            <div class="tab-pane fade" id="tab-upload-photo" role="tabpanel">
+              <div class="p-3 border rounded-3 text-center" style="background: rgba(2, 132, 199, 0.03); border-style: dashed !important;">
+                <i class="bi bi-cloud-arrow-up fs-2 text-primary d-block mb-1"></i>
+                <label for="modalFileInput" class="btn btn-sm btn-primary rounded-pill px-3 mb-2" style="cursor: pointer;">
+                  <i class="bi bi-folder2-open me-1"></i> Buscar Foto en mi Dispositivo
+                </label>
+                <input type="file" id="modalFileInput" accept="image/*" class="d-none">
+                <small class="text-muted d-block" style="font-size: 0.72rem;">Formatos aceptados: JPG, PNG o WebP (Máx 2 MB).</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer border-0 pt-0 d-flex justify-content-between">
+          <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-sm btn-primary rounded-pill px-4" id="btnApplyModalAvatar" style="background: #1646b0; border-color: #1646b0; color: #ffffff !important;">
+            <i class="bi bi-check2 me-1"></i> Usar esta Foto
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

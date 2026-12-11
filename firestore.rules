@@ -1,0 +1,565 @@
+rules_version = '2';
+
+// ============================================================================
+// HERCARBOT IA — CLOUD FIRESTORE SECURITY RULES (ZERO-TRUST PROTOTYPE)
+// Proyecto Firebase: hc-student-hub
+// Institución: IESTP "Hermanos Cárcamo" - Paita, Piura
+// Alineado con js/firebase-cloud.js, js/admin.js, js/chatbot.js y firestore.indexes.json
+// ============================================================================
+//
+// ============================================================================
+// Assumed Data Model
+// ============================================================================
+//
+// Collection: users
+// Document ID: {uid} (Firebase Auth UID)
+// Fields:
+//   - uid: string (required on create, immutable, == uid, 1..128 chars)
+//   - email: string (required, immutable once set, valid email, 5..120 chars; self-register must match token.email.lower() and @ieshercar.edu.pe)
+//   - username: string (required on create, 1..60 chars)
+//   - full_name: string (required on create, 1..120 chars)
+//   - role: string (required, 'Administrador Institucional' | 'Docente Evaluador'; immutable for non-SuperAdmin)
+//   - status: string (required, 'ACTIVO' | 'SUSPENDIDO'; immutable for non-SuperAdmin)
+//   - dni: string (optional, '' or 8 digits)
+//   - phone: string (optional, 0..30 chars)
+//   - career: string (optional, 0..100 chars)
+//   - avatar: string (optional, <= 250000 chars: '', https/http URL, assets/img/*, or compressed base64 raster image)
+//   - auth_provider: string (required on create, immutable once set, 'firebase' | 'firebase_password' | 'google' | 'firebase_admin_created')
+//   - created_at: string (required on create, immutable once set, 0..64 chars)
+//   - last_login: string | null (optional, 0..64 chars if string)
+//   - updated_at: string (optional, 0..64 chars)
+//
+// Collection: announcements
+// Document ID: {docId} (cloudId / custom_an_* / timestamp)
+// Fields:
+//   - id: string | number (required, immutable once set)
+//   - cloudId: string (required, immutable once set, 1..128 chars)
+//   - titulo: string (required, 1..200 chars)
+//   - resumen: string (required, 1..1500 chars)
+//   - indicaciones: string (optional, 0..1500 chars)
+//   - enlaceDrive: string (optional, '' or http/https URL <= 500 chars)
+//   - enlacePlataforma: string (optional, '' or http/https URL <= 500 chars)
+//   - importante: bool (optional)
+//   - fecha: string (optional, 0..60 chars)
+//   - status: string (required, 'ACTIVO' | 'INACTIVO')
+//   - createdAtMs: number (required, immutable once set, > 0)
+//   - updatedAtMs: number (optional, > 0)
+//   - updated_at: string (optional, 0..64 chars)
+//
+// Collection: custom_faqs
+// Document ID: {docId} (cloudId / custom_* / timestamp)
+// Fields:
+//   - id: string | number (required, immutable once set)
+//   - cloudId: string (required, immutable once set, 1..128 chars)
+//   - titulo: string (required, 1..250 chars)
+//   - keywords: list | string (optional, list <= 40 items or string <= 600 chars)
+//   - categorias: list (optional, <= 10 strings)
+//   - respuesta: string (required, 1..4000 chars)
+//   - acciones: list (optional, <= 10 items)
+//   - createdAtMs: number (required, immutable once set, > 0)
+//   - updatedAtMs: number (optional, > 0)
+//   - updated_at: string (optional, 0..64 chars)
+//
+// Collection: fut_requests
+// Document ID: {docId} (auto-generated)
+// Fields:
+//   - id: number (optional, immutable, > 0)
+//   - expNum: string (optional, immutable, 0..60 chars)
+//   - nombre: string (required, immutable, 3..120 chars)
+//   - dni: string (required, immutable, 8 digits ^\d{8}$)
+//   - carrera: string (required, immutable, 2..100 chars)
+//   - tramite: string (required, immutable, 3..200 chars)
+//   - detalle: string (required, immutable, 0..1500 chars)
+//   - fecha: string (optional, immutable, 0..60 chars)
+//   - estado: string (required; on create == 'Generado y Descargado'; on update in ['Generado y Descargado', 'Enviado a Mesa de Partes'])
+//   - createdAtMs: number (required, immutable, > 0)
+//
+// Collection: unresolved_queries
+// Document ID: {docId} (auto-generated)
+// Fields:
+//   - id: number (optional, immutable, > 0)
+//   - query: string (required, immutable, 3..480 chars)
+//   - fecha: string (optional, immutable, 0..60 chars)
+//   - veces: int (optional, 1..100000)
+//   - estado: string (required; on create == 'Pendiente'; on update in ['Pendiente', 'Resuelta', 'Descartada'])
+//   - createdAtMs: number (required, immutable, > 0)
+//
+// Collection: telemetry_events
+// Document ID: {docId} (auto-generated; append-only, update forbidden)
+// Fields:
+//   - kind: string (required, 'query' | 'vocational' | 'simulator' | 'rating')
+//   - category: string (optional, 0..60 chars)
+//   - careerId: string (optional, 0..40 chars)
+//   - carreraNombre: string (optional, 0..120 chars)
+//   - arquetipo: string (optional, 0..100 chars)
+//   - compatibilidad: number (optional, 0..1000)
+//   - puntaje: number (optional, 0..1000)
+//   - totalPreguntas: number (optional, 0..500)
+//   - queryPreview: string (optional, 0..180 chars)
+//   - intent: string (optional, 0..80 chars)
+//   - fecha: string (optional, 0..60 chars)
+//   - createdAtMs: number (required, > 0)
+//
+// Collection: audit_logs
+// Document ID: {docId} (auto-generated; append-only, update forbidden)
+// Fields:
+//   - user_email: string (required, 1..120 chars)
+//   - action: string (required, 1..60 chars)
+//   - details: string (required, 0..500 chars)
+//   - ip_origin: string (optional, 0..80 chars)
+//   - created_at: string (optional, 0..64 chars)
+//   - createdAtMs: int | number (required, > 0)
+//
+// Collection: password_reset_requests
+// Document ID: {docId} (auto-generated)
+// Fields:
+//   - email: string (required, immutable, valid email, 5..120 chars)
+//   - status: string (required; on create == 'EMAIL_ENVIADO_FIREBASE'; on update in ['EMAIL_ENVIADO_FIREBASE', 'ATENDIDO'])
+//   - createdAtMs: number (required, immutable, > 0)
+//   - created_at: string (optional, immutable, 0..64 chars)
+//
+// Collection: system_config
+// Document ID: {docId} ('public_settings' readable publicly; others SuperAdmin only)
+// Fields:
+//   - Governance settings map (<= 25 keys, no secret/credential keys)
+//
+// ============================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ========================================================================
+    // Helper Functions: Authentication & Role-Based Access Control (RBAC)
+    // ========================================================================
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isActiveStaff() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        userDoc().status == 'ACTIVO';
+    }
+
+    function isSuperAdmin() {
+      return isActiveStaff() && userDoc().role == 'Administrador Institucional';
+    }
+
+    function isDocente() {
+      return isActiveStaff() && userDoc().role == 'Docente Evaluador';
+    }
+
+    function isStaffMember() {
+      return isSuperAdmin() || isDocente();
+    }
+
+    // ========================================================================
+    // Helper Functions: Field Integrity & Schema Validation
+    // ========================================================================
+
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        !('uid' in resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function validStringLength(data, field, minLen, maxLen) {
+      return field in data &&
+        data[field] is string &&
+        data[field].size() >= minLen &&
+        data[field].size() <= maxLen;
+    }
+
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) ||
+        (data[field] is string &&
+         data[field].size() >= minLen &&
+         data[field].size() <= maxLen);
+    }
+
+    function isValidOptionalNumberRange(data, field, minVal, maxVal) {
+      return !(field in data) ||
+        (data[field] is number &&
+         data[field] >= minVal &&
+         data[field] <= maxVal);
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() >= 5 &&
+        email.size() <= 120 &&
+        email.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
+    }
+
+    function isValidUrl(url) {
+      return url is string &&
+        (url.matches('^https://.*') || url.matches('^http://.*'));
+    }
+
+    function isValidOptionalUrlOrEmpty(data, field, maxLen) {
+      return !(field in data) ||
+        (data[field] is string &&
+         data[field].size() <= maxLen &&
+         (data[field] == '' || isValidUrl(data[field])));
+    }
+
+    function isValidAvatar(avatar) {
+      return avatar is string &&
+        avatar.size() <= 250000 &&
+        (avatar == '' ||
+         isValidUrl(avatar) ||
+         avatar.matches('^assets/img/[a-zA-Z0-9._-]+$') ||
+         avatar.matches('^data:image/(jpeg|jpg|png|webp|gif);base64,.*'));
+    }
+
+    // ========================================================================
+    // Domain Validators (Called in BOTH create and update rules)
+    // ========================================================================
+
+    function isValidUser(data) {
+      return hasOnlyAllowedFields([
+          'uid', 'email', 'username', 'full_name', 'role', 'dni', 'phone',
+          'career', 'avatar', 'status', 'auth_provider', 'created_at',
+          'last_login', 'updated_at'
+        ]) &&
+        hasRequiredFields(['email', 'role', 'status']) &&
+        !('password' in data) &&
+        !('password_hash' in data) &&
+        (!('uid' in data) || (data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128)) &&
+        isValidEmail(data.email) &&
+        isValidOptionalString(data, 'username', 1, 60) &&
+        isValidOptionalString(data, 'full_name', 1, 120) &&
+        data.role is string &&
+        data.role in ['Administrador Institucional', 'Docente Evaluador'] &&
+        data.status is string &&
+        data.status in ['ACTIVO', 'SUSPENDIDO'] &&
+        (!('dni' in data) || (data.dni is string && (data.dni == '' || data.dni.matches('^\\d{8}$')))) &&
+        isValidOptionalString(data, 'phone', 0, 30) &&
+        isValidOptionalString(data, 'career', 0, 100) &&
+        (!('avatar' in data) || isValidAvatar(data.avatar)) &&
+        (!('auth_provider' in data) || (data.auth_provider is string && data.auth_provider in ['firebase', 'firebase_password', 'google', 'firebase_admin_created'])) &&
+        isValidOptionalString(data, 'created_at', 0, 64) &&
+        (!('last_login' in data) || data.last_login == null || (data.last_login is string && data.last_login.size() <= 64)) &&
+        isValidOptionalString(data, 'updated_at', 0, 64);
+    }
+
+    function isValidAnnouncement(data) {
+      return hasOnlyAllowedFields([
+          'id', 'cloudId', 'titulo', 'resumen', 'indicaciones',
+          'enlaceDrive', 'enlacePlataforma', 'importante', 'fecha',
+          'status', 'createdAtMs', 'updatedAtMs', 'updated_at'
+        ]) &&
+        hasRequiredFields(['id', 'cloudId', 'titulo', 'resumen', 'status', 'createdAtMs']) &&
+        ((data.id is string && data.id.size() >= 1 && data.id.size() <= 80) || (data.id is number && data.id > 0)) &&
+        validStringLength(data, 'cloudId', 1, 128) &&
+        validStringLength(data, 'titulo', 1, 200) &&
+        validStringLength(data, 'resumen', 1, 1500) &&
+        isValidOptionalString(data, 'indicaciones', 0, 1500) &&
+        isValidOptionalUrlOrEmpty(data, 'enlaceDrive', 500) &&
+        isValidOptionalUrlOrEmpty(data, 'enlacePlataforma', 500) &&
+        (!('importante' in data) || data.importante is bool) &&
+        isValidOptionalString(data, 'fecha', 0, 60) &&
+        data.status is string &&
+        data.status in ['ACTIVO', 'INACTIVO'] &&
+        data.createdAtMs is number && data.createdAtMs > 0 &&
+        isValidOptionalNumberRange(data, 'updatedAtMs', 1, 9999999999999) &&
+        isValidOptionalString(data, 'updated_at', 0, 64);
+    }
+
+    function isValidCustomFaq(data) {
+      return hasOnlyAllowedFields([
+          'id', 'cloudId', 'titulo', 'keywords', 'categorias',
+          'respuesta', 'acciones', 'createdAtMs', 'updatedAtMs', 'updated_at'
+        ]) &&
+        hasRequiredFields(['id', 'cloudId', 'titulo', 'respuesta', 'createdAtMs']) &&
+        ((data.id is string && data.id.size() >= 1 && data.id.size() <= 80) || (data.id is number && data.id > 0)) &&
+        validStringLength(data, 'cloudId', 1, 128) &&
+        validStringLength(data, 'titulo', 1, 250) &&
+        (!('keywords' in data) ||
+         (data.keywords is string && data.keywords.size() <= 600) ||
+         (data.keywords is list && data.keywords.size() <= 40 &&
+          (data.keywords.size() == 0 || (data.keywords[0] is string && data.keywords[0].size() <= 80)))) &&
+        (!('categorias' in data) ||
+         (data.categorias is list && data.categorias.size() <= 10 &&
+          (data.categorias.size() == 0 || (data.categorias[0] is string && data.categorias[0].size() <= 60)))) &&
+        validStringLength(data, 'respuesta', 1, 4000) &&
+        (!('acciones' in data) || (data.acciones is list && data.acciones.size() <= 10)) &&
+        data.createdAtMs is number && data.createdAtMs > 0 &&
+        isValidOptionalNumberRange(data, 'updatedAtMs', 1, 9999999999999) &&
+        isValidOptionalString(data, 'updated_at', 0, 64);
+    }
+
+    function isValidFutRequest(data) {
+      return hasOnlyAllowedFields([
+          'id', 'expNum', 'nombre', 'dni', 'carrera',
+          'tramite', 'detalle', 'fecha', 'estado', 'createdAtMs'
+        ]) &&
+        hasRequiredFields(['nombre', 'dni', 'carrera', 'tramite', 'detalle', 'estado', 'createdAtMs']) &&
+        isValidOptionalNumberRange(data, 'id', 1, 9999999999999) &&
+        isValidOptionalString(data, 'expNum', 0, 60) &&
+        validStringLength(data, 'nombre', 3, 120) &&
+        data.dni is string && data.dni.matches('^\\d{8}$') &&
+        validStringLength(data, 'carrera', 2, 100) &&
+        validStringLength(data, 'tramite', 3, 200) &&
+        validStringLength(data, 'detalle', 0, 1500) &&
+        isValidOptionalString(data, 'fecha', 0, 60) &&
+        data.estado is string &&
+        data.estado in ['Generado y Descargado', 'Enviado a Mesa de Partes'] &&
+        data.createdAtMs is number && data.createdAtMs > 0;
+    }
+
+    function isValidUnresolvedQuery(data) {
+      return hasOnlyAllowedFields([
+          'id', 'query', 'fecha', 'veces', 'estado', 'createdAtMs'
+        ]) &&
+        hasRequiredFields(['query', 'estado', 'createdAtMs']) &&
+        isValidOptionalNumberRange(data, 'id', 1, 9999999999999) &&
+        validStringLength(data, 'query', 3, 480) &&
+        isValidOptionalString(data, 'fecha', 0, 60) &&
+        (!('veces' in data) || (data.veces is int && data.veces >= 1 && data.veces <= 100000)) &&
+        data.estado is string &&
+        data.estado in ['Pendiente', 'Resuelta', 'Descartada'] &&
+        data.createdAtMs is number && data.createdAtMs > 0;
+    }
+
+    function isValidTelemetryEvent(data) {
+      return hasOnlyAllowedFields([
+          'kind', 'category', 'careerId', 'carreraNombre', 'arquetipo',
+          'compatibilidad', 'puntaje', 'totalPreguntas', 'queryPreview',
+          'intent', 'fecha', 'createdAtMs'
+        ]) &&
+        hasRequiredFields(['kind', 'createdAtMs']) &&
+        !data.keys().hasAny(['password', 'password_hash', 'dni', 'phone', 'email', 'uid', 'token']) &&
+        data.kind is string &&
+        data.kind in ['query', 'vocational', 'simulator', 'rating'] &&
+        isValidOptionalString(data, 'category', 0, 60) &&
+        isValidOptionalString(data, 'careerId', 0, 40) &&
+        isValidOptionalString(data, 'carreraNombre', 0, 120) &&
+        isValidOptionalString(data, 'arquetipo', 0, 100) &&
+        isValidOptionalNumberRange(data, 'compatibilidad', 0, 1000) &&
+        isValidOptionalNumberRange(data, 'puntaje', 0, 1000) &&
+        isValidOptionalNumberRange(data, 'totalPreguntas', 0, 500) &&
+        isValidOptionalString(data, 'queryPreview', 0, 180) &&
+        isValidOptionalString(data, 'intent', 0, 80) &&
+        isValidOptionalString(data, 'fecha', 0, 60) &&
+        data.createdAtMs is number && data.createdAtMs > 0;
+    }
+
+    function isValidAuditLog(data) {
+      return hasOnlyAllowedFields([
+          'user_email', 'action', 'details', 'ip_origin', 'created_at', 'createdAtMs'
+        ]) &&
+        hasRequiredFields(['user_email', 'action', 'details', 'createdAtMs']) &&
+        validStringLength(data, 'user_email', 1, 120) &&
+        validStringLength(data, 'action', 1, 60) &&
+        validStringLength(data, 'details', 0, 500) &&
+        isValidOptionalString(data, 'ip_origin', 0, 80) &&
+        isValidOptionalString(data, 'created_at', 0, 64) &&
+        (data.createdAtMs is int || data.createdAtMs is number) && data.createdAtMs > 0;
+    }
+
+    function isValidPasswordResetRequest(data) {
+      return hasOnlyAllowedFields([
+          'email', 'status', 'createdAtMs', 'created_at'
+        ]) &&
+        hasRequiredFields(['email', 'status', 'createdAtMs']) &&
+        isValidEmail(data.email) &&
+        data.status is string &&
+        data.status in ['EMAIL_ENVIADO_FIREBASE', 'ATENDIDO'] &&
+        data.createdAtMs is number && data.createdAtMs > 0 &&
+        isValidOptionalString(data, 'created_at', 0, 64);
+    }
+
+    function isValidSystemConfig(data) {
+      return data.keys().size() <= 25 &&
+        !data.keys().hasAny([
+          'apiKey', 'geminiKey', 'geminiApiKey', 'secret',
+          'password', 'password_hash', 'privateKey', 'token'
+        ]) &&
+        isValidOptionalString(data, 'institutionalDomain', 0, 120) &&
+        isValidOptionalString(data, 'bannerMessage', 0, 500) &&
+        isValidOptionalString(data, 'updated_at', 0, 64) &&
+        isValidOptionalNumberRange(data, 'updatedAtMs', 1, 9999999999999);
+    }
+
+    // ========================================================================
+    // Collection Rules
+    // ========================================================================
+
+    // 1. Institutional Staff Profiles (PII protected; strict RBAC & anti-escalation)
+    match /users/{uid} {
+      allow get: if isOwner(uid) || isSuperAdmin();
+      allow list: if isSuperAdmin();
+
+      allow create: if isValidUser(request.resource.data) &&
+        hasRequiredFields([
+          'uid', 'email', 'username', 'full_name',
+          'role', 'status', 'auth_provider', 'created_at'
+        ]) &&
+        request.resource.data.uid == uid &&
+        (
+          isSuperAdmin() ||
+          (
+            isOwner(uid) &&
+            uidUnchanged() &&
+            request.resource.data.role == 'Docente Evaluador' &&
+            request.resource.data.status == 'ACTIVO' &&
+            request.resource.data.auth_provider in ['firebase', 'firebase_password', 'google'] &&
+            'email' in request.auth.token &&
+            request.auth.token.email is string &&
+            request.resource.data.email == request.auth.token.email.lower() &&
+            request.resource.data.email.matches('^[a-z0-9._%+-]+@ieshercar\\.edu\\.pe$')
+          )
+        );
+
+      allow update: if isValidUser(request.resource.data) &&
+        uidNotModified() &&
+        (!('email' in resource.data) || request.resource.data.email == resource.data.email) &&
+        (!('auth_provider' in resource.data) || request.resource.data.auth_provider == resource.data.auth_provider) &&
+        (!('created_at' in resource.data) || request.resource.data.created_at == resource.data.created_at) &&
+        (
+          isSuperAdmin() ||
+          (
+            isActiveStaff() &&
+            isOwner(uid) &&
+            areImmutableFieldsUnchanged([
+              'role', 'status', 'uid', 'email', 'auth_provider', 'created_at'
+            ])
+          )
+        );
+
+      allow delete: if isSuperAdmin() && request.auth.uid != uid;
+    }
+
+    // 2. Institutional Announcements (Public read only for ACTIVO; staff manages)
+    match /announcements/{docId} {
+      allow read: if isStaffMember() || resource.data.status == 'ACTIVO';
+
+      allow create: if isStaffMember() && isValidAnnouncement(request.resource.data);
+
+      allow update: if isStaffMember() &&
+        isValidAnnouncement(request.resource.data) &&
+        (!('id' in resource.data) || request.resource.data.id == resource.data.id) &&
+        (!('cloudId' in resource.data) || request.resource.data.cloudId == resource.data.cloudId) &&
+        (!('createdAtMs' in resource.data) || request.resource.data.createdAtMs == resource.data.createdAtMs);
+
+      allow delete: if isStaffMember();
+    }
+
+    // 3. Custom Chatbot FAQs (Publicly readable by chatbot; staff manages)
+    match /custom_faqs/{docId} {
+      allow read: if true;
+
+      allow create: if isStaffMember() && isValidCustomFaq(request.resource.data);
+
+      allow update: if isStaffMember() &&
+        isValidCustomFaq(request.resource.data) &&
+        (!('id' in resource.data) || request.resource.data.id == resource.data.id) &&
+        (!('cloudId' in resource.data) || request.resource.data.cloudId == resource.data.cloudId) &&
+        (!('createdAtMs' in resource.data) || request.resource.data.createdAtMs == resource.data.createdAtMs);
+
+      allow delete: if isStaffMember();
+    }
+
+    // 4. FUT Requests (Public write-only submission; strictly private PII reads)
+    match /fut_requests/{docId} {
+      allow read: if isStaffMember();
+
+      allow create: if isValidFutRequest(request.resource.data) &&
+        request.resource.data.estado == 'Generado y Descargado';
+
+      allow update: if isStaffMember() &&
+        isValidFutRequest(request.resource.data) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado']) &&
+        request.resource.data.estado in ['Generado y Descargado', 'Enviado a Mesa de Partes'];
+
+      allow delete: if isSuperAdmin();
+    }
+
+    // 5. Unresolved Chatbot Queries (Public create with validation; staff reads/updates; SuperAdmin deletes)
+    match /unresolved_queries/{docId} {
+      allow read: if isStaffMember();
+
+      allow create: if isValidUnresolvedQuery(request.resource.data) &&
+        request.resource.data.estado == 'Pendiente';
+
+      allow update: if isStaffMember() &&
+        isValidUnresolvedQuery(request.resource.data) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado', 'veces']);
+
+      allow delete: if isSuperAdmin();
+    }
+
+    // 6. Anonymous Portal Telemetry Events (Append-only; no PII keys; staff reads; SuperAdmin deletes)
+    match /telemetry_events/{docId} {
+      allow read: if isStaffMember();
+      allow create: if isValidTelemetryEvent(request.resource.data);
+      allow update: if false;
+      allow delete: if isSuperAdmin();
+    }
+
+    // 7. Security Audit Logs (Append-only by signed-in users; SuperAdmin reads/deletes)
+    match /audit_logs/{docId} {
+      allow read: if isSuperAdmin();
+      allow create: if isSignedIn() && isValidAuditLog(request.resource.data);
+      allow update: if false;
+      allow delete: if isSuperAdmin();
+    }
+
+    // 8. Password Reset Audit Requests (Public create after Firebase reset call; SuperAdmin manages)
+    match /password_reset_requests/{docId} {
+      allow read: if isSuperAdmin();
+
+      allow create: if isValidPasswordResetRequest(request.resource.data) &&
+        request.resource.data.status == 'EMAIL_ENVIADO_FIREBASE';
+
+      allow update: if isSuperAdmin() &&
+        isValidPasswordResetRequest(request.resource.data) &&
+        areImmutableFieldsUnchanged(['email', 'createdAtMs', 'created_at']);
+
+      allow delete: if isSuperAdmin();
+    }
+
+    // 9. Public Governance Settings & System Config
+    match /system_config/{docId} {
+      allow get: if docId == 'public_settings' || isSuperAdmin();
+      allow list: if isSuperAdmin();
+
+      allow create, update: if isSuperAdmin() && isValidSystemConfig(request.resource.data);
+      allow delete: if isSuperAdmin();
+    }
+
+    // ========================================================================
+    // Default Deny Fallback (Zero-Trust Root Catch-All)
+    // ========================================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

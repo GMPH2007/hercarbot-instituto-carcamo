@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    HERCARBOT IA — DISEÑO PROFESIONAL SOFISTICADO v4.5
    IESTP "Hermanos Cárcamo" — Paita, Piura (https://ieshercar.edu.pe)
    ========================================================================== */
@@ -7967,4 +7967,36 @@ body.dark-theme ::-webkit-scrollbar-thumb {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* ============================================================
+   EFECTOS SOFISTICADOS PREMIUM Y GLOW (V5.0 "LÚCETE")
+   ============================================================ */
+.app-sidebar {
+  box-shadow: 6px 0 35px rgba(7, 18, 35, 0.65) !important;
+}
+.chat-main-area {
+  background: radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.04) 0%, transparent 65%), var(--bg-chat) !important;
+}
+.welcome-hero, .admin-dashboard-hero, .metric-card, .admin-card {
+  position: relative;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+.welcome-hero::after, .admin-dashboard-hero::after, .metric-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  pointer-events: none;
+}
+.metric-card:hover, .admin-card:hover {
+  transform: translateY(-4px) scale(1.005);
+  box-shadow: 0 20px 40px -12px rgba(14, 45, 108, 0.15), 0 0 0 1px rgba(37, 99, 235, 0.18) !important;
+}
+.btn, button, .chat-history-item {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+.btn:active, button:active {
+  transform: scale(0.97);
 }

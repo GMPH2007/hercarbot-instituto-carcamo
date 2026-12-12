@@ -1,4 +1,4 @@
-{
+﻿{
   "id": "https://hc-student-hub.web.app/",
   "name": "HercarBot IA — IESTP Hermanos Cárcamo",
   "short_name": "HercarBot",
@@ -43,9 +43,9 @@
   ],
   "shortcuts": [
     {
-      "name": "Admisión 2026",
+      "name": "Admisión 2027",
       "short_name": "Admisión",
-      "description": "Modalidades y requisitos de Admisión 2026",
+      "description": "Modalidades y requisitos de Admisión 2027",
       "url": "./index.html?action=admision",
       "icons": [{ "src": "favicon-96x96.png", "sizes": "96x96" }]
     },
@@ -65,3 +65,4 @@
     }
   ]
 }
+

@@ -1,4 +1,4 @@
-/**
+﻿/**
  * PANEL DE ADMINISTRACIÓN - JS LOGIC
  * IESTP "Hermanos Cárcamo" - Paita
  */
@@ -839,7 +839,7 @@ function renderDashboardExecutiveOverview(stats, futs) {
     });
     if (typeof HercarSQL !== 'undefined' && savedUser && savedUser.id) {
       const selfRow = (sqlUsers && sqlUsers.find(u => Number(u.id) === Number(savedUser.id))) || HercarSQL.getUserById(savedUser.id);
-      if (selfRow && (selfRow.password_plain === 'admin2026' || selfRow.password_plain === 'profesor2026')) {
+      if (selfRow && (selfRow.password_plain === 'admin2027' || selfRow.password_plain === 'profesor2027')) {
         items.push(`
           <div class="dash-feed-row d-flex justify-content-between align-items-center gap-2">
             <div class="dash-feed-content min-w-0">
@@ -2730,7 +2730,7 @@ function generateExecutivePdfReport() {
       </div>
     </div>
     <div class="report-code-badge">
-      <span class="doc-num">INFORME N° 001-2026</span>
+      <span class="doc-num">INFORME N° 001-2027</span>
       <span>IESTP-HC/TI-HERCARBOT</span>
     </div>
   </div>
@@ -3224,7 +3224,7 @@ function runAdminNeuralTest() {
     intent = 'Trámites Académicos TUPA & Formato Único de Trámite (FUT)';
     category = 'Trámites & Secretaría';
     confidence = 99.2;
-    entity = 'TUPA 2026 / Mesa de Partes Virtual';
+    entity = 'TUPA 2027 / Mesa de Partes Virtual';
   } else if (normalized.includes('admision') || normalized.includes('postul') || normalized.includes('cepre') || normalized.includes('examen') || normalized.includes('ingreso')) {
     intent = 'Proceso de Admisión & Academia CEPRE-HERCAR';
     category = 'Admisión Institucional';
@@ -3448,7 +3448,7 @@ function convertAllNumbersToSpokenSpanishAdmin(text) {
   // 8. Decimales y anos
   str = str.replace(/\b(\d+)\.(\d+)\b/g, (match, n1, n2) => `${spanishNumberToWordsAdmin(n1)} punto ${spanishNumberToWordsAdmin(n2)}`);
   str = str
-    .replace(/\b2026\b/g, 'dos mil veintiséis')
+    .replace(/\b2027\b/g, 'dos mil veintiséis')
     .replace(/\b2025\b/g, 'dos mil veinticinco')
     .replace(/\b2024\b/g, 'dos mil veinticuatro')
     .replace(/\b2023\b/g, 'dos mil veintitrés');
@@ -5011,7 +5011,7 @@ function initDatabaseSQLAdmin() {
           career,
           role,
           avatar: avatarData,
-          masterKey: 'HERCAR-SEC-2026'
+          masterKey: 'HERCAR-SEC-2027'
         });
 
         if (res.success) {
@@ -5240,7 +5240,7 @@ function openUserProfileModal(userId) {
 
   const canViewPassword = isSelf || isSuperAdmin;
   if (canViewPassword) {
-    const plainPass = user.password_plain || user.plain_hint || (user.username === 'admin' ? 'admin2026' : (user.username === 'profesor' ? 'profesor2026' : 'docente2026'));
+    const plainPass = user.password_plain || user.plain_hint || (user.username === 'admin' ? 'admin2027' : (user.username === 'profesor' ? 'profesor2027' : 'docente2027'));
     pwdEl.textContent = '••••••••';
     pwdEl.style.letterSpacing = '2px';
     pwdEl.dataset.shown = 'false';
@@ -5650,7 +5650,7 @@ function renderMiPerfilSection() {
     : (dbUser.career || 'Institucional');
   if (elCareer) elCareer.textContent = normalizedCareer;
 
-  if (elCreated) elCreated.textContent = dbUser.created_at ? new Date(dbUser.created_at).toLocaleDateString('es-PE') : '10/11/2026';
+  if (elCreated) elCreated.textContent = dbUser.created_at ? new Date(dbUser.created_at).toLocaleDateString('es-PE') : '10/11/2027';
   if (elLastLogin) elLastLogin.textContent = dbUser.last_login ? new Date(dbUser.last_login).toLocaleString('es-PE', { dateStyle: 'short', timeStyle: 'short' }) : 'Hoy';
   if (elIp) elIp.textContent = dbUser.last_login_ip || (typeof HercarSQL !== 'undefined' ? HercarSQL.getClientIp() : '190.237.45.12 (Paita)');
 
@@ -5659,7 +5659,7 @@ function renderMiPerfilSection() {
   if (elUsername) elUsername.textContent = '@' + (dbUser.username || 'usuario');
   if (elEmail) elEmail.textContent = dbUser.email || 'correo@ieshercar.edu.pe';
 
-  const plainPass = dbUser.password_plain || dbUser.plain_hint || (dbUser.username === 'admin' ? 'admin2026' : (dbUser.username === 'profesor' ? 'profesor2026' : 'docente2026'));
+  const plainPass = dbUser.password_plain || dbUser.plain_hint || (dbUser.username === 'admin' ? 'admin2027' : (dbUser.username === 'profesor' ? 'profesor2027' : 'docente2027'));
   if (elPassword) {
     elPassword.textContent = '••••••••';
     elPassword.dataset.shown = 'false';
@@ -6117,7 +6117,7 @@ renderMiPerfilSection();
     btnExportBackup.addEventListener('click', () => {
       const backup = {
         sistema: 'HercarBot IA - IESTP Hermanos Cárcamo',
-        version: '2026-v26',
+        version: '2027-v26',
         exportadoEn: new Date().toISOString(),
         exportadoPor: getActorEmail(),
         cuentasOficialesBN: {
@@ -6571,5 +6571,6 @@ renderMiPerfilSection();
   }
   resetInactivityMonitor();
 })();
+
 
 

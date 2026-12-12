@@ -1,4 +1,4 @@
-/**
+﻿/**
  * HERCARTBOT IA - MOTOR CONVERSACIONAL INSTITUCIONAL AVANZADO
  * IESTP "Hermanos Cárcamo" - Paita
  * - Historial persistente de chats (Guardar, Cargar, Borrar)
@@ -258,7 +258,7 @@ function convertAllNumbersToSpokenSpanish(text) {
 
   // 10. Años comunes
   str = str
-    .replace(/\b2026\b/g, 'dos mil veintiséis')
+    .replace(/\b2027\b/g, 'dos mil veintiséis')
     .replace(/\b2025\b/g, 'dos mil veinticinco')
     .replace(/\b2024\b/g, 'dos mil veinticuatro')
     .replace(/\b2023\b/g, 'dos mil veintitrés');
@@ -928,7 +928,7 @@ class HercarBotApp {
       { text: 'Negocios Internacionales (ANI): Comercio exterior y aduanas', prompt: '¿De qué trata la carrera de Administración de Negocios Internacionales?', cat: 'carrera', icon: 'bi-ship', label: 'ANI' },
       { text: 'Contabilidad: Finanzas, tributación y gestión empresarial', prompt: '¿Cuál es el perfil y campo de trabajo en Contabilidad?', cat: 'carrera', icon: 'bi-calculator-fill', label: 'Contabilidad' },
       { text: 'Desarrollo Pesquero y Acuícola (DPA): Recursos y plantas', prompt: '¿Qué se aprende en Desarrollo Pesquero y Acuícola en Paita?', cat: 'carrera', icon: 'bi-water', label: 'DPA' },
-      { text: 'Requisitos y modalidades del Proceso de Admisión 2026', prompt: '¿Cuáles son los requisitos para postular en la admisión 2026?', cat: 'admision', icon: 'bi-file-earmark-person-fill', label: 'Admisión' },
+      { text: 'Requisitos y modalidades del Proceso de Admisión 2027', prompt: '¿Cuáles son los requisitos para postular en la admisión 2027?', cat: 'admision', icon: 'bi-file-earmark-person-fill', label: 'Admisión' },
       { text: '¿El instituto es 100% gratuito o se paga pensión mensual?', prompt: '¿El instituto es 100% gratuito o se paga pensión mensual?', cat: 'admision', icon: 'bi-cash-coin', label: 'Gratuidad' },
       { text: 'Simulador del Examen de Admisión Oficial', prompt: 'Quiero practicar el simulador de admisión', cat: 'admision', icon: 'bi-pencil-square', label: 'Simulador' },
       { text: 'Test Vocacional Inteligente (24 preguntas orientadoras)', prompt: 'Quiero hacer el test vocacional', cat: 'general', icon: 'bi-compass-fill', label: 'Test Vocacional' },
@@ -945,7 +945,7 @@ class HercarBotApp {
       { text: 'Cotizador y simulador de tasas y pagos TUPA', prompt: 'Cotizador de trámites TUPA', cat: 'pagos', icon: 'bi-receipt', label: 'Cotizador' },
       { text: '¿Se puede pagar por Págalo.pe o agentes? Solo ventanilla del Banco de la Nación', prompt: '¿Se puede pagar por Págalo.pe o agentes?', cat: 'pagos', icon: 'bi-bank', label: 'Canales de Pago' },
       { text: 'Mapa del campus y croquis de pabellones en Paita', prompt: 'Mapa del campus y ambientes del instituto', cat: 'general', icon: 'bi-map', label: 'Campus' },
-      { text: 'Calendario Académico 2026: Inicio de clases y cronograma oficial', prompt: 'Calendario académico 2026 y fechas clave', cat: 'academico', icon: 'bi-calendar-event', label: 'Calendario' },
+      { text: 'Calendario Académico 2027: Inicio de clases y cronograma oficial', prompt: 'Calendario académico 2027 y fechas clave', cat: 'academico', icon: 'bi-calendar-event', label: 'Calendario' },
       { text: 'Comparativa de las 4 carreras técnicas: Perfiles y demanda', prompt: 'Comparar las 4 carreras del instituto', cat: 'carrera', icon: 'bi-columns-gap', label: 'Comparador' },
       { text: 'Sueldos promedio y empleabilidad en el Puerto de Paita', prompt: '¿Cuánto gana un egresado técnico en Paita?', cat: 'carrera', icon: 'bi-cash-stack', label: 'Sueldos' },
       { text: 'Prácticas Preprofesionales EFSRT (820 horas) y Titulación', prompt: '¿Cómo hago mis prácticas preprofesionales EFSRT?', cat: 'tramites', icon: 'bi-award-fill', label: 'EFSRT' },
@@ -1271,7 +1271,7 @@ class HercarBotApp {
       'constancia_practicas': {
         sumilla: 'SOLICITO ACREDITACIÓN Y CONSTANCIA DE HORAS DE PRÁCTICAS EFSRT',
         autoridad: 'JEFATURA DE UNIDAD ACADÉMICA / COORDINACIÓN DE CARRERA',
-        costo: 'S/ 20.00 Carpeta EFSRT / S/ 25.00 Convalidación PPP (TUPA 2026 BN)',
+        costo: 'S/ 20.00 Carpeta EFSRT / S/ 25.00 Convalidación PPP (TUPA 2027 BN)',
         plazo: '3 a 5 días hábiles',
         wrap: null,
         draft: () => `Que, habiendo culminado satisfactoriamente mis prácticas preprofesionales (EFSRT) y habiendo presentado el Plan de Trabajo, Hoja de Evaluación del Empleador e Informe Final visado, solicito se me otorgue la Constancia de Acreditación de Prácticas Preprofesionales correspondiente.`,
@@ -1280,7 +1280,7 @@ class HercarBotApp {
       'cert_modular': {
         sumilla: 'SOLICITO CERTIFICADO MODULAR PROGRESIVO OFICIAL',
         autoridad: 'SECRETARÍA ACADÉMICA DEL INSTITUTO SUPERIOR HERMANOS CÁRCAMO',
-        costo: 'S/ 25.00 (TUPA 2026 — Cta. BN 00-638-002361)',
+        costo: 'S/ 25.00 (TUPA 2027 — Cta. BN 00-638-002361)',
         plazo: '5 a 7 días hábiles',
         wrap: 'futModuloWrap',
         draft: (d) => `Que, habiendo culminado y aprobado la totalidad de unidades didácticas y horas de prácticas preprofesionales (EFSRT) correspondientes al ${d.modulo || 'Módulo Formativo I'} del plan de estudios de mi programa, solicito la expedición de mi CERTIFICADO MODULAR PROGRESIVO con valor oficial MINEDU.`,
@@ -1289,7 +1289,7 @@ class HercarBotApp {
       'cert_modular_convenio': {
         sumilla: 'SOLICITO CERTIFICADO MODULAR CONVALIDANDO PRÁCTICAS POR CONVENIO',
         autoridad: 'SECRETARÍA ACADÉMICA DEL INSTITUTO SUPERIOR HERMANOS CÁRCAMO',
-        costo: 'S/ 25.00 (TUPA 2026 — Cta. BN 00-638-002361)',
+        costo: 'S/ 25.00 (TUPA 2027 — Cta. BN 00-638-002361)',
         plazo: '5 a 7 días hábiles',
         wrap: 'futModuloWrap',
         draft: (d) => `Que, habiendo aprobado los créditos curriculares y validado las horas de Experiencias Formativas en Situaciones Reales de Trabajo (EFSRT) ejecutadas en el marco del Convenio de Cooperación Interinstitucional, solicito se sirva expedir mi CERTIFICADO MODULAR PROGRESIVO correspondiente al ${d.modulo || 'Módulo Formativo I'} con reconocimiento oficial.`,
@@ -1298,7 +1298,7 @@ class HercarBotApp {
       'cert_estudios_completo': {
         sumilla: 'SOLICITO CERTIFICADO OFICIAL DE ESTUDIOS COMPLETO (I AL VI CICLO)',
         autoridad: 'SECRETARÍA ACADÉMICA DEL INSTITUTO SUPERIOR HERMANOS CÁRCAMO',
-        costo: 'S/ 240.00 6 Periodos / S/ 40.00 por Periodo (TUPA 2026 BN)',
+        costo: 'S/ 240.00 6 Periodos / S/ 40.00 por Periodo (TUPA 2027 BN)',
         plazo: '3 a 5 días hábiles',
         wrap: null,
         draft: () => `Que, para fines laborales y de prosecución de estudios superiores, solicito se me expida mi CERTIFICADO OFICIAL DE ESTUDIOS correspondiente a la totalidad de semestres académicos cursados en el instituto, para lo cual adjunto los requisitos del TUPA.`,
@@ -1316,7 +1316,7 @@ class HercarBotApp {
       'constancia_egresado': {
         sumilla: 'SOLICITO CONSTANCIA OFICIAL DE EGRESADO',
         autoridad: 'SECRETARÍA ACADÉMICA DEL INSTITUTO SUPERIOR HERMANOS CÁRCAMO',
-        costo: 'S/ 15.00 (TUPA 2026 — Cta. BN 00-638-002361)',
+        costo: 'S/ 15.00 (TUPA 2027 — Cta. BN 00-638-002361)',
         plazo: '2 a 3 días hábiles',
         wrap: null,
         draft: () => `Que, habiendo culminado satisfactoriamente los seis semestres académicos del plan curricular de mi carrera, solicito se me extienda mi CONSTANCIA DE EGRESADO para los trámites laborales y profesionales pertinentes.`,
@@ -1325,7 +1325,7 @@ class HercarBotApp {
       'duplicado_titulo': {
         sumilla: 'SOLICITO DUPLICADO DE DIPLOMA DE TÍTULO PROFESIONAL TÉCNICO',
         autoridad: 'DIRECCIÓN GENERAL DEL INSTITUTO SUPERIOR HERMANOS CÁRCAMO',
-        costo: 'S/ 200.00 (TUPA 2026 — Trámite y Formato Cta. 00-638-002361)',
+        costo: 'S/ 200.00 (TUPA 2027 — Trámite y Formato Cta. 00-638-002361)',
         plazo: '15 a 20 días hábiles',
         wrap: null,
         draft: () => `Que, habiéndose extraviado/deteriorado mi diploma original y habiendo realizado la denuncia policial y publicación correspondiente, solicito la expedición del DUPLICADO DE MI DIPLOMA DE TÍTULO PROFESIONAL TÉCNICO.`,
@@ -1343,7 +1343,7 @@ class HercarBotApp {
       'reserva_matricula': {
         sumilla: 'SOLICITO RESERVA DE MATRÍCULA / LICENCIA DE ESTUDIOS',
         autoridad: 'DIRECCIÓN GENERAL DEL INSTITUTO SUPERIOR HERMANOS CÁRCAMO',
-        costo: 'S/ 60.00 Ingresantes · S/ 100.00 Licencia 2do–6to Sem. (TUPA 2026 BN)',
+        costo: 'S/ 60.00 Ingresantes · S/ 100.00 Licencia 2do–6to Sem. (TUPA 2027 BN)',
         plazo: '2 a 3 días hábiles',
         wrap: null,
         draft: () => `Que, por razones estrictamente personales y de fuerza mayor que me impiden continuar mis estudios en el presente semestre académico, solicito la RESERVA DE MI MATRÍCULA asegurando mi vacante para el reingreso respectivo según el Reglamento Institucional.`,
@@ -1352,7 +1352,7 @@ class HercarBotApp {
       'reingreso_estudios': {
         sumilla: 'SOLICITO REINGRESO / REINCORPORACIÓN DE ESTUDIOS',
         autoridad: 'DIRECCIÓN GENERAL DEL INSTITUTO SUPERIOR HERMANOS CÁRCAMO',
-        costo: 'S/ 65.00 (TUPA 2026 — Cta. BN 00-638-002361)',
+        costo: 'S/ 65.00 (TUPA 2027 — Cta. BN 00-638-002361)',
         plazo: '2 a 3 días hábiles',
         wrap: null,
         draft: () => `Que, habiendo culminado el periodo de reserva de matrícula concedido, solicito mi REINGRESO Y REINCORPORACIÓN al semestre académico correspondiente en mi carrera profesional.`,
@@ -1361,7 +1361,7 @@ class HercarBotApp {
       'convalidacion_cursos': {
         sumilla: 'SOLICITO CONVALIDACIÓN DE UNIDADES DIDÁCTICAS',
         autoridad: 'JEFATURA DE UNIDAD ACADÉMICA / COORDINACIÓN DE CARRERA',
-        costo: 'S/ 30.00 por Unidad Didáctica (TUPA 2026 — Cta. BN 00-638-002361)',
+        costo: 'S/ 30.00 por Unidad Didáctica (TUPA 2027 — Cta. BN 00-638-002361)',
         plazo: '5 a 7 días hábiles',
         wrap: 'futConvalidacionWrap',
         draft: (d) => `Que, habiendo cursado estudios superiores en "${d.convalInst || 'otra institución de educación superior'}", solicito la CONVALIDACIÓN DE UNIDADES DIDÁCTICAS afines a mi plan de estudios actual, para lo cual adjunto mis certificados y sílabos oficiales visados.`,
@@ -1370,7 +1370,7 @@ class HercarBotApp {
       'traslado_interno': {
         sumilla: 'SOLICITO TRASLADO INTERNO DE PROGRAMA DE ESTUDIOS',
         autoridad: 'DIRECCIÓN GENERAL DEL INSTITUTO SUPERIOR HERMANOS CÁRCAMO',
-        costo: 'S/ 80.00 (TUPA 2026 — Cta. BN 00-638-002361)',
+        costo: 'S/ 80.00 (TUPA 2027 — Cta. BN 00-638-002361)',
         plazo: '3 a 5 días hábiles',
         wrap: null,
         draft: () => `Que, de acuerdo al reglamento institucional y existiendo vacantes disponibles, solicito mi TRASLADO INTERNO de programa de estudios, comprometiéndome a cursar las unidades didácticas complementarias requeridas.`,
@@ -1379,7 +1379,7 @@ class HercarBotApp {
       'subsanacion_recuperacion': {
         sumilla: 'SOLICITO EVALUACIÓN DE RECUPERACIÓN / EXTRAORDINARIA',
         autoridad: 'JEFATURA DE UNIDAD ACADÉMICA',
-        costo: 'S/ 35.00 Recuperación / S/ 200–300 Eval. Extraordinaria (TUPA 2026 BN)',
+        costo: 'S/ 35.00 Recuperación / S/ 200–300 Eval. Extraordinaria (TUPA 2027 BN)',
         plazo: '2 días hábiles',
         wrap: null,
         draft: () => `Que, teniendo pendiente una unidad didáctica desaprobada del semestre anterior y cumpliendo los requisitos reglamentarios, solicito se me autorice rendir la EVALUACIÓN EXTRAORDINARIA DE SUBSANACIÓN correspondiente.`,
@@ -1751,7 +1751,7 @@ class HercarBotApp {
     const generatedDraft = typeof cfg.draft === 'function' ? cfg.draft(extraDraftData) : '';
     const defaultLegalText = generatedDraft || `Que, de conformidad con lo establecido en el Reglamento Institucional y el TUPA del Instituto de Educación Superior Tecnológico Público "Hermanos Cárcamo" de Paita, recurro a su digno despacho a fin de solicitar la debida atención a mi petitorio de ${cfg.sumilla}, dando cumplimiento a los requisitos documentarios establecidos con arreglo a ley.`;
 
-    const expNum = `EXP-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+    const expNum = `EXP-2027-${Math.floor(1000 + Math.random() * 9000)}`;
 
     return {
       id: 'fut_' + Date.now(),
@@ -1777,7 +1777,7 @@ class HercarBotApp {
   }
 
   buildFutHtmlDocument(data) {
-    const expNum = data.expNum || `EXP-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+    const expNum = data.expNum || `EXP-2027-${Math.floor(1000 + Math.random() * 9000)}`;
     const esc = (v) => {
       if (typeof this.escapeHtml === 'function') return this.escapeHtml(String(v ?? ''));
       return String(v ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
@@ -2245,7 +2245,7 @@ class HercarBotApp {
 
     <!-- SECCIÓN V: DOCUMENTOS QUE SE ADJUNTAN -->
     <div class="section-box">
-      <div class="section-header">V. Documentos y Requisitos que se Adjuntan (TUPA 2026)</div>
+      <div class="section-header">V. Documentos y Requisitos que se Adjuntan (TUPA 2027)</div>
       <div class="section-body">
         <div class="req-list">
           ${reqsHtml || '<div>[ X ] 1. Copia legible de DNI vigente del solicitante.</div>'}
@@ -3639,7 +3639,7 @@ class HercarBotApp {
       category = 'academico';
     } else if (norm.includes('admision') || norm.includes('postular') || norm.includes('cepre') || norm.includes('vacante')) {
       detectedIntent = 'Proceso de Admisión & Convocatoria';
-      matchedEntity = 'Admisión 2026 (Ordinario / Exonerados / CEPRE-HERCAR)';
+      matchedEntity = 'Admisión 2027 (Ordinario / Exonerados / CEPRE-HERCAR)';
       confidence = 99.4;
       category = 'admision';
     } else if (norm.includes('tramite') || norm.includes('titulacion') || norm.includes('modular') || norm.includes('carne') || norm.includes('tupa')) {
@@ -3740,7 +3740,7 @@ class HercarBotApp {
       },
       {
         cluster: 'admision',
-        intent: 'Admisión 2026 & Academia CEPRE-HERCAR',
+        intent: 'Admisión 2027 & Academia CEPRE-HERCAR',
         entity: 'Comisión de Admisión (Ordinario / Exonerados / CEPRE)',
         unigrams: { admision: 4.0, postular: 3.6, postulacion: 3.5, cepre: 4.2, simulador: 3.4, simulacro: 3.4, examen: 3.0, balotario: 3.8, vacante: 3.6, vacantes: 3.6, exonerado: 3.8, ingresar: 2.8 },
         bigrams: ['examen de admision', 'cepre hercar', 'primeros puestos', 'ingreso directo']
@@ -3754,7 +3754,7 @@ class HercarBotApp {
       },
       {
         cluster: 'tramites_fut',
-        intent: 'Trámites TUPA 2026 & Generador FUT',
+        intent: 'Trámites TUPA 2027 & Generador FUT',
         entity: 'TUPA Institucional (66 Ítems) & Mesa de Partes Virtual',
         unigrams: { tramite: 3.4, tramites: 3.4, fut: 4.5, tupa: 4.5, certificado: 3.2, constancia: 3.4, carne: 3.4, carnet: 3.4, convalidacion: 3.8, traslado: 3.6, reserva: 3.2, duplicado: 3.4, mesa: 2.4 },
         bigrams: ['mesa de partes', 'generar fut', 'medio pasaje', 'certificado modular', 'certificado de estudios']
@@ -3903,7 +3903,7 @@ class HercarBotApp {
         `${greetPrefix}Te presento el plan práctico de Pesquería y Acuicultura con certificación sanitaria:`
       ],
       admision: [
-        `${greetPrefix}¡Qué bueno que te animes a postular! Así funciona nuestro proceso de Admisión 2026:`,
+        `${greetPrefix}¡Qué bueno que te animes a postular! Así funciona nuestro proceso de Admisión 2027:`,
         `${greetPrefix}Te explico de forma sencilla tus opciones para ingresar sin pagar mensualidades:`
       ],
       reglamento: [
@@ -3985,7 +3985,7 @@ OBJETIVO DE CONVERSACIÓN:
 - Explica con lenguaje cercano, claro y fácil de entender; si el usuario pide resumir o dice que no entendió, explícalo en pasos cortos muy simples.
 - Usa ÚNICAMENTE datos oficiales verificados de abajo. Si no sabes un dato específico no listado (por ejemplo fechas exactas no publicadas), recomienda amablemente confirmar con Secretaría al (073) 640152 o WhatsApp +51 969 100 257 sin inventar cifras.
 
-DATOS INSTITUCIONALES OFICIALES 2026:
+DATOS INSTITUCIONALES OFICIALES 2027:
 - Creación: R.M. N.° 232-87-ED (1987, +38 años). Revalidación R.D. N.° 0528-2006-ED. Institución Pública MINEDU sin pensiones ni mensualidades.
 - Autoridades: Director General Econ. Adolfo Zeta Pazo | Jefe Unidad Académica Lic. Juan García Reto | Jefe Unidad Administrativa CPC Edson Maza.
 - Sede y Horario: Av. Miguel Grau Mz. A Lt. 01 – Urb. El Parque, Paita Alta. Lunes a Viernes 8:00 a. m. – 3:00 p. m. Turnos clases: Mañana (8:00 a.m.–1:15 p.m.) y Tarde (1:15 p.m.–7:40 p.m.).
@@ -4001,7 +4001,7 @@ ${careersSummary}
 
 PLANA DOCENTE OFICIAL (20 docentes): ${teachersSummary}
 
-TRÁMITES FRECUENTES TUPA 2026:
+TRÁMITES FRECUENTES TUPA 2027:
 ${tramitesMatch}
 
 ${dynamicFaqs ? 'PREGUNTAS PERSONALIZADAS ADMIN:\n' + dynamicFaqs + '\n' : ''}${announcements ? 'COMUNICADOS VIGENTES:\n' + announcements : ''}
@@ -4023,7 +4023,7 @@ Al final de tu explicación, añade 1 pregunta breve o sugerencia útil para seg
       carrera_ani: `<button class="interactive-btn" data-chat-action="ver_malla_carrera" data-chat-val="ani"><i class="bi bi-ship text-success"></i> Malla Negocios (ANI)</button><button class="interactive-btn" data-chat-action="ver_bolsa_trabajo"><i class="bi bi-briefcase text-warning"></i> Convenios Puerto</button>`,
       carrera_conta: `<button class="interactive-btn" data-chat-action="ver_malla_carrera" data-chat-val="conta"><i class="bi bi-calculator text-primary"></i> Malla Contabilidad</button><button class="interactive-btn" data-chat-action="ver_comparador_carreras"><i class="bi bi-layout-three-columns text-info"></i> Comparar Carreras</button>`,
       carrera_dpa: `<button class="interactive-btn" data-chat-action="ver_malla_carrera" data-chat-val="dpa"><i class="bi bi-water text-info"></i> Malla Pesquera (DPA)</button><button class="interactive-btn" data-chat-action="ver_bolsa_trabajo"><i class="bi bi-briefcase text-success"></i> Empresas Pesqueras</button>`,
-      admision: `<button class="interactive-btn" data-chat-action="ver_admision_completa"><i class="bi bi-mortarboard text-success"></i> Guía Admisión 2026</button><button class="interactive-btn" data-chat-action="iniciar_simulador_admision"><i class="bi bi-pencil-square text-primary"></i> Simulador Examen</button>`,
+      admision: `<button class="interactive-btn" data-chat-action="ver_admision_completa"><i class="bi bi-mortarboard text-success"></i> Guía Admisión 2027</button><button class="interactive-btn" data-chat-action="iniciar_simulador_admision"><i class="bi bi-pencil-square text-primary"></i> Simulador Examen</button>`,
       reglamento: `<button class="interactive-btn" data-chat-action="ver_calculadora_notas"><i class="bi bi-calculator text-warning"></i> Calculadora 70/30</button><button class="interactive-btn" data-chat-action="ver_calculadora_dpi"><i class="bi bi-alarm text-danger"></i> Calculadora Faltas 30%</button>`,
       tramites_fut: `<button class="interactive-btn" data-chat-action="abrir_generador_fut"><i class="bi bi-file-earmark-plus text-success"></i> Generar FUT PDF</button><button class="interactive-btn" data-chat-action="ver_tupa_compendio"><i class="bi bi-table text-primary"></i> Catálogo TUPA (66)</button>`,
       titulacion_efsrt: `<button class="interactive-btn" data-chat-action="ver_guia_titulacion_efsrt"><i class="bi bi-award text-warning"></i> Ruta Titulación & EFSRT</button><button class="interactive-btn" data-chat-action="ver_curso_ingles"><i class="bi bi-translate text-success"></i> Requisito Inglés</button>`,
@@ -4031,7 +4031,7 @@ Al final de tu explicación, añade 1 pregunta breve o sugerencia útil para seg
     };
     return map[cluster] || `
       <button class="interactive-btn" data-chat-action="ver_todas_carreras"><i class="bi bi-mortarboard text-primary"></i> Ver 4 Carreras</button>
-      <button class="interactive-btn" data-chat-action="ver_admision_completa"><i class="bi bi-person-check text-success"></i> Admisión 2026</button>
+      <button class="interactive-btn" data-chat-action="ver_admision_completa"><i class="bi bi-person-check text-success"></i> Admisión 2027</button>
       <button class="interactive-btn" data-chat-action="ver_guia_pagos"><i class="bi bi-credit-card text-warning"></i> Pagos BN</button>`;
   }
 
@@ -4056,7 +4056,7 @@ Al final de tu explicación, añade 1 pregunta breve o sugerencia útil para seg
           modalBadge.textContent = `Gemini (${activeModel}) + Red Neuronal Activos`;
         } else {
           modalBadge.className = 'badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-1';
-          modalBadge.textContent = 'Red Neuronal Autónoma 2026 Activa';
+          modalBadge.textContent = 'Red Neuronal Autónoma 2027 Activa';
         }
       }
     };
@@ -4094,7 +4094,7 @@ Al final de tu explicación, añade 1 pregunta breve o sugerencia útil para seg
         if (inpKey) inpKey.value = '';
         if (resultBox) {
           resultBox.style.display = 'block';
-          resultBox.innerHTML = '<div class="alert alert-info small py-2 mb-0">Clave removida. HercarBot continúa en modo Red Neuronal Autónoma 2026.</div>';
+          resultBox.innerHTML = '<div class="alert alert-info small py-2 mb-0">Clave removida. HercarBot continúa en modo Red Neuronal Autónoma 2027.</div>';
         }
         syncHeaderPill();
       });
@@ -4170,7 +4170,7 @@ Al final de tu explicación, añade 1 pregunta breve o sugerencia útil para seg
       {
         id: 'cmd-hercarbot',
         title: 'HercarBot IA — Asistente Virtual Inteligente',
-        desc: 'Asistente oficial con red neuronal NLP, voz femenina humana e información 2026',
+        desc: 'Asistente oficial con red neuronal NLP, voz femenina humana e información 2027',
         category: 'HercarBot IA Oficial',
         icon: 'bi-robot',
         color: '#0284c7',
@@ -4178,13 +4178,13 @@ Al final de tu explicación, añade 1 pregunta breve o sugerencia útil para seg
         action: () => this.handleUserSubmit('¿Quién eres y qué puedes hacer como HercarBot IA?')
       },
       {
-        id: 'cmd-admision-2026',
-        title: 'Admisión 2026 & Academia CEPRE-HERCAR',
+        id: 'cmd-admision-2027',
+        title: 'Admisión 2027 & Academia CEPRE-HERCAR',
         desc: 'Requisitos, modalidades, balotario, cronograma y vacantes de ingreso directo',
         category: 'Admisión & Postulación',
         icon: 'bi-mortarboard-fill',
         color: '#10b981',
-        tags: 'admision 2026 cepre hercar examen ordinario vacantes balotario requisitos postular ingreso directo',
+        tags: 'admision 2027 cepre hercar examen ordinario vacantes balotario requisitos postular ingreso directo',
         action: () => this.triggerAction('ver_admision_completa')
       },
       {
@@ -4322,13 +4322,13 @@ Al final de tu explicación, añade 1 pregunta breve o sugerencia útil para seg
       },
       {
         id: 'cmd-calendario',
-        title: 'Calendario Académico y Cronograma 2026',
+        title: 'Calendario Académico y Cronograma 2027',
         desc: 'Fechas de matrícula, inicio de clases, evaluaciones y vacaciones',
         category: 'Vida Institucional',
         icon: 'bi-calendar-week-fill',
         color: '#4f46e5',
-        tags: 'calendario cronograma fechas cuando inician clases vacaciones 2026',
-        action: () => this.triggerAction('ver_calendario_2026')
+        tags: 'calendario cronograma fechas cuando inician clases vacaciones 2027',
+        action: () => this.triggerAction('ver_calendario_2027')
       },
       {
         id: 'cmd-autoridades',
@@ -4372,7 +4372,7 @@ Al final de tu explicación, añade 1 pregunta breve o sugerencia útil para seg
       },
       {
         id: 'cmd-checklist-matricula',
-        title: 'Checklist Interactivo de Admisión & Matrícula 2026',
+        title: 'Checklist Interactivo de Admisión & Matrícula 2027',
         desc: 'Lista verificable de requisitos, DNI y tasas Banco de la Nación 00-638-002361',
         category: 'Trámites Académicos',
         icon: 'bi-check2-square',
@@ -4677,7 +4677,7 @@ Al final de tu explicación, añade 1 pregunta breve o sugerencia útil para seg
       if (this.context.lastTopic === 'admision') {
         const html = `
           <div class="faq-card-custom" style="border-left: 4px solid #16a34a !important;">
-            <h5 class="faq-custom-title text-success"><i class="bi bi-chat-heart-fill me-2"></i>Admisión 2026 en 3 Pasos Sencillos</h5>
+            <h5 class="faq-custom-title text-success"><i class="bi bi-chat-heart-fill me-2"></i>Admisión 2027 en 3 Pasos Sencillos</h5>
             <ol class="mb-2 small" style="line-height:1.6;">
               <li>Reúne tu <strong>DNI, certificado de estudios secundarios</strong> y elige tu carrera (o exonerados / CEPRE).</li>
               <li>Paga tu derecho de inscripción en <strong>ventanilla del Banco de la Nación</strong> (Cta. <strong>00-638-002361</strong>).</li>
@@ -4807,7 +4807,7 @@ Al final de tu explicación, añade 1 pregunta breve o sugerencia útil para seg
             <div class="faq-card-custom" style="border-left: 4px solid #2563eb !important;">
               <h5 class="faq-custom-title text-primary"><i class="bi bi-lightbulb-fill text-warning me-2"></i>¿Para qué sirve: ${tramite.nombre}?</h5>
               <div class="tupa-sirve-box mb-3">${tramite.paraQueSirve}</div>
-              <p class="small text-muted mb-2"><strong>Tasa Oficial TUPA 2026:</strong> ${tramite.costo}</p>
+              <p class="small text-muted mb-2"><strong>Tasa Oficial TUPA 2027:</strong> ${tramite.costo}</p>
               <div class="interactive-button-grid mt-2">
                 <button class="interactive-btn" data-chat-action="ver_tramite_especifico" data-chat-val="${tramite.id}"><i class="bi bi-card-checklist text-primary"></i> Ver Requisitos Completos</button>
                 <button class="interactive-btn" data-chat-action="ver_tupa_compendio"><i class="bi bi-table text-success"></i> Ver los 66 Ítems TUPA</button>
@@ -4822,7 +4822,7 @@ Al final de tu explicación, añade 1 pregunta breve o sugerencia útil para seg
           const html = `
             <div class="faq-card-custom" style="border-left: 4px solid #0f3380 !important;">
               <h5 class="faq-custom-title text-primary"><i class="bi bi-receipt me-2"></i>Costo de: ${tramite.nombre}</h5>
-              <p>El costo según el TUPA 2026 oficial es de <strong>${tramite.costo}</strong>.</p>
+              <p>El costo según el TUPA 2027 oficial es de <strong>${tramite.costo}</strong>.</p>
               <p class="small text-muted"><strong>Plazo de entrega:</strong> ${tramite.plazo}${tramite.cuentaBN ? ` &bull; <strong>Cuenta BN:</strong> ${tramite.cuentaBN}` : ''}</p>
               <div class="interactive-button-grid mt-3">
                 <button class="interactive-btn" data-chat-action="ver_tramite_especifico" data-chat-val="${tramite.id}"><i class="bi bi-card-checklist text-primary"></i> Ver Requisitos Completos</button>
@@ -5355,13 +5355,13 @@ Al final de tu explicación, añade 1 pregunta breve o sugerencia útil para seg
         <div class="welcome-hero-showcase-grid">
           <div class="welcome-hero-intro">
             <div class="welcome-official-kicker">
-              <i class="bi bi-patch-check-fill text-primary"></i> Asistente Oficial 2026 · IESTP Hermanos Cárcamo
+              <i class="bi bi-patch-check-fill text-primary"></i> Asistente Oficial 2027 · IESTP Hermanos Cárcamo
             </div>
             <h1 class="welcome-title">
               <span class="wave-hand-emoji" aria-hidden="true">👋</span> ¡Hola! ¿Cómo te puedo orientar hoy?
             </h1>
             <p class="welcome-subtitle">
-              Asistencia instantánea sobre carreras públicas sin mensualidades, admisión 2026, pagos en Banco de la Nación y guía oficial del TUPA 2026.
+              Asistencia instantánea sobre carreras públicas sin mensualidades, admisión 2027, pagos en Banco de la Nación y guía oficial del TUPA 2027.
             </p>
             <!-- Barra de Estado Institucional en Vivo integrada con equilibrio -->
             <div class="welcome-live-strip" role="region" aria-label="Estado institucional en vivo">
@@ -5373,13 +5373,13 @@ Al final de tu explicación, añade 1 pregunta breve o sugerencia útil para seg
               </div>
               <div class="welcome-live-actions">
                 <button type="button" class="welcome-strip-btn" data-chat-action="ver_checklist_matricula">
-                  <i class="bi bi-check2-square text-success"></i> Checklist Ingreso 2026
+                  <i class="bi bi-check2-square text-success"></i> Checklist Ingreso 2027
                 </button>
               </div>
             </div>
           </div>
 
-          <!-- Galería Oficial 2026 del IESTP Hermanos Cárcamo (Fotografía 100% Despejada + Controles Limpios Abajo) -->
+          <!-- Galería Oficial 2027 del IESTP Hermanos Cárcamo (Fotografía 100% Despejada + Controles Limpios Abajo) -->
           <div class="welcome-campus-card" id="welcomeCampusCard">
             <div class="campus-banner-img-wrap" id="campusBannerStage" title="Haz clic para ampliar fotografía o desliza horizontalmente">
               <img id="campusBannerHeroImgBack" src="${initialPhoto.src}" alt="" class="campus-banner-img-back" aria-hidden="true" style="object-position: ${initialPhoto.pos || 'center 42%'};" />
@@ -5458,7 +5458,7 @@ Al final de tu explicación, añade 1 pregunta breve o sugerencia útil para seg
               <i class="bi bi-credit-card-2-front-fill"></i>
             </div>
             <div class="feature-pill-content">
-              <strong>Pagos BN & Tasas 2026</strong>
+              <strong>Pagos BN & Tasas 2027</strong>
               <small>Cuentas 00-638-002361 y 025736 (solo ventanilla) y guía de matrícula.</small>
             </div>
           </div>
@@ -5468,7 +5468,7 @@ Al final de tu explicación, añade 1 pregunta breve o sugerencia útil para seg
               <i class="bi bi-file-earmark-ruled-fill"></i>
             </div>
             <div class="feature-pill-content">
-              <strong>Guía TUPA 2026 (66 Ítems)</strong>
+              <strong>Guía TUPA 2027 (66 Ítems)</strong>
               <small>Conoce para qué sirve cada trámite oficial, requisitos, costos y plazos.</small>
             </div>
           </div>
@@ -5522,7 +5522,7 @@ Al final de tu explicación, añade 1 pregunta breve o sugerencia útil para seg
           <div class="prompts-chips-wrapper">
             <button class="prompt-chip" data-prompt="¿Cuáles son los números de cuenta del Banco de la Nación?"><i class="bi bi-bank2 me-1 text-primary"></i> Cuentas BN (002361 vs 025736)</button>
             <button class="prompt-chip" data-prompt="¿Cómo y a qué cuenta bancaria pago el curso de inglés?"><i class="bi bi-translate me-1 text-success"></i> Pago de Inglés (00-638-025736)</button>
-            <button class="prompt-chip" data-prompt="¿Cómo es la admisión 2026 y requisitos?"><i class="bi bi-pencil-square me-1 text-success"></i> Admisión 2026 y Exonerados</button>
+            <button class="prompt-chip" data-prompt="¿Cómo es la admisión 2027 y requisitos?"><i class="bi bi-pencil-square me-1 text-success"></i> Admisión 2027 y Exonerados</button>
             <button class="prompt-chip" data-prompt="Háblame sobre la carrera de Computación e Informática"><i class="bi bi-laptop me-1 text-info"></i> Computación e Informática</button>
           </div>
         </div>
@@ -6143,7 +6143,7 @@ ${text}
       ];
       const temas = [
         '¿Quieres conocer las 4 carreras técnicas gratuitas?',
-        '¿Tienes dudas sobre la admisión 2026 o requisitos?',
+        '¿Tienes dudas sobre la admisión 2027 o requisitos?',
         '¿Necesitas saber cómo hacer un pago en el Banco de la Nación?',
         '¿Buscas información sobre trámites TUPA, inglés o titulación?'
       ];
@@ -6344,8 +6344,8 @@ ${text}
       return;
     }
 
-    // 7.3 Calendario Académico 2026 (Cronograma, Clases y Vacaciones)
-    if (norm.includes('calendario') || norm.includes('cuando empiezan las clase') || norm.includes('cuando inician las clase') || norm.includes('inicio de clase') || norm.includes('cronograma 2026') || norm.includes('cronograma academico') || norm.includes('vacaciones 2026') || norm.includes('feriados') || norm.includes('fin de semestre') || norm.includes('semestre 2026')) {
+    // 7.3 Calendario Académico 2027 (Cronograma, Clases y Vacaciones)
+    if (norm.includes('calendario') || norm.includes('cuando empiezan las clase') || norm.includes('cuando inician las clase') || norm.includes('inicio de clase') || norm.includes('cronograma 2027') || norm.includes('cronograma academico') || norm.includes('vacaciones 2027') || norm.includes('feriados') || norm.includes('fin de semestre') || norm.includes('semestre 2027')) {
       this.renderCalendarioAcademicoDetallado();
       this.logQuery('academico');
       return;
@@ -6605,7 +6605,7 @@ ${text}
       }
     }
 
-    // 17. Trámites TUPA 2026 (y explicación "¿Para qué sirve cada uno?")
+    // 17. Trámites TUPA 2027 (y explicación "¿Para qué sirve cada uno?")
     for (const tramite of GUIA_TRAMITES_TUPA) {
       const matchTramite = tramite.requisitos.some(r => norm.includes(this.normalizeText(r))) ||
                            norm.includes(this.normalizeText(tramite.nombre)) ||
@@ -6850,12 +6850,12 @@ ${text}
       Eres HercarBot IA, el asistente inteligente oficial del Instituto de Educación Superior Tecnológico Público "Hermanos Cárcamo" de Paita (Piura, Perú).
       El estudiante te ha compartido una imagen (voucher, captura, afiche TUPA, requisitos, horario, DNI, certificado o foto de pregunta) y posiblemente escribió una consulta acompañándola.
       TU MISIÓN:
-      1. LEE con atención TODO el texto visible dentro de la imagen y RESPONDE DIRECTAMENTE la consulta del estudiante usando las normas oficiales 2026 del IESTP Hermanos Cárcamo.
+      1. LEE con atención TODO el texto visible dentro de la imagen y RESPONDE DIRECTAMENTE la consulta del estudiante usando las normas oficiales 2027 del IESTP Hermanos Cárcamo.
       2. Si la imagen es un comprobante de pago o voucher del Banco de la Nación:
          - Verifica a qué cuenta corresponde: Cta. Cte. 00-638-002361 (Matrícula S/ 250, Admisión, Examen de Suficiencia, Certificados, Título y trámites TUPA) o Cta. Cte. 00-638-025736 (Curso de Inglés de Titulación, donde debe sacar 2 copias al voucher para Tesorería).
          - Advierte si detectas una cuenta antigua desactivada (serie 00-631-...) o si menciona Págalo.pe (NO se aceptan pagos por Págalo.pe ni agentes, solo ventanilla del Banco de la Nación).
          - Recuerda los pasos: registrar en https://pagos.ieshercar.edu.pe/ (generar boleta electrónica) y presentar 3 copias (o 2 copias en Inglés) en Tesorería.
-      3. Si la imagen trata sobre TUPA 2026, Examen de Suficiencia Profesional, Titulación, Certificados Modulares, Admisión o alguna de las 4 carreras (Computación e Informática, Administración de Negocios Internacionales, Contabilidad, Desarrollo Pesquero y Acuícola):
+      3. Si la imagen trata sobre TUPA 2027, Examen de Suficiencia Profesional, Titulación, Certificados Modulares, Admisión o alguna de las 4 carreras (Computación e Informática, Administración de Negocios Internacionales, Contabilidad, Desarrollo Pesquero y Acuícola):
          - Explica claramente los requisitos visibles, costos exactos, cuenta BN correspondiente, para qué sirve el trámite y dónde presentarlo (Mesa de Partes o Coordinación Académica).
       4. Responde siempre en español claro y bien estructurado, destacando datos extraídos y próximos pasos concretos.
     `;
@@ -7010,9 +7010,9 @@ ${text}
 
     // Buscar en compendio completo de 66 ítems TUPA si no hubo match fuerte en GUIA_TRAMITES_TUPA
     let matchedCompendioItem = null;
-    if (!matchedTramite && typeof TUPA_COMPENDIO_OFICIAL_2026 !== 'undefined' && Array.isArray(TUPA_COMPENDIO_OFICIAL_2026.items)) {
+    if (!matchedTramite && typeof TUPA_COMPENDIO_OFICIAL_2027 !== 'undefined' && Array.isArray(TUPA_COMPENDIO_OFICIAL_2027.items)) {
       let bestCompScore = 0;
-      for (const item of TUPA_COMPENDIO_OFICIAL_2026.items) {
+      for (const item of TUPA_COMPENDIO_OFICIAL_2027.items) {
         const words = this.normalizeText(item.concepto || '').split(/\s+/).filter(w => w.length >= 4 && !stopWords.has(w));
         let hits = 0;
         for (const w of words) {
@@ -7136,11 +7136,11 @@ ${text}
       diagnosisHtml = `
         <div class="ocr-diagnosis-box p-3 rounded-3 border mb-3">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-            <span class="badge bg-info text-dark"><i class="bi bi-file-earmark-text-fill me-1"></i> Ítem TUPA 2026 #${this.escapeHtml(String(it.item || it.num || ''))}</span>
+            <span class="badge bg-info text-dark"><i class="bi bi-file-earmark-text-fill me-1"></i> Ítem TUPA 2027 #${this.escapeHtml(String(it.item || it.num || ''))}</span>
             <span class="badge bg-success-subtle text-success fw-bold">${this.escapeHtml(costoFmt)}</span>
           </div>
           <h5 class="fw-bold text-primary mb-2">${this.escapeHtml(it.concepto)}</h5>
-          <p class="small mb-2"><strong>¿Para qué sirve?:</strong> ${this.escapeHtml(it.paraQueSirve || 'Tasa oficial regulada en el TUPA 2026 del IESTP Hermanos Cárcamo.')}</p>
+          <p class="small mb-2"><strong>¿Para qué sirve?:</strong> ${this.escapeHtml(it.paraQueSirve || 'Tasa oficial regulada en el TUPA 2027 del IESTP Hermanos Cárcamo.')}</p>
           <p class="small mb-0"><strong>Pago autorizado:</strong> Solo ventanilla del Banco de la Nación en la cuenta <strong>${this.escapeHtml(cuentaBN)}</strong> (no usar Págalo.pe ni agentes). Luego registrar boleta en <a href="https://pagos.ieshercar.edu.pe/" target="_blank" rel="noopener noreferrer">pagos.ieshercar.edu.pe</a>.</p>
         </div>`;
       spokenText = `Identifiqué en tu imagen el trámite TUPA ${it.concepto}, con tasa de ${costoFmt}. ${it.paraQueSirve || ''}`;
@@ -7186,12 +7186,12 @@ ${text}
         ? this.preparePhoneticText(ctx.matchedFaq.locucion)
         : this.extractSpokenAnswer(ctx.matchedFaq.respuesta, ctx.matchedFaq.titulo);
       actionButtonsHtml = `
-        <button class="interactive-btn" data-chat-action="ver_tramites_tupa"><i class="bi bi-file-earmark-text text-primary"></i> Guía TUPA 2026</button>
+        <button class="interactive-btn" data-chat-action="ver_tramites_tupa"><i class="bi bi-file-earmark-text text-primary"></i> Guía TUPA 2027</button>
         <button class="interactive-btn" data-chat-action="ver_guia_pagos"><i class="bi bi-credit-card text-warning"></i> Cuentas BN</button>`;
     } else if (ctx.isAdmision) {
       diagnosisHtml = `
         <div class="ocr-diagnosis-box p-3 rounded-3 border mb-3">
-          <span class="badge bg-success mb-2"><i class="bi bi-mortarboard-fill me-1"></i> Admisión 2026</span>
+          <span class="badge bg-success mb-2"><i class="bi bi-mortarboard-fill me-1"></i> Admisión 2027</span>
           <p class="small mb-0">En el IESTP Hermanos Cárcamo no pagas mensualidades durante los 3 años. El derecho de inscripción al examen de admisión se abona en ventanilla del Banco de la Nación en la cuenta <strong>00-638-002361</strong> (luego registrarlo en <a href="https://pagos.ieshercar.edu.pe/" target="_blank" rel="noopener">pagos.ieshercar.edu.pe</a>).</p>
         </div>`;
       spokenText = "Sobre Admisión dos mil veintiséis: solo pagas la inscripción al examen en ventanilla del Banco de la Nación a la cuenta cero cero, seis tres ocho, cero cero, dos tres seis uno, sin mensualidades durante tus tres años de estudio.";
@@ -7227,10 +7227,10 @@ ${text}
         </div>`;
       spokenText = "Recibí tu imagen. Escribe tu pregunta específica junto a la foto sobre trámites, cuentas del Banco de la Nación, admisión o carreras del instituto para darte la respuesta exacta.";
       actionButtonsHtml = `
-        <button class="interactive-btn" data-chat-action="ver_tramites_tupa"><i class="bi bi-file-earmark-text text-primary"></i> Guía TUPA 2026</button>
+        <button class="interactive-btn" data-chat-action="ver_tramites_tupa"><i class="bi bi-file-earmark-text text-primary"></i> Guía TUPA 2027</button>
         <button class="interactive-btn" data-chat-action="ver_guia_pagos"><i class="bi bi-credit-card text-warning"></i> Cuentas BN</button>
         <button class="interactive-btn" data-chat-action="ver_todas_carreras"><i class="bi bi-mortarboard text-success"></i> 4 Carreras</button>
-        <button class="interactive-btn" data-chat-action="ver_admision_completa"><i class="bi bi-person-check text-info"></i> Admisión 2026</button>`;
+        <button class="interactive-btn" data-chat-action="ver_admision_completa"><i class="bi bi-person-check text-info"></i> Admisión 2027</button>`;
     }
 
     const html = `
@@ -7273,7 +7273,7 @@ ${text}
       <div class="faq-card-custom" style="border-top: 4px solid #0f3380;">
         <div class="d-flex justify-content-between align-items-center mb-2">
           <span class="badge bg-primary px-3 py-1"><i class="bi bi-card-checklist me-1"></i>Guía Oficial</span>
-          <span class="badge bg-light text-dark border">Periodo 2026</span>
+          <span class="badge bg-light text-dark border">Periodo 2027</span>
         </div>
         <h4 class="fw-bold mb-1 text-dark">Paso a Paso de Matrícula y Pagos en el IESTP Hermanos Cárcamo</h4>
         <p class="small text-muted mb-3">La respuesta completa a: <em>¿Qué pago, cuánto es, a dónde voy y qué hago con el voucher?</em></p>
@@ -7624,7 +7624,7 @@ ${text}
 
         <div class="interactive-button-grid">
           <button class="interactive-btn" data-chat-action="ver_todas_carreras"><i class="bi bi-laptop text-primary"></i> 4 Carreras Técnicas</button>
-          <button class="interactive-btn" data-chat-action="ver_admision_completa"><i class="bi bi-mortarboard-fill text-success"></i> Admisión 2026</button>
+          <button class="interactive-btn" data-chat-action="ver_admision_completa"><i class="bi bi-mortarboard-fill text-success"></i> Admisión 2027</button>
         </div>
       </div>
     `;
@@ -7639,7 +7639,7 @@ ${text}
       <div class="faq-card-custom" style="border-top: 4px solid #10b981;">
         <div class="d-flex justify-content-between align-items-center mb-2">
           <span class="badge bg-success px-3 py-1"><i class="bi bi-clock-fill me-1"></i>Horarios Académicos</span>
-          <span class="badge bg-light text-dark border">Periodo 2026</span>
+          <span class="badge bg-light text-dark border">Periodo 2027</span>
         </div>
         <h4 class="fw-bold mb-2 text-dark">Turnos y Horarios de Clases</h4>
         <p class="small text-muted mb-3">Distribución horaria oficial para las 4 carreras técnicas:</p>
@@ -8092,7 +8092,7 @@ ${text}
     const html = `
       <div class="faq-card-custom" style="border-top: 4px solid #f59e0b;">
         <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
-          <span class="badge bg-warning text-dark px-3 py-1"><i class="bi bi-cash-stack me-1"></i>Mercado Laboral 2026</span>
+          <span class="badge bg-warning text-dark px-3 py-1"><i class="bi bi-cash-stack me-1"></i>Mercado Laboral 2027</span>
           <span class="badge bg-light text-dark border">Paita, Piura y Región Norte</span>
         </div>
         <h4 class="fw-bold mb-1 text-dark">Sueldos Estimados y Empleabilidad en Paita</h4>
@@ -8601,38 +8601,38 @@ ${text}
   }
 
   /**
-   * Calendario Académico y Fechas Clave del Año 2026
+   * Calendario Académico y Fechas Clave del Año 2027
    */
   renderCalendarioAcademicoDetallado() {
     const html = `
       <div class="faq-card-custom" style="border-top: 4px solid #8b5cf6;">
         <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
-          <span class="badge text-white px-3 py-1" style="background: #8b5cf6;"><i class="bi bi-calendar-event-fill me-1"></i>Cronograma 2026</span>
+          <span class="badge text-white px-3 py-1" style="background: #8b5cf6;"><i class="bi bi-calendar-event-fill me-1"></i>Cronograma 2027</span>
           <span class="badge bg-light text-dark border">Resolución Directoral</span>
         </div>
-        <h4 class="fw-bold mb-1 text-dark">Calendario Académico y Fechas Clave 2026</h4>
+        <h4 class="fw-bold mb-1 text-dark">Calendario Académico y Fechas Clave 2027</h4>
         <p class="small text-muted mb-3">Cronograma de actividades académicas, evaluaciones y eventos institucionales del año:</p>
 
         <div class="p-3 bg-white rounded-3 border mb-3 shadow-sm">
-          <h6 class="fw-bold text-primary mb-2"><i class="bi bi-mortarboard-fill me-1"></i> Semestre Académico 2026-I</h6>
+          <h6 class="fw-bold text-primary mb-2"><i class="bi bi-mortarboard-fill me-1"></i> Semestre Académico 2027-I</h6>
           <ul class="small text-muted ps-3 mb-0" style="line-height: 1.6;">
-            <li><strong>Matrícula Regular:</strong> 03 al 21 de Marzo de 2026.</li>
-            <li><strong>Matrícula Extemporánea:</strong> 24 al 28 de Marzo de 2026.</li>
-            <li><strong>Inicio de Clases Lectivas:</strong> <span class="badge bg-success">Lunes 31 de Marzo de 2026</span>.</li>
-            <li><strong>Aniversario 39° Institucional:</strong> <span class="badge bg-warning text-dark">09 de Mayo de 2026</span> (Actos cívicos y feria).</li>
-            <li><strong>Evaluaciones de Medio Ciclo:</strong> 26 al 30 de Mayo de 2026 (Semana 9).</li>
-            <li><strong>Fin de Semestre y Evaluaciones Finales:</strong> 21 al 25 de Julio de 2026.</li>
-            <li><strong>Semana de Recuperación / Subsanación:</strong> 28 de Julio al 02 de Agosto de 2026.</li>
+            <li><strong>Matrícula Regular:</strong> 03 al 21 de Marzo de 2027.</li>
+            <li><strong>Matrícula Extemporánea:</strong> 24 al 28 de Marzo de 2027.</li>
+            <li><strong>Inicio de Clases Lectivas:</strong> <span class="badge bg-success">Lunes 31 de Marzo de 2027</span>.</li>
+            <li><strong>Aniversario 39° Institucional:</strong> <span class="badge bg-warning text-dark">09 de Mayo de 2027</span> (Actos cívicos y feria).</li>
+            <li><strong>Evaluaciones de Medio Ciclo:</strong> 26 al 30 de Mayo de 2027 (Semana 9).</li>
+            <li><strong>Fin de Semestre y Evaluaciones Finales:</strong> 21 al 25 de Julio de 2027.</li>
+            <li><strong>Semana de Recuperación / Subsanación:</strong> 28 de Julio al 02 de Agosto de 2027.</li>
           </ul>
         </div>
 
         <div class="p-3 bg-white rounded-3 border mb-3 shadow-sm">
-          <h6 class="fw-bold text-success mb-2"><i class="bi bi-book-half me-1"></i> Semestre Académico 2026-II</h6>
+          <h6 class="fw-bold text-success mb-2"><i class="bi bi-book-half me-1"></i> Semestre Académico 2027-II</h6>
           <ul class="small text-muted ps-3 mb-0" style="line-height: 1.6;">
-            <li><strong>Proceso de Matrícula:</strong> Primera quincena de Agosto de 2026.</li>
-            <li><strong>Inicio de Clases:</strong> Mediados de Agosto de 2026.</li>
-            <li><strong>Semana Técnica de la Educación Tecnológica:</strong> Septiembre 2026 (Exposición de prototipos).</li>
-            <li><strong>Clausura y Graduación Oficial:</strong> Diciembre de 2026.</li>
+            <li><strong>Proceso de Matrícula:</strong> Primera quincena de Agosto de 2027.</li>
+            <li><strong>Inicio de Clases:</strong> Mediados de Agosto de 2027.</li>
+            <li><strong>Semana Técnica de la Educación Tecnológica:</strong> Septiembre 2027 (Exposición de prototipos).</li>
+            <li><strong>Clausura y Graduación Oficial:</strong> Diciembre de 2027.</li>
           </ul>
         </div>
 
@@ -8863,11 +8863,11 @@ ${text}
 
     const html = `
       <div class="comunicados-container">
-        <h4 class="fw-bold mb-2 text-primary"><i class="bi bi-megaphone-fill text-warning me-2"></i>Comunicados Oficiales 2026 - IESTP Hermanos Cárcamo</h4>
+        <h4 class="fw-bold mb-2 text-primary"><i class="bi bi-megaphone-fill text-warning me-2"></i>Comunicados Oficiales 2027 - IESTP Hermanos Cárcamo</h4>
         <p class="small text-muted mb-3">Información oficial vigente para estudiantes, postulantes y egresados:</p>
         ${listHtml}
         <div class="interactive-button-grid mt-3">
-          <button class="interactive-btn" data-chat-action="ver_admision_completa"><i class="bi bi-mortarboard text-success"></i> Admisión 2026</button>
+          <button class="interactive-btn" data-chat-action="ver_admision_completa"><i class="bi bi-mortarboard text-success"></i> Admisión 2027</button>
           <button class="interactive-btn" data-chat-action="ver_guia_pagos"><i class="bi bi-credit-card text-warning"></i> Sistema de Pagos</button>
           <button class="interactive-btn" data-chat-action="ver_todas_carreras"><i class="bi bi-laptop text-primary"></i> 4 Carreras</button>
         </div>
@@ -8875,7 +8875,7 @@ ${text}
     `;
 
     const comChips = [
-      { label: 'Requisitos de Admisión', prompt: '¿Cuáles son los requisitos para postular en la admisión 2026?' },
+      { label: 'Requisitos de Admisión', prompt: '¿Cuáles son los requisitos para postular en la admisión 2027?' },
       { label: 'Guía de Pagos y Matrícula', prompt: '¿Cómo realizo el pago de matrícula en el Banco de la Nación?' },
       { label: 'Beca Pronabec 18', prompt: '¿Puedo estudiar con Beca 18 o Beca Continuidad en HERCAR?' }
     ];
@@ -9040,7 +9040,7 @@ ${text}
 
     const careerChips = [
       { label: `Malla de ${carrera.codigo}`, prompt: `¿Qué materias o cursos se llevan en ${carrera.codigo}?` },
-      { label: 'Requisitos de Admisión', prompt: '¿Cuáles son los requisitos para postular en la admisión 2026?' },
+      { label: 'Requisitos de Admisión', prompt: '¿Cuáles son los requisitos para postular en la admisión 2027?' },
       { label: '¿El instituto es gratuito?', prompt: '¿El instituto es 100% gratuito o se paga pensión mensual?' },
       { label: 'Test Vocacional', prompt: 'Quiero hacer el test vocacional' }
     ];
@@ -9092,7 +9092,7 @@ ${text}
     `;
 
     const mallaChips = [
-      { label: 'Requisitos de Admisión', prompt: '¿Cuáles son los requisitos para postular en la admisión 2026?' },
+      { label: 'Requisitos de Admisión', prompt: '¿Cuáles son los requisitos para postular en la admisión 2027?' },
       { label: 'Matrícula paso a paso', prompt: '¿Cómo es el proceso de matrícula paso a paso en el instituto?' },
       { label: 'Bolsa de trabajo y convenios', prompt: '¿Cómo funciona la bolsa de trabajo y convenios para prácticas?' },
       { label: 'Ver todas las carreras', prompt: '¿Cuáles son las 4 carreras que ofrece el instituto?' }
@@ -9207,7 +9207,7 @@ ${text}
     const html = `
       <div class="admision-detail-card">
         <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
-          <span class="badge bg-primary px-3 py-1 rounded-pill"><i class="bi bi-mortarboard-fill me-1"></i>Admisión Oficial 2026</span>
+          <span class="badge bg-primary px-3 py-1 rounded-pill"><i class="bi bi-mortarboard-fill me-1"></i>Admisión Oficial 2027</span>
           <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 rounded-pill">Inscripciones Abiertas</span>
         </div>
         <h5 class="fw-bold text-primary mb-1">Proceso de Admisión & CEPRE-HERCAR</h5>
@@ -9329,7 +9329,7 @@ ${text}
     const pagosChips = [
       { label: 'Matrícula paso a paso', prompt: '¿Cómo es el proceso de matrícula paso a paso en el instituto?' },
       { label: 'Certificados modulares TUPA', prompt: '¿Cómo tramito mi Certificado Modular y cuánto demora?' },
-      { label: 'Requisitos de Admisión', prompt: '¿Cuáles son los requisitos para postular en la admisión 2026?' }
+      { label: 'Requisitos de Admisión', prompt: '¿Cuáles son los requisitos para postular en la admisión 2027?' }
     ];
     this.appendBotMessage(html, "¡Hola! Con mucho gusto te oriento: los pagos no se realizan en Págalo punto pe ni en agentes, sino únicamente en ventanilla del Banco de la Nación. La cuenta cero cero, seis tres ocho, cero cero, dos tres seis uno es para matrícula y trámites, y la cuenta cero cero, seis tres ocho, cero veinticinco, siete tres seis es para el curso de inglés.", pagosChips);
   }
@@ -9385,7 +9385,7 @@ ${text}
         <div class="row g-2 mb-3">
           <div class="col-sm-6">
             <div class="p-2 bg-light rounded border small">
-              <strong><i class="bi bi-cash-coin me-1"></i> Costo / Tasa Oficial TUPA 2026:</strong><br>${tramite.costo}
+              <strong><i class="bi bi-cash-coin me-1"></i> Costo / Tasa Oficial TUPA 2027:</strong><br>${tramite.costo}
             </div>
           </div>
           <div class="col-sm-6">
@@ -9438,15 +9438,15 @@ ${text}
           </button>
         `).join('')}
         <button class="tupa-filter-pill ${showFullCompendio ? 'active' : ''}" data-chat-action="ver_tupa_compendio">
-          <i class="bi bi-table me-1"></i> Completo (66 Ítems TUPA 2026)
+          <i class="bi bi-table me-1"></i> Completo (66 Ítems TUPA 2027)
         </button>
       </div>
     `;
 
     let bodyHtml = '';
-    if (showFullCompendio && typeof TUPA_COMPENDIO_OFICIAL_2026 !== 'undefined') {
-      const items002361 = TUPA_COMPENDIO_OFICIAL_2026.items.filter(x => x.cuenta === '00-638-002361');
-      const items025736 = TUPA_COMPENDIO_OFICIAL_2026.items.filter(x => x.cuenta === '00-638-025736');
+    if (showFullCompendio && typeof TUPA_COMPENDIO_OFICIAL_2027 !== 'undefined') {
+      const items002361 = TUPA_COMPENDIO_OFICIAL_2027.items.filter(x => x.cuenta === '00-638-002361');
+      const items025736 = TUPA_COMPENDIO_OFICIAL_2027.items.filter(x => x.cuenta === '00-638-025736');
 
       const renderBlock = (arr) => arr.map(it => `
         <div class="tupa-compendio-item">
@@ -9500,12 +9500,12 @@ ${text}
     const html = `
       <div class="tramites-catalog-card">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-          <span class="badge bg-primary px-3 py-1 rounded-pill"><i class="bi bi-shield-check me-1"></i>R.D. N° 020-2026 Oficial</span>
+          <span class="badge bg-primary px-3 py-1 rounded-pill"><i class="bi bi-shield-check me-1"></i>R.D. N° 020-2027 Oficial</span>
           <a href="https://ieshercar.edu.pe/Transparencia/TUPA/" target="_blank" rel="noopener noreferrer" class="small fw-bold text-decoration-none">Ver PDF Oficial TUPA ↗</a>
         </div>
-        <h5 class="fw-bold mb-1"><i class="bi bi-file-earmark-ruled-fill text-primary me-2"></i>Guía TUPA 2026: ¿Cuánto Cuesta y Para Qué Sirve Cada Trámite?</h5>
+        <h5 class="fw-bold mb-1"><i class="bi bi-file-earmark-ruled-fill text-primary me-2"></i>Guía TUPA 2027: ¿Cuánto Cuesta y Para Qué Sirve Cada Trámite?</h5>
         <p class="small text-muted mb-2">
-          El <strong>TUPA 2026</strong> (<em>Texto Único de Procedimientos Administrativos</em>) fija los costos y reglas oficiales de cada documento. Todos los pagos se realizan <strong>solo en ventanilla del Banco de la Nación</strong> (no Págalo.pe): <code>00-638-002361</code> para trámites académicos y <code>00-638-025736</code> para inglés, actualización, Pre Tecno y ceremonia.
+          El <strong>TUPA 2027</strong> (<em>Texto Único de Procedimientos Administrativos</em>) fija los costos y reglas oficiales de cada documento. Todos los pagos se realizan <strong>solo en ventanilla del Banco de la Nación</strong> (no Págalo.pe): <code>00-638-002361</code> para trámites académicos y <code>00-638-025736</code> para inglés, actualización, Pre Tecno y ceremonia.
         </p>
         ${filterBtnsHtml}
         ${bodyHtml}
@@ -9875,7 +9875,7 @@ ${text}
       <div class="test-intro-compact mb-3">
         <div class="d-flex align-items-center gap-2 mb-1">
           <span class="badge bg-primary-subtle text-primary px-2 py-1 fw-bold rounded-pill" style="font-size:0.72rem;">
-            <i class="bi bi-stars me-1"></i>Test Vocacional Inteligente 2026
+            <i class="bi bi-stars me-1"></i>Test Vocacional Inteligente 2027
           </span>
           <span class="small text-muted" style="font-size:0.74rem;">Motor adaptativo multi-carrera</span>
         </div>
@@ -10317,7 +10317,7 @@ ${text}
 
     const testChips = [
       { label: `Malla de ${topCareer.codigo}`, prompt: `¿Qué cursos se llevan en ${topCareer.nombre}?` },
-      { label: 'Requisitos de Admisión', prompt: '¿Cuáles son los requisitos para postular en la admisión 2026?' },
+      { label: 'Requisitos de Admisión', prompt: '¿Cuáles son los requisitos para postular en la admisión 2027?' },
       { label: '¿Cuánto cuesta la matrícula?', prompt: '¿Cómo es el pago de matrícula y cuánto cuesta en el Banco de la Nación?' },
       { label: 'Repetir Test Vocacional', prompt: 'Quiero hacer el test vocacional' }
     ];
@@ -10343,7 +10343,7 @@ ${text}
         <div class="text-center mb-3">
           <div class="test-icon-badge mb-2" style="background: #e0f2fe; color: #0284c7;"><i class="bi bi-mortarboard-fill"></i></div>
           <h4 class="fw-bold mb-1 text-primary">Simulador de Examen de Admisión HERCAR</h4>
-          <p class="small text-muted mb-0">Demuestra tus conocimientos en Razonamiento Matemático, Verbal, Cultura General y Ciencias para la Admisión 2026.</p>
+          <p class="small text-muted mb-0">Demuestra tus conocimientos en Razonamiento Matemático, Verbal, Cultura General y Ciencias para la Admisión 2027.</p>
         </div>
       </div>
     `;
@@ -10449,7 +10449,7 @@ ${text}
           ${approved ? '¡Aprobado! Excelente Nivel de Admisión' : '¡Buen Intento! Refuerza el Balotario'}
         </span>
         <h3 class="fw-bold mb-1">Puntaje: ${finalScore} / ${maxScore} pts (Nota: ${notaVigesimal} / 20)</h3>
-        <p class="small text-muted mb-3">${approved ? 'Tienes una preparación adecuada para el Examen de Admisión 2026 del IESTP Hermanos Cárcamo.' : 'Te sugerimos revisar el balotario oficial o consultar por la Academia CEPRE-HERCAR para asegurar tu vacante directa.'}</p>
+        <p class="small text-muted mb-3">${approved ? 'Tienes una preparación adecuada para el Examen de Admisión 2027 del IESTP Hermanos Cárcamo.' : 'Te sugerimos revisar el balotario oficial o consultar por la Academia CEPRE-HERCAR para asegurar tu vacante directa.'}</p>
 
         <div class="interactive-button-grid">
           <button class="interactive-btn" data-chat-action="ver_admision_completa"><i class="bi bi-mortarboard text-success"></i> Ver Balotario & Admisión</button>
@@ -10464,7 +10464,7 @@ ${text}
     }
 
     const simChips = [
-      { label: 'Requisitos de Admisión', prompt: '¿Cuáles son los requisitos para postular en la admisión 2026?' },
+      { label: 'Requisitos de Admisión', prompt: '¿Cuáles son los requisitos para postular en la admisión 2027?' },
       { label: 'Academia CEPRE-HERCAR', prompt: '¿Cómo funciona la academia CEPRE y el ingreso directo?' },
       { label: 'Test Vocacional', prompt: 'Quiero hacer el test vocacional' }
     ];
@@ -10707,7 +10707,7 @@ ${text}
         this.renderMapaCampusAmbientes();
         this.logQuery('contacto');
         break;
-      case 'ver_calendario_2026':
+      case 'ver_calendario_2027':
         this.renderCalendarioAcademicoDetallado();
         this.logQuery('academico');
         break;
@@ -10791,18 +10791,18 @@ ${text}
     }
     return [
       {
-        src: 'assets/img/fachada-2026.webp',
+        src: 'assets/img/fachada-2027.webp',
         short: 'Fachada',
         pos: 'center 48%',
-        title: 'Fachada Institucional 2026',
+        title: 'Fachada Institucional 2027',
         caption: 'Ingreso principal azul y blanco del IESTP Hermanos Cárcamo',
         alt: 'Fachada principal del IESTP Hermanos Cárcamo con ingreso azul y blanco en Paita',
         actionType: 'action',
         actionTarget: 'ver_admision_completa',
-        actionLabel: 'Ver Admisión 2026'
+        actionLabel: 'Ver Admisión 2027'
       },
       {
-        src: 'assets/img/patio-2026.webp',
+        src: 'assets/img/patio-2027.webp',
         short: 'Patio',
         pos: 'center 52%',
         title: 'Espacios para Aprender',
@@ -10813,7 +10813,7 @@ ${text}
         actionLabel: 'Explorar Ambientes'
       },
       {
-        src: 'assets/img/comunidad-2026.webp',
+        src: 'assets/img/comunidad-2027.webp',
         short: 'Comunidad',
         pos: 'center 24%',
         title: 'Nuestra Comunidad Docente',
@@ -10824,7 +10824,7 @@ ${text}
         actionLabel: 'Ver Plana Docente (20)'
       },
       {
-        src: 'assets/img/titulacion-2026.webp',
+        src: 'assets/img/titulacion-2027.webp',
         short: 'Titulación',
         pos: 'center 22%',
         title: 'Ceremonia de Titulación',
@@ -10835,7 +10835,7 @@ ${text}
         actionLabel: 'Requisitos de Titulación'
       },
       {
-        src: 'assets/img/embarcacion-2026.webp',
+        src: 'assets/img/embarcacion-2027.webp',
         short: 'Embarcación',
         pos: 'center 52%',
         title: 'Vinculación con el Mar',
@@ -10846,7 +10846,7 @@ ${text}
         actionLabel: 'Carrera Pesquería (DPA)'
       },
       {
-        src: 'assets/img/movilidad-2026.webp',
+        src: 'assets/img/movilidad-2027.webp',
         short: 'Movilidad',
         pos: 'center 56%',
         title: 'Nuestra Región Piura',
@@ -11138,7 +11138,7 @@ ${text}
     const html = `
       <div class="hercar-card-rich">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-          <h6 class="fw-bold mb-0"><i class="bi bi-check2-square text-success me-1"></i> Checklist Interactivo Admisión & Matrícula 2026</h6>
+          <h6 class="fw-bold mb-0"><i class="bi bi-check2-square text-success me-1"></i> Checklist Interactivo Admisión & Matrícula 2027</h6>
           <span class="badge ${pct === 100 ? 'bg-success' : 'bg-primary'} rounded-pill px-3 py-1">${doneCount} / ${items.length} (${pct}%)</span>
         </div>
         <div class="progress mb-3" style="height: 8px; border-radius: 99px;">
@@ -11163,11 +11163,11 @@ ${text}
 
     const wrappedHtml = `<div class="hercar-checklist-live-slot">${html}</div>`;
     const voiceSummary = isNewMessage
-      ? `Aquí tienes tu lista interactiva de requisitos para admisión y matrícula 2026. Recuerda pagar únicamente en ventanilla física del Banco de la Nación a la cuenta cero cero, seis tres ocho, cero cero, dos tres seis uno.`
+      ? `Aquí tienes tu lista interactiva de requisitos para admisión y matrícula 2027. Recuerda pagar únicamente en ventanilla física del Banco de la Nación a la cuenta cero cero, seis tres ocho, cero cero, dos tres seis uno.`
       : '';
     this.appendBotMessage(wrappedHtml, voiceSummary, [
       { label: '🏦 Ver Cuentas Banco de la Nación', prompt: '¿Cuáles son las 2 cuentas oficiales del Banco de la Nación?' },
-      { label: '📅 Cronograma Admisión 2026', prompt: '¿Cómo es la admisión 2026 y sus modalidades?' }
+      { label: '📅 Cronograma Admisión 2027', prompt: '¿Cómo es la admisión 2027 y sus modalidades?' }
     ]);
   }
 
@@ -11255,7 +11255,7 @@ ${text}
 
         <div class="interactive-button-grid mb-3">
           <button class="interactive-btn" data-chat-action="ver_todas_carreras"><i class="bi bi-laptop text-primary"></i> 4 Carreras Técnicas</button>
-          <button class="interactive-btn" data-chat-action="ver_admision_completa"><i class="bi bi-mortarboard text-success"></i> Admisión 2026</button>
+          <button class="interactive-btn" data-chat-action="ver_admision_completa"><i class="bi bi-mortarboard text-success"></i> Admisión 2027</button>
           <button class="interactive-btn" data-chat-action="ver_guia_pagos"><i class="bi bi-credit-card text-warning"></i> Guía de Pagos BN</button>
           <button class="interactive-btn" data-chat-action="ver_tramites_tupa"><i class="bi bi-file-earmark-text text-info"></i> Trámites TUPA</button>
           <button class="interactive-btn" data-chat-action="iniciar_test_vocacional"><i class="bi bi-compass-fill text-danger"></i> Test Vocacional IA</button>
@@ -11337,7 +11337,7 @@ class HercarTourGuide {
       {
         selector: '.features-pill-grid, .cards-grid',
         title: '🚀 12 Herramientas Inteligentes',
-        desc: 'Consulta las 4 carreras profesionales, usa el Simulador de Admisión 2026, el Test Vocacional IA, el Cotizador TUPA o las Calculadoras de Notas y Faltas (DPI 30%) con un solo toque.',
+        desc: 'Consulta las 4 carreras profesionales, usa el Simulador de Admisión 2027, el Test Vocacional IA, el Cotizador TUPA o las Calculadoras de Notas y Faltas (DPI 30%) con un solo toque.',
         voice: 'En este panel central tienes doce herramientas interactivas: puedes consultar nuestras cuatro carreras profesionales, simular tu examen de admisión, rendir tu test vocacional o calcular tus notas y faltas permitidas.'
       },
       {
@@ -11472,7 +11472,7 @@ class HercarTourGuide {
       this.card = null;
     }
     document.querySelectorAll('.hercar-tour-highlight').forEach(el => el.classList.remove('hercar-tour-highlight'));
-    localStorage.setItem('hercar_tour_seen_2026', 'true');
+    localStorage.setItem('hercar_tour_seen_2027', 'true');
   }
 }
 
@@ -11482,3 +11482,4 @@ document.addEventListener('DOMContentLoaded', () => {
   hercarBotApp = new HercarBotApp();
   window.hercarBotApp = hercarBotApp;
 });
+

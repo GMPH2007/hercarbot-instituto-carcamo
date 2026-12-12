@@ -1,5 +1,5 @@
-// Service Worker oficial de HercarBot IA (IESTP Hermanos Cárcamo - Paita)
-const CACHE_NAME = 'hercarbot-pwa-v2026-v47';
+﻿// Service Worker oficial de HercarBot IA (IESTP Hermanos Cárcamo - Paita)
+const CACHE_NAME = 'hercarbot-pwa-v2027-v47';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -16,12 +16,12 @@ const ASSETS_TO_CACHE = [
   './assets/img/logo-hercar.png',
   './assets/img/escudo-hercar.webp',
   './assets/img/campus-hercar.jpg',
-  './assets/img/fachada-2026.webp',
-  './assets/img/patio-2026.webp',
-  './assets/img/comunidad-2026.webp',
-  './assets/img/titulacion-2026.webp',
-  './assets/img/embarcacion-2026.webp',
-  './assets/img/movilidad-2026.webp'
+  './assets/img/fachada-2027.webp',
+  './assets/img/patio-2027.webp',
+  './assets/img/comunidad-2027.webp',
+  './assets/img/titulacion-2027.webp',
+  './assets/img/embarcacion-2027.webp',
+  './assets/img/movilidad-2027.webp'
 ];
 
 self.addEventListener('install', (e) => {
@@ -70,3 +70,4 @@ self.addEventListener('fetch', (e) => {
       })
   );
 });
+

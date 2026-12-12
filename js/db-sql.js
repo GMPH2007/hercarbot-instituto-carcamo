@@ -1,7 +1,7 @@
-/**
+﻿/**
  * ============================================================================
  * HercarSQL — Motor de Base de Datos Relacional SQL Institucional
- * IESTP "Hermanos Cárcamo" - Paita, Piura (2026)
+ * IESTP "Hermanos Cárcamo" - Paita, Piura (2027)
  * ============================================================================
  * Implementación de base de datos relacional persistente con soporte para:
  * - Tablas: users, password_resets, audit_logs, fut_requests, custom_faqs
@@ -642,8 +642,8 @@
       // Inicialización y Migración Automática de cuentas oficiales
       let users = this._readTable('users');
       if (!users || users.length === 0) {
-        const hashAdmin = await sha256('admin2026');
-        const hashProf = await sha256('profesor2026');
+        const hashAdmin = await sha256('admin2027');
+        const hashProf = await sha256('profesor2027');
 
         users = [
           {
@@ -651,8 +651,8 @@
             username: 'admin',
             email: 'admin@ieshercar.edu.pe',
             password_hash: hashAdmin,
-            password_plain: 'admin2026',
-            plain_hint: 'admin2026',
+            password_plain: 'admin2027',
+            plain_hint: 'admin2027',
             avatar: 'assets/img/logo-hercar.png',
             full_name: 'Ing. Administrador General HercarBot',
             role: 'Administrador Institucional',
@@ -668,8 +668,8 @@
             username: 'profesor',
             email: 'profesor@ieshercar.edu.pe',
             password_hash: hashProf,
-            password_plain: 'profesor2026',
-            plain_hint: 'profesor2026',
+            password_plain: 'profesor2027',
+            plain_hint: 'profesor2027',
             avatar: 'https://ui-avatars.com/api/?name=Profesor+Carcamo&background=0284c7&color=ffffff&bold=true',
             full_name: 'Profesor Titular IESTP Cárcamo',
             role: 'Docente Evaluador',
@@ -684,7 +684,7 @@
         this._writeTable('users', users);
         this.logAudit('SISTEMA', 'INIT_USERS', 'Cuentas oficiales de Administrador y Docente inicializadas en SQL.');
       } else {
-        // Asegurar que las cuentas tengan password_plain, phone, dni, avatar y nomenclatura 2026 vigente
+        // Asegurar que las cuentas tengan password_plain, phone, dni, avatar y nomenclatura 2027 vigente
         let needSave = false;
         users = users.map(u => {
           if (u.career && /(apsti|arquitectura\s+de\s+plataformas)/i.test(u.career)) {
@@ -692,7 +692,7 @@
             needSave = true;
           }
           if (!u.password_plain || u.password_plain === '••••••••') {
-            u.password_plain = u.plain_hint || (u.username === 'admin' ? 'admin2026' : (u.username === 'profesor' ? 'profesor2026' : (u.role && u.role.includes('admin') ? 'admin2026' : 'docente2026')));
+            u.password_plain = u.plain_hint || (u.username === 'admin' ? 'admin2027' : (u.username === 'profesor' ? 'profesor2027' : (u.role && u.role.includes('admin') ? 'admin2027' : 'docente2027')));
             u.plain_hint = u.password_plain;
             needSave = true;
           }
@@ -935,7 +935,7 @@
     // Registro Exclusivo Protegido con Código Maestro Institucional
     // Soporta:
     // 1) Configuración Inicial desde Cero (el primer usuario se convierte en Super-Admin sin requerir código)
-    // 2) Registros posteriores protegidos con Clave Maestra de Seguridad ('HERCAR2026')
+    // 2) Registros posteriores protegidos con Clave Maestra de Seguridad ('HERCAR2027')
     // ------------------------------------------------------------------------
     async registerUser({ username, email, password, fullName, dni, phone, career, role, avatar, masterKey }) {
       await this.init();
@@ -945,7 +945,7 @@
 
       // Si no es el primer usuario, se exige la Clave Maestra Institucional
       if (!isFirstUser) {
-        const validMasterKeys = ['HERCAR-SEC-2026', 'HERCAR2026', 'CARCAMO2026', 'ADMIN2026'];
+        const validMasterKeys = ['HERCAR-SEC-2027', 'HERCAR2027', 'CARCAMO2027', 'ADMIN2027'];
         if (!masterKey || !validMasterKeys.includes(masterKey.trim().toUpperCase())) {
           return { 
             success: false, 
@@ -1921,7 +1921,7 @@
           phone: u.phone || '',
           career: u.career,
           status: u.status,
-          password_plain: canViewPassword ? (u.password_plain || u.plain_hint || 'admin2026') : '••••••••',
+          password_plain: canViewPassword ? (u.password_plain || u.plain_hint || 'admin2027') : '••••••••',
           is_protected: !canViewPassword,
           last_login_ip: u.last_login_ip || '190.237.45.12 (Paita)',
           created_at: u.created_at,
@@ -2073,7 +2073,7 @@
         baseUrl = loc.href.split('?')[0].replace(/\/[^/]*$/, '/register.html');
       }
       const params = new URLSearchParams();
-      params.set('invite', 'HERCAR2026');
+      params.set('invite', 'HERCAR2027');
       if (career && career !== 'all') params.set('career', career);
       if (role) params.set('role', role);
       return `${baseUrl}?${params.toString()}`;
@@ -2193,3 +2193,4 @@
   global.HercarSQL = HercarSQL;
 
 })(typeof window !== 'undefined' ? window : (typeof global !== 'undefined' ? global : this));
+

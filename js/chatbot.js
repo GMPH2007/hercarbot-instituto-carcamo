@@ -2984,14 +2984,15 @@ class HercarBotApp {
       osc.type = 'sine';
       // Armónico relajante suave: 523.25 Hz (Do) deslizándose a 659.25 Hz (Mi)
       osc.frequency.setValueAtTime(523.25, now);
-      osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.12);
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.025, now + 0.04);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+      osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.16);
+      // Campana suave v52: pico más bajo y ataque más lento para sonar a susurro, no a timbre
+      gain.gain.setValueAtTime(0.0005, now);
+      gain.gain.linearRampToValueAtTime(0.014, now + 0.07);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.4);
       osc.connect(gain);
       gain.connect(this.audioCtx.destination);
       osc.start(now);
-      osc.stop(now + 0.38);
+      osc.stop(now + 0.42);
     } catch (e) {}
   }
 
@@ -3136,18 +3137,20 @@ class HercarBotApp {
       localStorage.removeItem('hercar_voice_uri');
     }
 
-    // Calibración acústica ultra-humana v35: Chica Dulce, Fluida, Entendible y Sofisticada
-    // Rate 0.99 para fluidez natural sin cortes lentos; Pitch 1.04 para calidez femenina clara
-    if (!localStorage.getItem('hercar_voice_v35_tuned')) {
-      const prevRate = parseFloat(localStorage.getItem('hercar_voice_rate') || '0');
-      if (!prevRate || prevRate <= 0.95) {
-        localStorage.setItem('hercar_voice_rate', '0.99');
-        localStorage.setItem('hercar_voice_pitch', '1.04');
+    // Calibración acústica ultra-humana v52: Voz Femenina Dulce, Suave, Fluida y Cálida
+    // Rate 0.97 (más pausada y conversacional) + Pitch 1.05 (calidez femenina dulce y cercana)
+    // Migración v52: suavizamos a quien no afinó la voz a mano (hercar_voice_custom_tuned)
+    if (!localStorage.getItem('hercar_voice_v52_tuned')) {
+      const custom = localStorage.getItem('hercar_voice_custom_tuned') === '1';
+      if (!custom) {
+        localStorage.setItem('hercar_voice_rate', '0.97');
+        localStorage.setItem('hercar_voice_pitch', '1.05');
+        localStorage.setItem('hercar_voice_style', 'dulce');
       }
-      localStorage.setItem('hercar_voice_v35_tuned', '1');
+      localStorage.setItem('hercar_voice_v52_tuned', '1');
     }
-    this.voiceRate = parseFloat(localStorage.getItem('hercar_voice_rate')) || 0.99;
-    this.voicePitch = parseFloat(localStorage.getItem('hercar_voice_pitch')) || 1.04;
+    this.voiceRate = parseFloat(localStorage.getItem('hercar_voice_rate')) || 0.97;
+    this.voicePitch = parseFloat(localStorage.getItem('hercar_voice_pitch')) || 1.05;
     this.voiceStyle = localStorage.getItem('hercar_voice_style') || 'dulce';
     this.voiceURI = localStorage.getItem('hercar_voice_uri') || null;
 
@@ -3256,8 +3259,8 @@ class HercarBotApp {
     const btnReset = document.getElementById('btn-reset-voice-defaults');
 
     if (speedRange && speedLabel) {
-      speedRange.value = this.voiceRate || 0.99;
-      speedLabel.textContent = `${Number(this.voiceRate || 0.99).toFixed(2)}x (Fluida y Natural)`;
+      speedRange.value = this.voiceRate || 0.97;
+      speedLabel.textContent = `${Number(this.voiceRate || 0.97).toFixed(2)}x (Fluida y Natural)`;
 
       speedRange.addEventListener('input', (e) => {
         const val = parseFloat(e.target.value);
@@ -3342,15 +3345,15 @@ class HercarBotApp {
 
       btnWarm.addEventListener('click', () => {
         this.voiceStyle = 'dulce';
-        this.voicePitch = 1.04;
-        this.voiceRate = 0.99;
+        this.voicePitch = 1.05;
+        this.voiceRate = 0.97;
         localStorage.setItem('hercar_voice_style', 'dulce');
-        localStorage.setItem('hercar_voice_pitch', '1.04');
-        localStorage.setItem('hercar_voice_rate', '0.99');
-        localStorage.setItem('hercar_voice_v35_tuned', '1');
+        localStorage.setItem('hercar_voice_pitch', '1.05');
+        localStorage.setItem('hercar_voice_rate', '0.97');
+        localStorage.setItem('hercar_voice_v52_tuned', '1');
         if (speedRange && speedLabel) {
-          speedRange.value = 0.99;
-          speedLabel.textContent = '0.99x (Fluida y Natural)';
+          speedRange.value = 0.97;
+          speedLabel.textContent = '0.97x (Dulce y Cálida)';
         }
         btnWarm.classList.add('active', 'btn-primary');
         btnWarm.classList.remove('btn-outline-primary');
@@ -3393,17 +3396,18 @@ class HercarBotApp {
     if (btnReset) {
       btnReset.addEventListener('click', () => {
         localStorage.removeItem('hercar_voice_uri');
-        localStorage.setItem('hercar_voice_rate', '0.99');
-        localStorage.setItem('hercar_voice_pitch', '1.04');
+        localStorage.removeItem('hercar_voice_custom_tuned');
+        localStorage.setItem('hercar_voice_rate', '0.97');
+        localStorage.setItem('hercar_voice_pitch', '1.05');
         localStorage.setItem('hercar_voice_style', 'dulce');
-        localStorage.setItem('hercar_voice_v35_tuned', '1');
-        this.voiceRate = 0.99;
-        this.voicePitch = 1.04;
+        localStorage.setItem('hercar_voice_v52_tuned', '1');
+        this.voiceRate = 0.97;
+        this.voicePitch = 1.05;
         this.voiceStyle = 'dulce';
         this.voiceURI = null;
         if (speedRange && speedLabel) {
-          speedRange.value = 0.99;
-          speedLabel.textContent = '0.99x (Fluida y Natural)';
+          speedRange.value = 0.97;
+          speedLabel.textContent = '0.97x (Dulce y Cálida)';
         }
         this.initVoiceSynthesis();
         this.showToast('Ajustes de voz restablecidos a Fluida y Natural', 'success', 'bi-arrow-counterclockwise');
@@ -5201,6 +5205,7 @@ Al final de tu explicación, añade 1 pregunta breve o sugerencia útil para seg
     }
 
     // En móvil y cuando no interrumpe una locución previa, disparar en el mismo gesto táctil (evita perder permisos iOS/Android)
+    this._speechChunkIndex = 0;
     if (wasActivelySpeaking) {
       this.speechQueueTimer = setTimeout(() => {
         if (this.isSpeaking) {
@@ -5238,28 +5243,40 @@ Al final de tu explicación, añade 1 pregunta breve o sugerencia útil para seg
     }
 
     // Calibración acústica adaptativa PC vs Celular:
-    // Las voces neuronales cloud soportan tono 1.04 cálido; las locales Android/iOS suenan más humanas a tono 1.01 y cadencia 0.94x sin estridencias
+    // Las voces neuronales cloud soportan tono 1.05 dulce y cálido; las locales Android/iOS suenan más humanas a tono 1.01 y cadencia 0.94x sin estridencias
     const isOnline = this.isNaturalOnlineVoice(this.selectedVoice);
     const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
     const customTuned = localStorage.getItem('hercar_voice_custom_tuned') === '1';
-    let targetRate = this.voiceRate || (isOnline ? 0.99 : 0.94);
-    let targetPitch = this.voicePitch || (isOnline ? 1.04 : 1.01);
+    let targetRate = this.voiceRate || (isOnline ? 0.97 : 0.94);
+    let targetPitch = this.voicePitch || (isOnline ? 1.05 : 1.01);
     if (isMobileDevice && !isOnline && !customTuned) {
       targetRate = 0.94;
       targetPitch = 1.01;
     }
 
+    // Prosodia orgánica v52: micro-variación determinista de ritmo y tono por trozo
+    // para que cada frase respire distinto, como una persona, no como un locutor repetido
+    const chunkIdx = this._speechChunkIndex || 0;
+    this._speechChunkIndex = chunkIdx + 1;
+    const wave = Math.sin(chunkIdx * 1.9 + 0.6);
+    targetRate += wave * 0.008;
+    targetPitch += wave * 0.012;
+    // Un leve aplanamiento de cadencia en el último trozo: la voz baja al cerrar
+    if (queue.length === 0) targetRate = Math.max(0.9, targetRate - 0.012);
+
     utterance.pitch = targetPitch;
     utterance.rate = targetRate;
-    utterance.volume = 1.0;
+    // Volumen 0.95: menos brío, presencia cálida sin sobresalto
+    utterance.volume = 0.95;
 
     utterance.onend = () => {
       if (!this.isSpeaking) return;
       if (queue.length > 0) {
-        // Transición continua de 25ms entre oraciones para conversación fluida sin pausas robóticas
+        // Respiración natural v52: pausa humana entre frases proporcional a la extensión de cada trozo
+        const breathMs = 220 + Math.min(180, Math.round(currentSentence.length * 0.9));
         this.speechQueueTimer = setTimeout(() => {
           this.speakSentenceQueue(queue);
-        }, 25);
+        }, breathMs);
       } else {
         this.stopSpeaking();
       }

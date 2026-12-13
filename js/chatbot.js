@@ -3138,20 +3138,27 @@ class HercarBotApp {
       localStorage.removeItem('hercar_voice_uri');
     }
 
-    // Calibración acústica ultra-humana v52: Voz Femenina Dulce, Suave, Fluida y Cálida
-    // Rate 0.97 (más pausada y conversacional) + Pitch 1.05 (calidez femenina dulce y cercana)
+    // v56: Voz superhumana — muy pausada (0.88 local / 0.95 en línea) y cálido tono (0.96/1.04)
     // Migración v52: suavizamos a quien no afinó la voz a mano (hercar_voice_custom_tuned)
     if (!localStorage.getItem('hercar_voice_v52_tuned')) {
       const custom = localStorage.getItem('hercar_voice_custom_tuned') === '1';
       if (!custom) {
-        localStorage.setItem('hercar_voice_rate', '0.97');
-        localStorage.setItem('hercar_voice_pitch', '1.05');
+        localStorage.setItem('hercar_voice_rate', '0.95');
+        localStorage.setItem('hercar_voice_pitch', '1.04');
         localStorage.setItem('hercar_voice_style', 'dulce');
       }
       localStorage.setItem('hercar_voice_v52_tuned', '1');
     }
-    this.voiceRate = parseFloat(localStorage.getItem('hercar_voice_rate')) || 0.97;
-    this.voicePitch = parseFloat(localStorage.getItem('hercar_voice_pitch')) || 1.05;
+    // v56: migración — ritmo superhumano para quien ya pasó v52 y no afinó a mano
+    if (!localStorage.getItem('hercar_voice_v56_tuned')) {
+      if (localStorage.getItem('hercar_voice_custom_tuned') !== '1') {
+        localStorage.setItem('hercar_voice_rate', '0.95');
+        localStorage.setItem('hercar_voice_pitch', '1.04');
+      }
+      localStorage.setItem('hercar_voice_v56_tuned', '1');
+    }
+    this.voiceRate = parseFloat(localStorage.getItem('hercar_voice_rate')) || 0.95;
+    this.voicePitch = parseFloat(localStorage.getItem('hercar_voice_pitch')) || 1.04;
     this.voiceStyle = localStorage.getItem('hercar_voice_style') || 'dulce';
     this.voiceURI = localStorage.getItem('hercar_voice_uri') || null;
 
@@ -3260,8 +3267,8 @@ class HercarBotApp {
     const btnReset = document.getElementById('btn-reset-voice-defaults');
 
     if (speedRange && speedLabel) {
-      speedRange.value = this.voiceRate || 0.97;
-      speedLabel.textContent = `${Number(this.voiceRate || 0.97).toFixed(2)}x (Fluida y Natural)`;
+      speedRange.value = this.voiceRate || 0.95;
+      speedLabel.textContent = `${Number(this.voiceRate || 0.95).toFixed(2)}x (Muy Natural y Cálida)`;
 
       speedRange.addEventListener('input', (e) => {
         const val = parseFloat(e.target.value);
@@ -3269,7 +3276,7 @@ class HercarBotApp {
         localStorage.setItem('hercar_voice_rate', val);
         localStorage.setItem('hercar_voice_v35_tuned', '1');
         localStorage.setItem('hercar_voice_custom_tuned', '1');
-        speedLabel.textContent = `${val.toFixed(2)}x (${val < 0.94 ? 'Muy Pausada' : val > 1.04 ? 'Ágil' : 'Fluida y Natural'})`;
+        speedLabel.textContent = `${val.toFixed(2)}x (${val < 0.92 ? 'Muy Pausada' : val > 1.06 ? 'Ágil' : 'Natural y Cálida'})`;
       });
     }
 
@@ -3346,15 +3353,15 @@ class HercarBotApp {
 
       btnWarm.addEventListener('click', () => {
         this.voiceStyle = 'dulce';
-        this.voicePitch = 1.05;
-        this.voiceRate = 0.97;
+        this.voicePitch = 1.04;
+        this.voiceRate = 0.95;
         localStorage.setItem('hercar_voice_style', 'dulce');
-        localStorage.setItem('hercar_voice_pitch', '1.05');
-        localStorage.setItem('hercar_voice_rate', '0.97');
+        localStorage.setItem('hercar_voice_pitch', '1.04');
+        localStorage.setItem('hercar_voice_rate', '0.95');
         localStorage.setItem('hercar_voice_v52_tuned', '1');
         if (speedRange && speedLabel) {
-          speedRange.value = 0.97;
-          speedLabel.textContent = '0.97x (Dulce y Cálida)';
+          speedRange.value = 0.95;
+          speedLabel.textContent = '0.95x (Muy Natural y Cálida)';
         }
         btnWarm.classList.add('active', 'btn-primary');
         btnWarm.classList.remove('btn-outline-primary');
@@ -3398,17 +3405,17 @@ class HercarBotApp {
       btnReset.addEventListener('click', () => {
         localStorage.removeItem('hercar_voice_uri');
         localStorage.removeItem('hercar_voice_custom_tuned');
-        localStorage.setItem('hercar_voice_rate', '0.97');
-        localStorage.setItem('hercar_voice_pitch', '1.05');
+        localStorage.setItem('hercar_voice_rate', '0.95');
+        localStorage.setItem('hercar_voice_pitch', '1.04');
         localStorage.setItem('hercar_voice_style', 'dulce');
         localStorage.setItem('hercar_voice_v52_tuned', '1');
-        this.voiceRate = 0.97;
-        this.voicePitch = 1.05;
+        this.voiceRate = 0.95;
+        this.voicePitch = 1.04;
         this.voiceStyle = 'dulce';
         this.voiceURI = null;
         if (speedRange && speedLabel) {
-          speedRange.value = 0.97;
-          speedLabel.textContent = '0.97x (Dulce y Cálida)';
+          speedRange.value = 0.95;
+          speedLabel.textContent = '0.95x (Muy Natural y Cálida)';
         }
         this.initVoiceSynthesis();
         this.showToast('Ajustes de voz restablecidos a Fluida y Natural', 'success', 'bi-arrow-counterclockwise');
@@ -5243,29 +5250,34 @@ Al final de tu explicación, añade 1 pregunta breve o sugerencia útil para seg
       utterance.lang = 'es-MX';
     }
 
-    // Calibración acústica adaptativa v53: base según el motor de voz real
-    // — Motor natural/en línea (cloud) soporta el dulzor 0.97/1.05 sin distorsión.
-    // — Motor local de escritorio/celular (Sabina Desktop, voz nativa Mac/iOS) distorsiona
-    //   con tono alto: se blinda a 0.94/1.01 (suave, sin estridencias) salvo afinación manual.
-    // Así suena bien y humano en CUALQUIER PC o navegador, aunque no haya voz guardada.
+    // Calibración acústica adaptativa v53→v56: base según el motor de voz real
+    // — Motor natural/en línea (cloud) soporta el dulzor 0.95/1.04 sin distorsión.
+    // — Motor local de escritorio/celular (Helena, Sabina Desktop, voz nativa Mac/iOS)
+    //   distorsiona con tono alto: se blinda a 0.88/0.96 (muy pausada y cálida, sin estridencias)
+    //   salvo afinación manual. Así suena humano y natural en CUALQUIER PC o navegador.
     const isOnline = this.isNaturalOnlineVoice(this.selectedVoice);
     const customTuned = localStorage.getItem('hercar_voice_custom_tuned') === '1';
-    // v55: base cálida. Motor en línea 0.97/1.05; motor local ahora 0.90/0.98
-    // (más pausado y con tono menos brillante = menos rígido/robótico en Helena etc.).
-    let targetRate = this.voiceRate || (isOnline ? 0.97 : 0.90);
-    let targetPitch = this.voicePitch || (isOnline ? 1.05 : 0.98);
+    // v56: base superhumana. Motor en línea 0.95/1.04; motor local ahora 0.88/0.96
+    // (mucho más pausada y cálida = Helena y voces locales ya no suenan rígidas).
+    let targetRate = this.voiceRate || (isOnline ? 0.95 : 0.88);
+    let targetPitch = this.voicePitch || (isOnline ? 1.04 : 0.96);
     if (!isOnline && !customTuned) {
-      targetRate = 0.90;
-      targetPitch = 0.98;
+      targetRate = 0.88;
+      targetPitch = 0.96;
     }
 
     // Prosodia orgánica v54: micro-variación determinista + intonación por tipo de frase,
     // para que cada oración suene a persona y no a locutor repetido.
     const chunkIdx = this._speechChunkIndex || 0;
     this._speechChunkIndex = chunkIdx + 1;
+    // v56: la 1ª frase de un turno suena más pausada (reflexión, como quien ordena ideas)
+    if (chunkIdx === 0) {
+      targetRate -= 0.03;
+      targetPitch -= 0.01;
+    }
     const wave = Math.sin(chunkIdx * 1.9 + 0.6);
-    targetRate += wave * 0.008;
-    targetPitch += wave * 0.012;
+    targetRate += wave * 0.011;
+    targetPitch += wave * 0.016;
 
     // Intonación final: la pregunta sube el tono al cierre y respira más lento (expectación),
     // la exclamación gana leve brío y la afirmación cierra bajando la voz. En motores locales
@@ -5280,24 +5292,24 @@ Al final de tu explicación, añade 1 pregunta breve o sugerencia útil para seg
     } else if (endsExclaim) {
       targetPitch += 0.015 * tone;
     } else {
-      targetRate = Math.max(0.9, targetRate - 0.006 * tone);
+      targetRate = Math.max(0.88, targetRate - 0.006 * tone);
     }
     // Un leve aplanamiento de cadencia en el último trozo: la voz baja al cerrar
-    if (queue.length === 0) targetRate = Math.max(0.9, targetRate - 0.012);
+    if (queue.length === 0) targetRate = Math.max(0.88, targetRate - 0.012);
 
     utterance.pitch = targetPitch;
     utterance.rate = targetRate;
-    // Volumen 0.95: menos brío, presencia cálida sin sobresalto
-    utterance.volume = 0.95;
+    // v56: volumen íntimo 0.88 — cercanía de voz conversacional, sin sobresalto
+    utterance.volume = 0.88;
 
     utterance.onend = () => {
       if (!this.isSpeaking) return;
       if (queue.length > 0) {
-        // Respiración natural v54: pausa humana proporcional a la extensión, más una
-        // pausa de consideración extra tras preguntas/exclamaciones (como en un diálogo real)
-        let breathMs = 220 + Math.min(180, Math.round(currentSentence.length * 0.9));
+        // Respiración natural v54 + v56: pausa humana proporcional a la extensión (base 300ms,
+        // 50% más larga), más pausa de consideración extra tras preguntas/exclamaciones
+        let breathMs = 300 + Math.min(220, Math.round(currentSentence.length * 1.1));
         const tail = currentSentence.trim();
-        if (queue.length > 0 && /[\?!]$/.test(tail)) breathMs += 140;
+        if (queue.length > 0 && /[\?!]$/.test(tail)) breathMs += 200;
         this.speechQueueTimer = setTimeout(() => {
           this.speakSentenceQueue(queue);
         }, breathMs);

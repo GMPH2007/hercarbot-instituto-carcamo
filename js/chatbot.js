@@ -5256,13 +5256,29 @@ Al final de tu explicación, añade 1 pregunta breve o sugerencia útil para seg
       targetPitch = 1.01;
     }
 
-    // Prosodia orgánica v52: micro-variación determinista de ritmo y tono por trozo
-    // para que cada frase respire distinto, como una persona, no como un locutor repetido
+    // Prosodia orgánica v54: micro-variación determinista + intonación por tipo de frase,
+    // para que cada oración suene a persona y no a locutor repetido.
     const chunkIdx = this._speechChunkIndex || 0;
     this._speechChunkIndex = chunkIdx + 1;
     const wave = Math.sin(chunkIdx * 1.9 + 0.6);
     targetRate += wave * 0.008;
     targetPitch += wave * 0.012;
+
+    // Intonación final: la pregunta sube el tono al cierre y respira más lento (expectación),
+    // la exclamación gana leve brío y la afirmación cierra bajando la voz. En motores locales
+    // se mitiga la mitad para no distorsionar (conservando el blindaje v53).
+    const tail = currentSentence.trim();
+    const endsQuestion = /[\?]+$/.test(tail);
+    const endsExclaim = /!$/.test(tail);
+    const tone = (!isOnline && !customTuned) ? 0.5 : 1.0;
+    if (endsQuestion) {
+      targetPitch += 0.03 * tone;
+      targetRate -= 0.015 * tone;
+    } else if (endsExclaim) {
+      targetPitch += 0.015 * tone;
+    } else {
+      targetRate = Math.max(0.9, targetRate - 0.006 * tone);
+    }
     // Un leve aplanamiento de cadencia en el último trozo: la voz baja al cerrar
     if (queue.length === 0) targetRate = Math.max(0.9, targetRate - 0.012);
 
@@ -5274,8 +5290,11 @@ Al final de tu explicación, añade 1 pregunta breve o sugerencia útil para seg
     utterance.onend = () => {
       if (!this.isSpeaking) return;
       if (queue.length > 0) {
-        // Respiración natural v52: pausa humana entre frases proporcional a la extensión de cada trozo
-        const breathMs = 220 + Math.min(180, Math.round(currentSentence.length * 0.9));
+        // Respiración natural v54: pausa humana proporcional a la extensión, más una
+        // pausa de consideración extra tras preguntas/exclamaciones (como en un diálogo real)
+        let breathMs = 220 + Math.min(180, Math.round(currentSentence.length * 0.9));
+        const tail = currentSentence.trim();
+        if (queue.length > 0 && /[\?!]$/.test(tail)) breathMs += 140;
         this.speechQueueTimer = setTimeout(() => {
           this.speakSentenceQueue(queue);
         }, breathMs);

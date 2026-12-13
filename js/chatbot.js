@@ -3099,11 +3099,12 @@ class HercarBotApp {
                      name.includes('carmen') || name.includes('rosa') || name.includes('mia');
     if (isFemale) score += 3000;
 
-    // Bonus de afinidad dialectal
-    if (lang === 'es-pe') score += 500;
-    else if (lang === 'es-419' || lang.includes('419')) score += 400;
-    else if (lang === 'es-mx') score += 300;
-    else if (lang.startsWith('es')) score += 100;
+    // Bonus de afinidad dialectal — v55: inclinación latinoamericana cálida sobre España
+    if (lang === 'es-pe') score += 800;
+    else if (lang === 'es-419' || lang.includes('419')) score += 650;
+    else if (lang === 'es-mx' || lang === 'es-us' || lang === 'es-co') score += 550;
+    else if (lang === 'es-es' || lang === 'es-416') score -= 100;
+    else if (lang.startsWith('es')) score += 150;
 
     return score;
   }
@@ -5249,11 +5250,13 @@ Al final de tu explicación, añade 1 pregunta breve o sugerencia útil para seg
     // Así suena bien y humano en CUALQUIER PC o navegador, aunque no haya voz guardada.
     const isOnline = this.isNaturalOnlineVoice(this.selectedVoice);
     const customTuned = localStorage.getItem('hercar_voice_custom_tuned') === '1';
-    let targetRate = this.voiceRate || (isOnline ? 0.97 : 0.94);
-    let targetPitch = this.voicePitch || (isOnline ? 1.05 : 1.01);
+    // v55: base cálida. Motor en línea 0.97/1.05; motor local ahora 0.90/0.98
+    // (más pausado y con tono menos brillante = menos rígido/robótico en Helena etc.).
+    let targetRate = this.voiceRate || (isOnline ? 0.97 : 0.90);
+    let targetPitch = this.voicePitch || (isOnline ? 1.05 : 0.98);
     if (!isOnline && !customTuned) {
-      targetRate = 0.94;
-      targetPitch = 1.01;
+      targetRate = 0.90;
+      targetPitch = 0.98;
     }
 
     // Prosodia orgánica v54: micro-variación determinista + intonación por tipo de frase,

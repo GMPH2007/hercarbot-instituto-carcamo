@@ -5242,14 +5242,16 @@ Al final de tu explicación, añade 1 pregunta breve o sugerencia útil para seg
       utterance.lang = 'es-MX';
     }
 
-    // Calibración acústica adaptativa PC vs Celular:
-    // Las voces neuronales cloud soportan tono 1.05 dulce y cálido; las locales Android/iOS suenan más humanas a tono 1.01 y cadencia 0.94x sin estridencias
+    // Calibración acústica adaptativa v53: base según el motor de voz real
+    // — Motor natural/en línea (cloud) soporta el dulzor 0.97/1.05 sin distorsión.
+    // — Motor local de escritorio/celular (Sabina Desktop, voz nativa Mac/iOS) distorsiona
+    //   con tono alto: se blinda a 0.94/1.01 (suave, sin estridencias) salvo afinación manual.
+    // Así suena bien y humano en CUALQUIER PC o navegador, aunque no haya voz guardada.
     const isOnline = this.isNaturalOnlineVoice(this.selectedVoice);
-    const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
     const customTuned = localStorage.getItem('hercar_voice_custom_tuned') === '1';
     let targetRate = this.voiceRate || (isOnline ? 0.97 : 0.94);
     let targetPitch = this.voicePitch || (isOnline ? 1.05 : 1.01);
-    if (isMobileDevice && !isOnline && !customTuned) {
+    if (!isOnline && !customTuned) {
       targetRate = 0.94;
       targetPitch = 1.01;
     }
